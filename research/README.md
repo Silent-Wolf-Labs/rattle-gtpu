@@ -21,7 +21,7 @@ It needs `clang` (or `gcc`), `rustc` and Bazelisk as `bazel`. Each test builds a
 
 At the end it prints the results of the full experiment below, which aren't run again. It exits with an error if a decoder without a bug gives a wrong answer, if Rattle builds a bug, or if the three timing programs disagree. What C and Rust do with a bug is only shown.
 
-The live speed test is less exact than the recorded one: a screen recorder, heat or a laptop's power settings move it. Quote the recorded numbers, and use the live test to show that they hold on this machine now. Build C with clang, as the recorded study did: Rust and Rattle compile through LLVM too, so the three then share a code generator. With gcc, C decodes 5G faster here (about 2.9 ns, not 3.6), and test 6 says which compiler it used.
+The live speed test is less exact than the recorded one: a screen recorder, heat or a laptop's power settings move it. Quote the recorded numbers, and use the live test to show that they hold on this machine now. Install clang and lld: test 6 then builds C as the recorded study did, with the same flags, and its times match the recorded ones. C (with clang) and Rust then share LLVM's code generator. Rattle has its own O3 backend. Without the same flags, C's times move by up to 1 ns, as the decoder lands elsewhere in memory. Test 6 says how it built C.
 
 Diagrams [Comparison 1](../demo/diagrams/compare-1-same-bugs.png), [Comparison 2](../demo/diagrams/compare-2-95-bugs.png) and [Comparison 3](../demo/diagrams/compare-3-speed.png) show tests 1 to 5, the full experiment and the recorded speed.
 
@@ -53,6 +53,17 @@ The recorded results are in `out/`. `results.py` counts them, and `compare.py`, 
 | `speed/` | The timing programs, one for each language. `build.sh`, `rattle.sh`, then `run.py` time them with the Open5GS and oxirush-gtp-u decoders too, in a container, and write `out/speed.json`. Test 6 builds them without those. |
 
 The full timings use code from Open5GS (AGPL-3.0) and oxirush-gtp-u, which isn't in this repository. `./fetch-third-party.sh` downloads them at the commits we used. `compare.py` doesn't need them.
+
+## Existing libraries, for scale
+
+The full timings also ran two GTP-U libraries that other people wrote, on the same traffic and machine:
+
+| | Open5GS (C) | oxirush-gtp-u (Rust) |
+|---|---|---|
+| Time to decode a 4G / 5G packet | 2.0 / 5.9 ns | 5.8 / 22.4 ns |
+| Time to encode a 4G / 5G packet | 8.4 / 9.9 ns | 12.2 / 33.2 ns |
+
+These aren't a comparison of languages, and they aren't in the diagrams. Each library has its own design and does different work: oxirush, for example, builds a general packet value that a program can ask questions of, where our decoder gives only the tunnel, direction, flow and data. We didn't check that they accept and refuse the same packets as ours, as we did for our three. They show only that our decoders take no longer than GTP-U code already in use.
 
 ## Limits
 

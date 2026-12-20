@@ -169,9 +169,15 @@ CELLS = [("dec", "4g", "mixed", "Decode 4G"), ("dec", "5g", "mixed", "Decode 5G"
 
 def speed_programs(folder):
     """Builds the three timing programs. Gives their paths, and the C compiler that was used."""
+    # With clang and lld, C is built as research/speed/build.sh built it for the recorded study. These flags move the
+    # decoder in memory, and so change C's time by up to 1 ns: without them, the live and recorded times differ.
     compiler = "clang" if shutil.which("clang") else "gcc"
+    flags = ["-O3", "-march=x86-64-v3"]
+    if compiler == "clang" and shutil.which("ld.lld"):
+        flags += ["-flto", "-fuse-ld=lld", "-ffunction-sections", "-Wl,--gc-sections"]
+        compiler = "clang and lld, as recorded"
     programs = {"c": folder / "c", "rust": folder / "rust"}
-    for made in (call(compiler, "-O3", "-march=x86-64-v3", "-w", "-I.", "../speed/bench.c", "-o", programs["c"]),
+    for made in (call(compiler.split()[0], *flags, "-w", "-I.", "../speed/bench.c", "-o", programs["c"]),
                  call("rustc", "--edition=2024", "-Copt-level=3", "-Clto=fat", "-Ccodegen-units=1", "-Cpanic=abort",
                       "-Ctarget-cpu=x86-64-v3", "../speed/rust/src/main.rs", "-o", programs["rust"])):
         if made.returncode:

@@ -243,9 +243,9 @@ def speed():
                      "The same decoder in each language, on one core of a Ryzen 9 7900X. Median of 25 runs. "
                      "Lower is faster.")
     for p, (work, title, top) in enumerate([("dec", "Decode one packet", 4), ("enc", "Encode one packet", 11)]):
-        x0, w, base, height = 8 + p * 77, 70, 37, 23
-        ax.text(x0, 70.5, title, fontsize=19, weight="bold", color=INK, va="center")
-        ax.text(x0, 66.5, "time in nanoseconds (ns)", fontsize=14, color=MUTED, va="center")
+        x0, w, base, height = 8 + p * 77, 70, 39.5, 21
+        ax.text(x0, 71, title, fontsize=19, weight="bold", color=INK, va="center")
+        ax.text(x0, 67.3, "time in nanoseconds (ns)", fontsize=14, color=MUTED, va="center")
         ax.plot([x0, x0 + w], [base, base], color=MUTED, lw=1.5)
         for g, kind in enumerate(("4g", "5g")):
             gx = x0 + 4 + g * 34
@@ -262,7 +262,7 @@ def speed():
 
     # The table under the bars: one row for each point, one column for each language
     cols = [("C", 72), ("Rust", 99), ("Rattle", 126)]
-    head, rows_top, rh = 27.5, 24.5, 6.6
+    head, rows_top, rh = 29.5, 26.5, 6.6
     for name, x in cols:
         ax.text(x + 12, head, name, ha="center", va="center", fontsize=15, weight="bold", color=BLUE if name == "Rattle" else INK)
     sends = [ns("send", "5g", f"{lang.lower()} same", "voice") / 1000 for lang, _ in LANGS]
@@ -272,16 +272,19 @@ def speed():
          [f"{s:.2f} µs" for s in sends]),
         ("Rattle's slowest case: decode 4G", f"{r('c'):.1f}x as long as C, {r('rust'):.1f}x as long as Rust: under 1 ns more",
          GREY_BG, [f"{ns('dec', '4g', f'{lang.lower()} same'):.1f} ns" for lang, _ in LANGS]),
-        ("Libraries in real use, decode 5G", "other code, for reference", GREY_BG,
-         [f"Open5GS: {ns('dec', '5g', 'c real'):.1f} ns", f"oxirush: {ns('dec', '5g', 'rust real'):.1f} ns", "n/a"]),
+        # As research/speed/build.sh and rattle.sh built them. The link flags move C's decoder in memory: without them,
+        # C took up to 1 ns more on this machine.
+        ("How each was built", "for x86-64 with AVX2; C's link flags move its time by up to 1 ns", GREY_BG,
+         ["clang 18, -O3\nLTO, linked by lld", "rustc, opt-level 3\nfat LTO", "Rattle's own O3\nbackend, not LLVM"], 12.5),
     ]
-    for i, (label, note, fill, cells) in enumerate(rows):
+    for i, (label, note, fill, cells, *size) in enumerate(rows):
         y = rows_top - (i + 1) * rh
         box(ax, 6, y + 0.3, 148, rh - 0.6, fill, radius=0.8)
         ax.text(8, y + rh / 2 + 1, label, va="center", fontsize=14, weight="bold", color=INK)
         ax.text(8, y + rh / 2 - 1.6, note, va="center", fontsize=12, color=MUTED)
         for (name, x), cell in zip(cols, cells):
-            ax.text(x + 12, y + rh / 2, cell, ha="center", va="center", fontsize=14, weight="bold",
+            ax.text(x + 12, y + rh / 2, cell, ha="center", va="center", fontsize=size[0] if size else 14, weight="bold",
+                    linespacing=1.15,
                     color=BLUE if name == "Rattle" and cell != "n/a" else INK if cell != "n/a" else MUTED)
     save(fig, "compare-3-speed.png")
 

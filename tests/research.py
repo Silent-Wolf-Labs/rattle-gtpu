@@ -114,6 +114,12 @@ class WhatTheDocsSay(unittest.TestCase):
                       "in Rust", README)
         self.assertEqual(ns("dec", "5g", "rattle"), ns("dec", "5g", "c"))
 
+    def test_libraries(self):
+        ns = lambda work, kind, who: f"{results.speed(work, kind, who + ' real'):.1f}"
+        for work, verb in (("dec", "decode"), ("enc", "encode")):
+            cells = " | ".join(f"{ns(work, '4g', who)} / {ns(work, '5g', who)} ns" for who in ("c", "rust"))
+            self.assertIn(f"| Time to {verb} a 4G / 5G packet | {cells} |", RESEARCH_README)
+
     def test_the_packet_in_the_diagrams_is_the_one_in_the_readme(self):
         drawn = "".join(hexes for _, hexes, _, _ in constant(ROOT / "demo/diagrams/draw.py", "PACKET")).replace(" ", "")
         self.assertEqual(drawn, "34ff000d12345678000000850110090068656c6c6f")
