@@ -1,5 +1,6 @@
-import json, collections
-A = json.load(open("all.json")); R = {x["bug"]: x for x in json.load(open("rattle.json"))}
+import json, collections, pathlib
+OUT = pathlib.Path(__file__).resolve().parent.parent / "out/bugs"
+A = json.load(open(OUT / "all.json")); R = {x["bug"]: x for x in json.load(open(OUT / "rattle.json"))}
 for l in ("c", "rust"):
     X = {x["bug"]: x for x in A if x["language"] == l}
     print("==", l, "control:", {k: v for k, v in X["no bug"].items() if v is True}); del X["no bug"]

@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""Draws the demo diagrams: two for background, two for the comparison, as PNGs in this folder. Needs matplotlib.
+usage: demo/diagrams/draw.py
+
+The numbers come from research/compare.py and research/bugs/report.py; change them here if those change."""
+
+import pathlib
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+
+HERE = pathlib.Path(__file__).resolve().parent
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15})
+
+INK, MUTED, LINE = "#0F172A", "#475569", "#CBD5E1"
+BLUE, BLUE_BG = "#2563EB", "#DBEAFE"
+GREEN, GREEN_BG = "#15803D", "#DCFCE7"
+RED, RED_BG = "#B91C1C", "#FEE2E2"
+AMBER, AMBER_BG = "#A16207", "#FEF9C3"
+GREY_BG = "#F1F5F9"
+
+
+def canvas(title, subtitle):
+    fig = plt.figure(figsize=(16, 9), dpi=150)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, 160); ax.set_ylim(0, 90); ax.axis("off")
+    ax.text(6, 83, title, fontsize=30, weight="bold", color=INK, va="center")
+    ax.text(6, 77.5, subtitle, fontsize=17, color=MUTED, va="center")
+    return fig, ax
+
+
+def box(ax, x, y, w, h, fill, edge=None, radius=1.2, lw=1.5):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={radius}",
+                                fc=fill, ec=edge or fill, lw=lw))
+
+
+def arrow(ax, x1, y1, x2, y2, color=MUTED, label=None, above=True):
+    ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=28, lw=2.5, color=color))
+    if label:
+        ax.text((x1 + x2) / 2, y1 + (2.4 if above else -2.4), label, ha="center", va="center", fontsize=15,
+                weight="bold", color=color, family="DejaVu Sans Mono")
+
+
+def banner(ax, y, text, fill=GREEN_BG, color=GREEN):
+    box(ax, 6, y, 148, 8, fill)
+    ax.text(80, y + 4, text, ha="center", va="center", fontsize=19, weight="bold", color=color)
+
+
+def save(fig, name):
+    fig.savefig(HERE / name, dpi=150)
+    plt.close(fig)
+
+
+# The 21-byte packet from the README: field name, bytes, colour, what it means
+PACKET = [
+    ("header", "34 ff 00 0d", "#E2E8F0", "GTP-U header,\nlength 13"),
+    ("tunnel", "12 34 56 78", "#BFDBFE", "tunnel\n305419896"),
+    ("next", "00 00 00 85", "#E2E8F0", "unused, and\n5G extension next"),
+    ("5g", "01 10 09 00", "#FDE68A", "5G extension:\nup, flow 9"),
+    ("data", "68 65 6c 6c 6f", "#BBF7D0", "the data:\nhello"),
+]
+
+
+def packet(ax, x, y, cell=4.6, h=9, labels=True):
+    """Draws the packet byte by byte, from (x, y). Gives back where each field is."""
+    spans = {}
+    for name, hexes, fill, meaning in PACKET:
+        start = x
+        for b in hexes.split():
+            box(ax, x, y, cell - 0.4, h, fill, edge="white", radius=0.5)
+            ax.text(x + (cell - 0.4) / 2, y + h / 2, b, ha="center", va="center", fontsize=15, family="DejaVu Sans Mono",
+                    color=INK)
+            x += cell
+        spans[name] = (start, x - 0.4)
+        if labels:
+            mid = (start + x - 0.4) / 2
+            ax.plot([start, x - 0.4], [y - 1.2, y - 1.2], color=MUTED, lw=1.5)
+            ax.text(mid, y - 2.6, meaning, ha="center", va="top", fontsize=13, color=INK, linespacing=1.3)
+    return spans
+
+
+def chips(ax, x, y, title, rows, fill=BLUE_BG, edge=BLUE, w=22):
+    box(ax, x, y, w, 31, fill, edge)
+    ax.text(x + w / 2, y + 27, title, ha="center", va="center", fontsize=15, weight="bold", color=INK)
+    for i, (k, v) in enumerate(rows):
+        ax.text(x + 2.5, y + 21 - i * 5.5, k, va="center", fontsize=14, color=MUTED)
+        ax.text(x + w - 1.8, y + 21 - i * 5.5, v, va="center", ha="right", fontsize=14, weight="bold", color=INK,
+                family="DejaVu Sans Mono")
+
+
+IN_OUT = [("tunnel", "305419896"), ("direction", "up"), ("flow", "9"), ("data", "hello")]
+
+
+def round_trip():
+    fig, ax = canvas("Background 1: What our Rattle program does",
+                     "It puts data in a 5G tunnel packet, and takes it out again. Both programs are written in Rattle.")
+    chips(ax, 6, 34, "What goes in", IN_OUT)
+    arrow(ax, 28.5, 54, 37.5, 54, BLUE, "encode")
+    ax.text(38.5, 67, "The packet: 21 bytes", fontsize=17, weight="bold", color=INK)
+    packet(ax, 38.5, 49.5, cell=3.95)
+    arrow(ax, 122.5, 54, 131.5, 54, BLUE, "decode")
+    chips(ax, 132, 34, "What comes out", IN_OUT, GREEN_BG, GREEN)
+    banner(ax, 14, "Proved for every possible input, before it ever runs: what comes out is exactly what went in")
+    save(fig, "background-1-what-it-does.png")
+
+
+def wireshark():
+    fig, ax = canvas("Background 2: Is the packet right? Ask Wireshark",
+                     "Wireshark is written by other people, in C, and shares no code with ours. It reads the same bytes.")
+    spans = packet(ax, 30, 58, cell=4.8, labels=False)
+    rows = [("tunnel", "tunnel", "305419896", "TEID 0x12345678 = 305419896"),
+            ("5g", "direction", "up", "UL (uplink)"),
+            ("5g", "flow", "9", "QFI 9")]
+    fills = {name: fill for name, _, fill, _ in PACKET}
+    for field, label in (("tunnel", "tunnel"), ("5g", "5G extension: direction and flow")):
+        a, b = spans[field]
+        ax.plot([a, b], [56.8, 56.8], color=MUTED, lw=1.5)
+        ax.text((a + b) / 2, 54.6, label, ha="center", va="top", fontsize=13, color=INK)
+    top, step = 45, 9
+    ax.text(30, top + 1, "What we told gtpuencode to write", fontsize=15, weight="bold", color=MUTED)
+    ax.text(84, top + 1, "What Wireshark reads", fontsize=15, weight="bold", color=MUTED)
+    for i, (field, name, ours, theirs) in enumerate(rows):
+        y = top - (i + 1) * step
+        box(ax, 28, y, 50, 7, fills[field])
+        ax.text(30, y + 3.5, name, va="center", color=MUTED)
+        ax.text(76, y + 3.5, ours, va="center", ha="right", weight="bold", family="DejaVu Sans Mono", color=INK)
+        ax.text(80.5, y + 3.5, "=", va="center", ha="center", fontsize=22, weight="bold", color=GREEN)
+        box(ax, 83, y, 52, 7, GREEN_BG)
+        ax.text(85, y + 3.5, theirs, va="center", weight="bold", family="DejaVu Sans Mono", color=INK)
+    banner(ax, 4, "Proofs check our code against our spec. Wireshark checks the spec: 400 of 400 packets agree")
+    save(fig, "background-2-wireshark.png")
+
+
+# research/compare.py's five tests: (title, (C, Rust, Rattle)), each cell (colour, headline, detail)
+OK = lambda h, d="": (GREEN, h, d)
+BAD = lambda h, d="": (RED, h, d)
+STOP = OK("Doesn't build", "the proof fails")
+TESTS = [
+    ("An ordinary 5G packet", "", (OK("Correct"), OK("Correct"), OK("Correct"))),
+    ("A hostile packet", "its extension says it is 0 bytes long", (OK("Refused"), OK("Refused"), OK("Refused"))),
+    ("Bug: delete the check for length 0", "the bug behind CVE-2023-23846",
+     (BAD("Hangs", "our tests catch it"), BAD("Crashes", "our tests catch it"), STOP)),
+    ("Bug: delete the check that it fits", "then send a packet that is too short",
+     (BAD("Wrong answer", "our tests catch it"), BAD("Crashes", "our tests catch it"), STOP)),
+    ("Bug: change one number, 64 to 65", "",
+     (BAD("Wrong answer", "all 18 tests pass"), BAD("Wrong answer", "all 18 tests pass"), STOP)),
+]
+
+
+def same_bug():
+    fig, ax = canvas("Comparison 1: The same decoder in C, Rust and Rattle",
+                     "The same five tests, the same bugs, built and run live by research/compare.py")
+    cols, x0, w, h, gap = ["C", "Rust", "Rattle"], 58, 31, 8.6, 1.4
+    for j, name in enumerate(cols):
+        x = x0 + j * (w + gap)
+        box(ax, x, 63, w, 6.5, BLUE if name == "Rattle" else "#334155")
+        ax.text(x + w / 2, 66.25, name, ha="center", va="center", fontsize=20, weight="bold", color="white")
+    for i, (title, note, cells) in enumerate(TESTS):
+        y = 52.5 - i * (h + gap)
+        if i == 2:
+            ax.plot([6, 154], [y + h + gap / 2 + 0.3] * 2, color=MUTED, lw=1.5, ls=(0, (4, 3)))
+        ax.text(6, y + h / 2 + (1.6 if note else 0), f"{i + 1}. {title}", va="center", fontsize=16, weight="bold",
+                color=INK)
+        if note:
+            ax.text(8.6, y + h / 2 - 2.4, note, va="center", fontsize=13, color=MUTED)
+        for j, (color, head, detail) in enumerate(cells):
+            x = x0 + j * (w + gap)
+            box(ax, x, y, w, h, GREEN_BG if color == GREEN else RED_BG)
+            ax.text(x + w / 2, y + h / 2 + (1.7 if detail else 0), head, ha="center", va="center", fontsize=17,
+                    weight="bold", color=color)
+            if detail:
+                ax.text(x + w / 2, y + h / 2 - 2.3, detail, ha="center", va="center", fontsize=13, color=INK)
+    ax.text(6, 4.5, "C and Rust compile every one of these bugs with no warnings. "
+            "Rattle refuses to build all three, so there is nothing to run.", fontsize=15, color=INK)
+    save(fig, "compare-1-same-bugs.png")
+
+
+# research/bugs/report.py: of 95 bugs, how many each stage stops, and how many get through
+STAGES = [("Compiler", "#64748B"), ("Our 18 tests", "#93C5FD"), ("20 s of fuzzing", "#C4B5FD"), ("Proofs", GREEN)]
+BARS = [("C", [5, 78, 2, 0], 10), ("Rust", [3, 80, 2, 0], 10), ("Rattle", [0, 0, 0, 95], 0)]
+
+
+def bugs():
+    fig, ax = canvas("Comparison 2: 95 small bugs. How many get through?",
+                     "Each is one small change: a number one up or down, an operator swapped, a check deleted. "
+                     "The same 95 in each language.")
+    left, scale, h = 22, 1.08, 11
+    for i, (lang, stops, through) in enumerate(BARS):
+        y = 52 - i * 17
+        ax.text(left - 2, y + h / 2, lang, ha="right", va="center", fontsize=22, weight="bold", color=INK)
+        x = left
+        for (stage, color), n in zip(STAGES, stops):
+            if not n:
+                continue
+            ax.add_patch(plt.Rectangle((x, y), n * scale, h, fc=color, ec="white", lw=2))
+            if n >= 10:
+                label = f"{stage}: {n}" if stage != "Proofs" else f"Proofs stop all {n} at build time"
+                ax.text(x + n * scale / 2, y + h / 2, label, ha="center", va="center", fontsize=16, weight="bold",
+                        color="white" if stage in ("Compiler", "Proofs") else INK)
+            else:
+                ax.text(x + n * scale / 2, y + h + 1.6, f"{stage}: {n}", ha="center", va="center", fontsize=13,
+                        color=MUTED)
+            x += n * scale
+        if through:
+            ax.add_patch(plt.Rectangle((x, y), through * scale, h, fc=RED, ec="white", lw=2))
+            ax.text(x + through * scale + 2, y + h / 2, f"{through} get through\nand would ship", va="center",
+                    fontsize=17, weight="bold", color=RED, linespacing=1.2)
+        else:
+            ax.text(x + 2, y + h / 2, "0 get through", va="center", fontsize=17, weight="bold", color=GREEN)
+    ax.text(6, 11, "C and Rust miss the same 10, such as changing 64 to 65 (test 5 in comparison 1).", fontsize=16,
+            color=INK)
+    ax.text(6, 5.5, "The cost: Rattle also refused 2 of 10 rewrites that didn't change what the code does.",
+            fontsize=16, color=INK)
+    save(fig, "compare-2-95-bugs.png")
+
+
+if __name__ == "__main__":
+    round_trip(); wireshark(); same_bug(); bugs()

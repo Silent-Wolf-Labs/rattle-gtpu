@@ -44,14 +44,16 @@ printf hello | ./gtpuencode 305419896 up 9 | ./gtpudecode
 
 Run `tests/ci.sh results` once first. It builds everything, with its own download of swl-rattle, and needs what [Build](#build) lists.
 
-| Script | What it shows | Diagram |
+| Run | What it shows | Diagram |
 |---|---|---|
-| `demo/1-round-trip.sh` | Data is wrapped in a 5G packet, and comes back out unchanged | [1](demo/diagrams/1-round-trip.png) |
-| `demo/2-wireshark.sh` | Wireshark reads the same tunnel, direction and flow. Needs `tshark`. | [2](demo/diagrams/2-wireshark.png) |
+| `demo/1-round-trip.sh` | What the Rattle program does: data goes into a 5G packet and comes back out unchanged | [Background 1](demo/diagrams/background-1-what-it-does.png) |
+| `demo/2-wireshark.sh` | Wireshark, which shares no code with ours, reads the same tunnel, direction and flow. Needs `tshark`. | [Background 2](demo/diagrams/background-2-wireshark.png) |
+| `research/compare.py` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `research/compare.py 3` runs one test. Needs `gcc` and `rustc`. | [Comparison 1](demo/diagrams/compare-1-same-bugs.png) |
+| | The results of the full 95-bug experiment, recorded earlier | [Comparison 2](demo/diagrams/compare-2-95-bugs.png) |
 
-`research/compare.py` puts the same decoder in C, Rust and Rattle through the same five tests, side by side. See [research](research/README.md).
+See [research](research/README.md) for how the comparison was made, and its limits.
 
-Two more diagrams show what happens to [a hostile packet](demo/diagrams/3-hostile-packet.png), and what Rattle does when [the check for it is deleted](demo/diagrams/4-delete-the-check.png).
+`demo/diagrams/draw.py` redraws the diagrams. It needs matplotlib.
 
 ## What is proved
 

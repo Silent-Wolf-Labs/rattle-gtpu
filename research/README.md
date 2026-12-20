@@ -6,17 +6,19 @@ A research comparison: the same GTP-U decoder written in C, Rust and Rattle, giv
 
 ```sh
 tests/ci.sh results       # once, from the repository root
-research/compare.py       # all five tests, about 15 s
+research/compare.py       # all five tests, about 10 s
 research/compare.py 5     # one test
 ```
 
 It needs `gcc`, `rustc` and Bazelisk as `bazel`. Each test builds and runs all three decoders now:
 
-1. A normal 4G packet
-2. A 5G packet with a flow number
-3. Delete the check for a zero-length extension (the bug behind CVE-2023-23846)
-4. Delete the check that an extension fits in the packet
-5. Change one number, 64 to 65
+1. An ordinary 5G packet: all three decode it
+2. A hostile packet whose extension says its length is 0: all three refuse it
+3. Delete the check for length 0 (the bug behind CVE-2023-23846): C hangs, Rust crashes, Rattle doesn't build
+4. Delete the check that an extension fits in the packet: C gives a wrong length, Rust crashes, Rattle doesn't build
+5. Change one number, 64 to 65: C and Rust give a wrong answer and pass all 18 tests, Rattle doesn't build
+
+Diagrams [Comparison 1](../demo/diagrams/compare-1-same-bugs.png) and [Comparison 2](../demo/diagrams/compare-2-95-bugs.png) show these five tests and the full experiment.
 
 At the end it prints the results of the full experiment below, which aren't run again.
 
@@ -37,7 +39,7 @@ The recorded results are in `out/`. What made them:
 | `bugs/fuzz.sh`, `bugs/try.py` | For C and Rust: does the compiler, do the tests, or does a fuzzer catch each bug? Runs in a container from `bugs/Containerfile`. |
 | `bugs/prove.py` | For Rattle: does each bug build? |
 | `bugs/harmless.py` | 10 rewrites that don't change what the decoder does. Rattle refused 2 of them. |
-| `bugs/report.py` | Sums up `out/bugs/*.json` |
+| `bugs/report.py` | Sums up `out/bugs/*.json`, stage by stage |
 | `traffic.py` | Writes made-up traffic. No real subscriber is in it. |
 | `speed/` | Times encoding and decoding on one core: `build.sh`, `rattle.sh`, then `run.py` |
 | `run.py`, `c/`, `rust/`, `rattle/` | An earlier timing that also includes the Open5GS and oxirush-gtp-u encoders |
