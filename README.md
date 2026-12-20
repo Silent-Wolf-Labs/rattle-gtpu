@@ -40,14 +40,16 @@ cd rattle-gtpu-v0.1.0-linux-x86_64-avx2
 printf hello | ./gtpuencode 305419896 up 9 | ./gtpudecode
 ```
 
-## Demo
+## Demos
 
-```sh
-tests/ci.sh results   # builds it all, with its own download of swl-rattle
-demo/demo.sh          # PAUSE=1 waits between steps
-```
+Run `tests/ci.sh results` once first. It builds everything, with its own download of swl-rattle, and needs what [Build](#build) lists.
 
-It wraps a packet, and Wireshark reads it. Then it deletes the check for an extension with length 0, and the build refuses the result. It needs what [Build](#build) lists, and `tshark`.
+| Script | What it shows | Diagram |
+|---|---|---|
+| `demo/1-round-trip.sh` | Data is wrapped in a 5G packet, and comes back out unchanged | [1](demo/diagrams/1-round-trip.png) |
+| `demo/2-wireshark.sh` | Wireshark reads the same tunnel, direction and flow. Needs `tshark`. | [2](demo/diagrams/2-wireshark.png) |
+
+Two more diagrams show what happens to [a hostile packet](demo/diagrams/3-hostile-packet.png), and what Rattle does when [the check for it is deleted](demo/diagrams/4-delete-the-check.png).
 
 ## What is proved
 
