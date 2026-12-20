@@ -1,0 +1,794 @@
+[
+ {
+  "bug": "no bug",
+  "refused": false,
+  "seconds": 26.0,
+  "message": []
+ },
+ {
+  "bug": "number 0: 8 to 9",
+  "refused": true,
+  "seconds": 27.8,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 0: 8 to 7",
+  "refused": true,
+  "seconds": 25.7,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 1: 0 to 1",
+  "refused": true,
+  "seconds": 4.2,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 2: 16 to 17",
+  "refused": true,
+  "seconds": 5.6,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 2: 16 to 15",
+  "refused": true,
+  "seconds": 4.4,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 3: 3 to 4",
+  "refused": true,
+  "seconds": 5.1,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 3: 3 to 2",
+  "refused": true,
+  "seconds": 4.4,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 4: 1 to 2",
+  "refused": true,
+  "seconds": 4.4,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 4: 1 to 0",
+  "refused": true,
+  "seconds": 3.2,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 5: 255 to 256",
+  "refused": true,
+  "seconds": 0.6,
+  "message": [
+   "error: this number doesn't fit in `u8`"
+  ]
+ },
+ {
+  "bug": "number 5: 255 to 254",
+  "refused": true,
+  "seconds": 4.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 6: 8 to 9",
+  "refused": true,
+  "seconds": 3.4,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 6: 8 to 7",
+  "refused": true,
+  "seconds": 3.9,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 7: 2 to 3",
+  "refused": true,
+  "seconds": 5.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 7: 2 to 1",
+  "refused": true,
+  "seconds": 4.6,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 8: 3 to 4",
+  "refused": true,
+  "seconds": 4.6,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 8: 3 to 2",
+  "refused": true,
+  "seconds": 4.6,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 9: 4 to 5",
+  "refused": true,
+  "seconds": 3.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 9: 4 to 3",
+  "refused": true,
+  "seconds": 3.5,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 10: 5 to 6",
+  "refused": true,
+  "seconds": 3.7,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 10: 5 to 4",
+  "refused": true,
+  "seconds": 4.1,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 11: 6 to 7",
+  "refused": true,
+  "seconds": 3.1,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 11: 6 to 5",
+  "refused": true,
+  "seconds": 4.1,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 12: 7 to 8",
+  "refused": true,
+  "seconds": 3.5,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 12: 7 to 6",
+  "refused": true,
+  "seconds": 4.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 13: 8 to 9",
+  "refused": true,
+  "seconds": 5.7,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 13: 8 to 7",
+  "refused": true,
+  "seconds": 5.5,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 14: 0 to 1",
+  "refused": true,
+  "seconds": 5.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 15: 8 to 9",
+  "refused": true,
+  "seconds": 3.4,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 15: 8 to 7",
+  "refused": true,
+  "seconds": 3.5,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 16: 12 to 13",
+  "refused": true,
+  "seconds": 2.9,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 16: 12 to 11",
+  "refused": true,
+  "seconds": 3.9,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 17: 4 to 5",
+  "refused": true,
+  "seconds": 3.9,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 17: 4 to 3",
+  "refused": true,
+  "seconds": 3.7,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 18: 2 to 3",
+  "refused": true,
+  "seconds": 3.5,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 18: 2 to 1",
+  "refused": true,
+  "seconds": 3.7,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 19: 1 to 2",
+  "refused": true,
+  "seconds": 3.5,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 19: 1 to 0",
+  "refused": true,
+  "seconds": 3.4,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 20: 11 to 12",
+  "refused": true,
+  "seconds": 4.0,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 20: 11 to 10",
+  "refused": true,
+  "seconds": 3.6,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 21: 0 to 1",
+  "refused": true,
+  "seconds": 4.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 22: 12 to 13",
+  "refused": true,
+  "seconds": 3.6,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 22: 12 to 11",
+  "refused": true,
+  "seconds": 3.8,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 23: 0 to 1",
+  "refused": true,
+  "seconds": 3.7,
+  "message": [
+   "error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `known.chain.next` = 0. It read 22 hypotheses about numbers, 22 of them from the fields of hypothe",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 24: 0 to 1",
+  "refused": true,
+  "seconds": 4.1,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: expected type `get_elem? known.chain.rest.now 0 \u2261 Some known.element-rest.value`, but this has type `IsItem {\ud835\udcc1} \u2115 known.chain.rest.now 1 known.element-rest.value`",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 25: 4 to 5",
+  "refused": true,
+  "seconds": 4.2,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 25: 4 to 3",
+  "refused": true,
+  "seconds": 3.3,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 26: 0 to 1",
+  "refused": true,
+  "seconds": 3.3,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 27: 133 to 134",
+  "refused": true,
+  "seconds": 3.2,
+  "message": [
+   "error: record `Rattle.gtpu.crate.needs.extensions-known-23` has no field `if-next-eq133` (did you mean `if-next-eq134`?)",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 27: 133 to 132",
+  "refused": true,
+  "seconds": 3.3,
+  "message": [
+   "error: record `Rattle.gtpu.crate.needs.extensions-known-23` has no field `if-next-eq133` (did you mean `if-next-eq132`?)",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 28: 1 to 2",
+  "refused": true,
+  "seconds": 3.7,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 28: 1 to 0",
+  "refused": true,
+  "seconds": 3.7,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 29: 16 to 17",
+  "refused": true,
+  "seconds": 2.5,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof."
+  ]
+ },
+ {
+  "bug": "number 29: 16 to 15",
+  "refused": true,
+  "seconds": 3.8,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 30: 0 to 1",
+  "refused": true,
+  "seconds": 3.8,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 31: 1 to 2",
+  "refused": true,
+  "seconds": 3.4,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 31: 1 to 0",
+  "refused": true,
+  "seconds": 3.4,
+  "message": [
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 32: 2 to 3",
+  "refused": true,
+  "seconds": 2.2,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof."
+  ]
+ },
+ {
+  "bug": "number 32: 2 to 1",
+  "refused": true,
+  "seconds": 2.1,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof."
+  ]
+ },
+ {
+  "bug": "number 33: 64 to 65",
+  "refused": true,
+  "seconds": 2.2,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof."
+  ]
+ },
+ {
+  "bug": "number 33: 64 to 63",
+  "refused": true,
+  "seconds": 2.4,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof."
+  ]
+ },
+ {
+  "bug": "number 34: 128 to 129",
+  "refused": true,
+  "seconds": 2.4,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof."
+  ]
+ },
+ {
+  "bug": "number 34: 128 to 127",
+  "refused": true,
+  "seconds": 3.5,
+  "message": [
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "number 35: 1 to 2",
+  "refused": true,
+  "seconds": 2.2,
+  "message": [
+   "error: computed as far as they go, the two types differ only where one has `1` (expected) and the other has `2` (found)"
+  ]
+ },
+ {
+  "bug": "number 35: 1 to 0",
+  "refused": true,
+  "seconds": 2.7,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: expected type `get_elem? known.chain.rest.now (known.size.result - 1) \u2261 Some known.element-rest-2.value`",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 0: < to <=",
+  "refused": true,
+  "seconds": 3.6,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 1: / to %",
+  "refused": true,
+  "seconds": 4.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 2: != to ==",
+  "refused": true,
+  "seconds": 4.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 3: != to ==",
+  "refused": true,
+  "seconds": 4.8,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 4: - to +",
+  "refused": true,
+  "seconds": 3.2,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 5: != to ==",
+  "refused": true,
+  "seconds": 3.2,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 6: % to /",
+  "refused": true,
+  "seconds": 4.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 7: == to !=",
+  "refused": true,
+  "seconds": 3.5,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 8: < to <=",
+  "refused": true,
+  "seconds": 3.1,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 9: / to %",
+  "refused": true,
+  "seconds": 3.8,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 10: % to /",
+  "refused": true,
+  "seconds": 3.6,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 11: == to !=",
+  "refused": true,
+  "seconds": 3.7,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 12: != to ==",
+  "refused": true,
+  "seconds": 3.6,
+  "message": [
+   "error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `known.chain.next` = 0. It read 22 hypotheses about numbers, 22 of them from the fields of hypothe",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 13: * to +",
+  "refused": true,
+  "seconds": 4.0,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 14: == to !=",
+  "refused": true,
+  "seconds": 4.9,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 15: < to <=",
+  "refused": true,
+  "seconds": 2.7,
+  "message": [
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 16: == to !=",
+  "refused": true,
+  "seconds": 3.2,
+  "message": [
+   "error: record `Rattle.gtpu.crate.needs.extensions-known-23` has no field `if-next-eq133` (did you mean `if-next-ne133`?)",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 17: / to %",
+  "refused": true,
+  "seconds": 3.6,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "operator 18: % to /",
+  "refused": true,
+  "seconds": 2.2,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof."
+  ]
+ },
+ {
+  "bug": "operator 19: >= to >",
+  "refused": true,
+  "seconds": 2.2,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof."
+  ]
+ },
+ {
+  "bug": "operator 20: - to +",
+  "refused": true,
+  "seconds": 3.1,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: expected type `get_elem? known.chain.rest.now (known.size.result - 1) \u2261 Some known.element-rest-2.value`",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "check 0 deleted: truncated",
+  "refused": true,
+  "seconds": 2.9,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "check 1 deleted: unsupportedversion",
+  "refused": true,
+  "seconds": 4.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "check 2 deleted: notuserdata",
+  "refused": true,
+  "seconds": 4.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "check 3 deleted: wronglength",
+  "refused": true,
+  "seconds": 3.3,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "check 4 deleted: truncated",
+  "refused": true,
+  "seconds": 4.0,
+  "message": [
+   "error: `decode` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "check 5 deleted: truncated",
+  "refused": true,
+  "seconds": 2.6,
+  "message": [
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "check 6 deleted: emptyextension",
+  "refused": true,
+  "seconds": 3.6,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "check 7 deleted: truncated",
+  "refused": true,
+  "seconds": 3.6,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof.",
+   "error: `extensions` has goals that its tactic doesn't prove"
+  ]
+ },
+ {
+  "bug": "check 8 deleted: unsupportedextension",
+  "refused": true,
+  "seconds": 2.9,
+  "message": [
+   "error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` \u2014 `grind` found no proof."
+  ]
+ }
+]

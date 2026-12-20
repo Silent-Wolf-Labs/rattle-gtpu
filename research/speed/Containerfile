@@ -1,0 +1,2 @@
+FROM localhost/gtpu-fuzz
+RUN apt-get install -y -qq --no-install-recommends libtalloc-dev libyaml-dev llvm lld >/dev/null

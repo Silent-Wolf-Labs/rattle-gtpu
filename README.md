@@ -49,6 +49,8 @@ Run `tests/ci.sh results` once first. It builds everything, with its own downloa
 | `demo/1-round-trip.sh` | Data is wrapped in a 5G packet, and comes back out unchanged | [1](demo/diagrams/1-round-trip.png) |
 | `demo/2-wireshark.sh` | Wireshark reads the same tunnel, direction and flow. Needs `tshark`. | [2](demo/diagrams/2-wireshark.png) |
 
+`research/compare.py` puts the same decoder in C, Rust and Rattle through the same five tests, side by side. See [research](research/README.md).
+
 Two more diagrams show what happens to [a hostile packet](demo/diagrams/3-hostile-packet.png), and what Rattle does when [the check for it is deleted](demo/diagrams/4-delete-the-check.png).
 
 ## What is proved
@@ -69,7 +71,7 @@ We put the same 95 small bugs, one at a time, in this decoder and in versions of
 | C: compiler, tests and fuzzing together | 85 |
 | Rust: compiler, tests and fuzzing together | 85 |
 
-C and Rust missed the same 10. Each bug was fuzzed for 20 seconds. Fuzzing against a decoder that is known to be right found every bug that compiled, but needs such a decoder. Proofs have a cost too: Rattle also refused 2 of 10 rewrites that didn't change what the code does. This was our own experiment on one small decoder, and its code isn't published yet.
+C and Rust missed the same 10. Each bug was fuzzed for 20 seconds. Fuzzing against a decoder that is known to be right found every bug that compiled, but needs such a decoder. Proofs have a cost too: Rattle also refused 2 of 10 rewrites that didn't change what the code does. This was our own experiment on one small decoder. Its code and results are in [research](research/README.md).
 
 ## What it doesn't do
 

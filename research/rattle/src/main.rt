@@ -1,0 +1,49 @@
+//! Times the Rattle GTP-U encoder. usage: bench TRAFFIC rattle 4g|5g time|dump
+// Only this driver is unproved. The encoder that it calls is proved.
+#![allow(unproved)]
+use gtpu::Direction;
+use std::hint::black_box;
+use std::io::{self, Read, Write};
+use std::time::Instant;
+
+#[derive(Clone, Copy)]
+struct Item<'a> { tunnel: u32, direction: Direction, flow: u8, data: &'a [u8] }
+
+#[unconfined]
+fn main() -> u8 {
+    let a: Vec<String> = std::env::args().collect();
+    let mut all = Vec::new();
+    std::fs::File::open(&a[1]).unwrap().read_to_end(&mut all).unwrap();
+    let mut items: Vec<Item> = Vec::new();
+    let mut rest: &[u8] = &all;
+    while rest.len() >= 8 {
+        let n = u16::from_le_bytes([rest[6], rest[7]]) as usize;
+        let direction = if rest[4] == 1 { Direction::Uplink } else { Direction::Downlink };
+        items.push(Item { tunnel: u32::from_le_bytes([rest[0], rest[1], rest[2], rest[3]]), direction, flow: rest[5], data: &rest[8..8 + n] });
+        rest = &rest[8 + n..];
+    }
+    let is_5g = a[3] == "5g";
+    let dump = a[4] == "dump";
+    let mut out: Vec<u8> = Vec::with_capacity(2048);
+    let mut rounds: u64 = 1;
+    let mut sample = if dump { 15 } else { 0 };
+    while sample < 16 {
+        let start = Instant::now();
+        for _ in 0..rounds {
+            for it in &items {
+                out.clear();
+                let ok = if is_5g { gtpu::encode_5g(it.tunnel, it.direction, it.flow, it.data, &mut out).is_ok() }
+                    else { gtpu::encode_4g(it.tunnel, it.data, &mut out).is_ok() };
+                if !ok { return 3; }
+                black_box(out.as_slice());
+                if dump { io::stdout().write_all(&out).unwrap(); }
+            }
+        }
+        let took = start.elapsed().as_nanos() as u64;
+        if sample == 0 && took < 20_000_000 { rounds *= 2; continue; }
+        // Whole picoseconds, so that no fraction has to be printed.
+        if sample > 0 && !dump { println!("{}", took * 1000 / rounds / items.len() as u64); }
+        sample += 1;
+    }
+    0
+}

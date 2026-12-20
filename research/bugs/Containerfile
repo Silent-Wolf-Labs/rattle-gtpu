@@ -1,0 +1,2 @@
+FROM docker.io/library/ubuntu:24.04
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends clang libclang-rt-18-dev libstdc++-13-dev libc6-dev python3 >/dev/null
