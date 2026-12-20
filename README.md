@@ -10,13 +10,44 @@ $ printf hello | gtpuencode 305419896 up 9 | xxd
 00000010: 6865 6c6c 6f                             hello
 ```
 
-The first is the plain header that 4G uses. The second adds the 5G extension that names the direction and the QoS flow. `gtpudecode` reads either:
+The first is the plain header that 4G uses. The second adds the 5G extension that names the direction and the QoS flow:
+
+```
+34 ff 000d 12345678   flags, type (user data), length, tunnel
+0000 00 85            sequence number and N-PDU number (unused), type of the next extension
+01 10 09 00           length (in 4 bytes), direction (up), QoS flow (9), no more extensions
+68 65 6c 6c 6f        the data: hello
+```
+
+`gtpudecode` reads either:
 
 ```
 $ printf hello | gtpuencode 305419896 up 9 | gtpudecode
 tunnel=305419896 up flow=9
 hello
 ```
+
+## Try it
+
+You need x86-64 Linux with AVX2, and nothing else:
+
+```sh
+curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu/releases/download/v0.1.0/rattle-gtpu-v0.1.0-linux-x86_64-avx2.tar.gz
+curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu/releases/download/v0.1.0/SHA256SUMS
+sha256sum --check SHA256SUMS
+tar -xzf rattle-gtpu-v0.1.0-linux-x86_64-avx2.tar.gz
+cd rattle-gtpu-v0.1.0-linux-x86_64-avx2
+printf hello | ./gtpuencode 305419896 up 9 | ./gtpudecode
+```
+
+## Demo
+
+```sh
+tests/ci.sh results   # builds it all, with its own download of swl-rattle
+demo/demo.sh          # PAUSE=1 waits between steps
+```
+
+It wraps a packet, and Wireshark reads it. Then it deletes the check for an extension with length 0, and the build refuses the result. It needs what [Build](#build) lists, and `tshark`.
 
 ## What is proved
 
@@ -25,6 +56,18 @@ hello
 `gtpu::decode` gives exactly what the spec's `decode` says for any input, with the same promises. It always finishes, so an extension with length 0 can't make it loop forever, as happened to Open5GS in [CVE-2023-23846](https://www.blackduck.com/blog/cyrc-advisory-open5gs-gtp-library.html). [`gtpu/proofs/RoundTrip.antt`](gtpu/proofs/RoundTrip.antt) proves that decoding any encoded packet gives back its tunnel, direction, flow and data.
 
 The proofs show that the code matches the spec, not that the spec matches the 3GPP documents. Nobody outside the project has reviewed it yet. `tests/wireshark.py` compares the encoder's packets with how Wireshark reads them. The command-line programs make no promises of their own about their arguments, input and output.
+
+## Would tests have been enough?
+
+We put the same 95 small bugs, one at a time, in this decoder and in versions of it in C and Rust. Each is a mechanical change, such as another number or comparison.
+
+| | Bugs caught, of 95 |
+|---|---|
+| Rattle's proofs | 95 |
+| C: compiler, tests and fuzzing together | 85 |
+| Rust: compiler, tests and fuzzing together | 85 |
+
+C and Rust missed the same 10. Each bug was fuzzed for 20 seconds. Fuzzing against a decoder that is known to be right found every bug that compiled, but needs such a decoder. Proofs have a cost too: Rattle also refused 2 of 10 rewrites that didn't change what the code does. This was our own experiment on one small decoder, and its code isn't published yet.
 
 ## What it doesn't do
 
@@ -41,3 +84,7 @@ common --override_module=rattle=/path/to/swl-rattle-v0.1.1-linux-x86_64-avx2/rat
 Then `bazel build //...` proves everything, and puts the programs in `build/bin/encode/gtpuencode` and `build/bin/decode/gtpudecode`. The first build also proves Rattle's own library, which takes a few minutes and about 9 GB of memory. With `--define checked=take` it uses recorded results for that library instead.
 
 `tests/ci.sh results` downloads swl-rattle, builds with the recorded results, and runs the tests, which need `tshark`. CI does this for each change. `tests/ci.sh cold` proves Rattle's own library too.
+
+## License
+
+Copyright 2026 Silent Wolf Labs. Licensed under the [Apache License 2.0](LICENSE).
