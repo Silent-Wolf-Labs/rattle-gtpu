@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+# Building this proves the program and all that it uses, and links the proved code.
+rattle_binary(
+    name = "gtpuencode",
+    o3 = True,
+    deps = [
+        "//gtpu",
+        "@rattle//library/std",
+    ],
+)

@@ -1,0 +1,58 @@
+//! Wraps standard input in one GTP-U packet, and writes it to standard output.
+
+use gtpu::{Direction, EncodeError};
+use std::io::{self, Read, Write};
+
+// Input and output mean that this can promise nothing. `gtpu::encode_4g` and `gtpu::encode_5g` have the contracts.
+#[unconfined]
+fn main() -> u8 {
+    let arguments: Vec<String> = std::env::args().skip(1).collect();
+    let mut data = Vec::new();
+    let mut packet = Vec::new();
+    let Some((tunnel, flow)) = parse(&arguments) else {
+        eprintln!("usage: gtpuencode TUNNEL [up|down FLOW] < DATA > PACKET");
+        return 2;
+    };
+    if io::stdin().read_to_end(&mut data).is_err() {
+        eprintln!("can't read the input");
+        return 2;
+    }
+    let result = match flow {
+        None => gtpu::encode_4g(tunnel, &data, &mut packet),
+        Some((direction, flow)) => gtpu::encode_5g(tunnel, direction, flow, &data, &mut packet),
+    };
+    match result {
+        Err(EncodeError::TooLong) => {
+            eprintln!("error: too much data for one packet");
+            return 1;
+        }
+        Err(EncodeError::InvalidFlow) => {
+            eprintln!("error: a flow is from 0 to 63");
+            return 1;
+        }
+        Ok(()) => {}
+    }
+    if io::stdout().write_all(&packet).is_err() {
+        eprintln!("can't write the packet");
+        return 2;
+    }
+    0
+}
+
+/// The tunnel and the flow are decimal numbers.
+#[unconfined]
+fn parse(arguments: &[String]) -> Option<(u32, Option<(Direction, u8)>)> {
+    let tunnel = arguments.first()?.parse::<u32>().ok()?;
+    match (arguments.len(), arguments.get(1), arguments.get(2)) {
+        (1, _, _) => Some((tunnel, None)),
+        (3, Some(direction), Some(flow)) => {
+            let direction = match direction.as_str() {
+                "up" => Direction::Uplink,
+                "down" => Direction::Downlink,
+                _ => return None,
+            };
+            Some((tunnel, Some((direction, flow.parse::<u8>().ok()?))))
+        }
+        _ => None,
+    }
+}

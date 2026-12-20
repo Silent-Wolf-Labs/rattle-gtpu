@@ -1,0 +1,35 @@
+-- What a GTP-U packet with user data is (3GPP TS 29.281, and TS 38.415 for the 5G part).
+from Rattle.core.specs.bits use big_endian
+from Rattle.gtpu.types use Direction, Downlink, EncodeError, InvalidFlow, TooLong, Uplink
+from RattleGenerated.Prelude use Err, List, Ok, Result, [], cond, length, ltb, ℕ, ⊤, ◌+◌, ◌++◌, ◌∷◌
+
+-- Bytes 0 to 7. 255 is the message type for user data. The length counts what comes after these 8 bytes.
+abbrev pub header : (flags after tunnel : ℕ) → List ℕ
+header flags after tunnel = [ flags, 255 ] ++ big_endian 2 after ++ big_endian 4 tunnel
+
+-- 48 is version 1 of GTP, with no optional fields.
+abbrev pub packet_4g : (tunnel : ℕ) (payload : List ℕ) → List ℕ
+packet_4g tunnel payload = header 48 (length payload) tunnel ++ payload
+
+abbrev pub kind : Direction → ℕ
+kind Downlink = 0
+kind Uplink = 16
+
+-- 52 is 48 with the flag for an extension header. Then come the sequence number (2 bytes) and the N-PDU number,
+-- which are unused, and the type of the extension: 133, a PDU Session Container. The container has its length in
+-- units of 4 bytes, its kind, the flow, and 0 for no more extensions.
+abbrev pub packet_5g : (tunnel : ℕ) (direction : Direction) (flow : ℕ) (payload : List ℕ) → List ℕ
+packet_5g tunnel direction flow payload =
+  header 52 (8 + length payload) tunnel ++ [ 0, 0, 0, 133 ] ++ [ 1, kind direction, flow, 0 ] ++ payload
+
+-- The result, and what `out` then holds.
+abbrev pub encoded_4g : (tunnel : ℕ) (payload out : List ℕ) → Result ⊤ EncodeError × List ℕ
+encoded_4g tunnel payload out =
+  cond (ltb 65535 (length payload)) (Err TooLong , out) (Ok tt , out ++ packet_4g tunnel payload)
+
+abbrev pub encoded_5g :
+    (tunnel : ℕ) (direction : Direction) (flow : ℕ) (payload out : List ℕ) → Result ⊤ EncodeError × List ℕ
+encoded_5g tunnel direction flow payload out =
+  cond (ltb 63 flow) (Err InvalidFlow , out)
+    (cond (ltb 65535 (8 + length payload)) (Err TooLong , out)
+      (Ok tt , out ++ packet_5g tunnel direction flow payload))

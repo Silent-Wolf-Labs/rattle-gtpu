@@ -1,0 +1,19 @@
+-- The specs on packets that are written out, so that they say what they should.
+from Rattle.gtpu.specs use packet_4g, packet_5g
+from Rattle.gtpu.types use Downlink, Uplink
+from RattleGenerated.Prelude use [], refl, ◌∷◌, ◌≡◌
+
+-- "hello" in tunnel 0x12345678.
+pub hello_4g :
+    packet_4g 0x12345678 [ 104, 101, 108, 108, 111 ]
+      ≡ [ 0x30, 0xff, 0x00, 0x05, 0x12, 0x34, 0x56, 0x78, 104, 101, 108, 108, 111 ]
+hello_4g = refl
+
+pub hello_5g :
+    packet_5g 0x12345678 Uplink 9 [ 104, 101, 108, 108, 111 ]
+      ≡ [ 0x34, 0xff, 0x00, 0x0d, 0x12, 0x34, 0x56, 0x78, 0, 0, 0, 0x85, 1, 0x10, 9, 0, 104, 101, 108, 108, 111 ]
+hello_5g = refl
+
+pub empty_downlink :
+    packet_5g 1 Downlink 63 [] ≡ [ 0x34, 0xff, 0, 8, 0, 0, 0, 1, 0, 0, 0, 0x85, 1, 0, 63, 0 ]
+empty_downlink = refl

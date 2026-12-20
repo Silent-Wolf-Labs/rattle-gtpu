@@ -1,0 +1,8 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Building this proves every contract in src/. Nothing here may be unproved, or use an axiom.
+rattle_library(
+    name = "gtpu",
+    visibility = ["//visibility:public"],
+    deps = ["@rattle//library/std"],
+)

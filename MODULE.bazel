@@ -1,0 +1,6 @@
+"""Encodes GTP-U packets, with proofs."""
+
+module(name = "rattle_gtpu")
+
+# user.bazelrc says where Rattle is. See README.md.
+bazel_dep(name = "rattle")
