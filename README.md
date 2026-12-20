@@ -50,6 +50,7 @@ Run `tests/ci.sh results` once first. It builds everything, with its own downloa
 | `demo/2-wireshark.sh` | Wireshark, which shares no code with ours, reads the same tunnel, direction and flow. Needs `tshark`. | [Background 2](demo/diagrams/background-2-wireshark.png) |
 | `research/compare.py` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `research/compare.py 3` runs one test. Needs `gcc` and `rustc`. | [Comparison 1](demo/diagrams/compare-1-same-bugs.png) |
 | | The results of the full 95-bug experiment, recorded earlier | [Comparison 2](demo/diagrams/compare-2-95-bugs.png) |
+| | How fast each one encodes and decodes, recorded earlier | [Comparison 3](demo/diagrams/compare-3-speed.png) |
 
 See [research](research/README.md) for how the comparison was made, and its limits.
 
@@ -74,6 +75,10 @@ We put the same 95 small bugs, one at a time, in this decoder and in versions of
 | Rust: compiler, tests and fuzzing together | 85 |
 
 C and Rust missed the same 10. Each bug was fuzzed for 20 seconds. Fuzzing against a decoder that is known to be right found every bug that compiled, but needs such a decoder. Proofs have a cost too: Rattle also refused 2 of 10 rewrites that didn't change what the code does. This was our own experiment on one small decoder. Its code and results are in [research](research/README.md).
+
+## Is it slower?
+
+A little, on the smallest jobs. Decoding a 4G packet takes 2.2 ns in Rattle, 1.8 ns in C and 1.4 ns in Rust; decoding 5G takes 3.6 ns in Rattle and C, and 3.4 ns in Rust. Once the packet is sent through Linux, all three take 2.1 µs, the same within 1%. See [Comparison 3](demo/diagrams/compare-3-speed.png) and [research](research/README.md).
 
 ## What it doesn't do
 

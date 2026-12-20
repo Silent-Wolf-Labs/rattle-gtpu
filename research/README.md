@@ -18,7 +18,7 @@ It needs `gcc`, `rustc` and Bazelisk as `bazel`. Each test builds and runs all t
 4. Delete the check that an extension fits in the packet: C gives a wrong length, Rust crashes, Rattle doesn't build
 5. Change one number, 64 to 65: C and Rust give a wrong answer and pass all 18 tests, Rattle doesn't build
 
-Diagrams [Comparison 1](../demo/diagrams/compare-1-same-bugs.png) and [Comparison 2](../demo/diagrams/compare-2-95-bugs.png) show these five tests and the full experiment.
+Diagrams [Comparison 1](../demo/diagrams/compare-1-same-bugs.png), [Comparison 2](../demo/diagrams/compare-2-95-bugs.png) and [Comparison 3](../demo/diagrams/compare-3-speed.png) show these five tests, the full experiment and the speed.
 
 At the end it prints the results of the full experiment below, which aren't run again.
 
@@ -29,6 +29,8 @@ At the end it prints the results of the full experiment below, which aren't run 
 | Bugs refused by the compiler | 5 of 95 | 3 of 95 | 95 of 95 (proofs) |
 | Bugs caught with tests and 20 s of fuzzing | 85 of 95 | 85 of 95 | |
 | Time to decode a 4G / 5G packet | 1.8 / 3.6 ns | 1.4 / 3.4 ns | 2.2 / 3.6 ns |
+| Time to encode a 4G / 5G packet | 7.9 / 8.2 ns | 7.3 / 7.7 ns | 9.3 / 9.6 ns |
+| Time to encode and send a 5G packet through Linux | 2.14 µs | 2.14 µs | 2.15 µs |
 
 The recorded results are in `out/`. What made them:
 
