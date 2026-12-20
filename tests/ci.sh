@@ -37,6 +37,6 @@ python3 tests/wireshark.py build/bin/encode/gtpuencode
 python3 tests/packets.py build/bin/encode/gtpuencode build/bin/decode/gtpudecode
 python3 tests/differential.py build/bin/decode/gtpudecode 3000
 # The demos must show on screen what they say they show.
-shown=$(demo/1-round-trip.sh 2>&1) && grep -q 'tunnel=305419896 up flow=9' <<< "$shown"
+shown=$(demo/1-round-trip.sh 2>&1) && grep -qx 'tunnel=305419896' <<< "$shown" && grep -q 'tunnel=305419896 up flow=9' <<< "$shown"
 shown=$(demo/2-wireshark.sh 2>&1) && grep -q 'QoS Flow Identifier (QFI): 9' <<< "$shown"
 echo "PASS $mode"

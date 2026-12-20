@@ -125,6 +125,10 @@ class WhatTheDocsSay(unittest.TestCase):
         self.assertEqual(drawn, "34ff000d12345678000000850110090068656c6c6f")
         self.assertIn("printf hello | gtpuencode 305419896 up 9", README)
         self.assertIn(("34ff000d", "tunnel=305419896 up flow=9"), {(t.split()[0], s) for t, s, _ in packets.PACKETS if t})
+        drawn = "".join(hexes for _, hexes, _, _ in constant(ROOT / "demo/diagrams/draw.py", "PACKET_4G")).replace(" ", "")
+        self.assertEqual(drawn, "30ff00051234567868656c6c6f")
+        self.assertIn("00000000: 30ff 0005 1234 5678 6865 6c6c 6f", README)
+        self.assertIn(("30ff0005 12345678 68656c6c6f", "tunnel=305419896", 5), packets.PACKETS)
 
     def test_links_go_somewhere(self):
         import re

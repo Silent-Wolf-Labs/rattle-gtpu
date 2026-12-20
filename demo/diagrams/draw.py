@@ -58,7 +58,14 @@ def save(fig, name):
     plt.close(fig)
 
 
-# The 21-byte packet from the README: field name, bytes, colour, what it means
+# The 13-byte 4G packet from the README: field name, bytes, colour, what it means
+PACKET_4G = [
+    ("header", "30 ff 00 05", "#E2E8F0", "GTP-U header,\nlength 5"),
+    ("tunnel", "12 34 56 78", "#BFDBFE", "tunnel\n305419896"),
+    ("data", "68 65 6c 6c 6f", "#BBF7D0", "the data:\nhello"),
+]
+
+# The 21-byte 5G packet from the README
 PACKET = [
     ("header", "34 ff 00 0d", "#E2E8F0", "GTP-U header,\nlength 13"),
     ("tunnel", "12 34 56 78", "#BFDBFE", "tunnel\n305419896"),
@@ -68,10 +75,10 @@ PACKET = [
 ]
 
 
-def packet(ax, x, y, cell=4.6, h=9, labels=True):
+def packet(ax, x, y, cell=4.6, h=9, labels=True, fields=PACKET):
     """Draws the packet byte by byte, from (x, y). Gives back where each field is."""
     spans = {}
-    for name, hexes, fill, meaning in PACKET:
+    for name, hexes, fill, meaning in fields:
         start = x
         for b in hexes.split():
             box(ax, x, y, cell - 0.4, h, fill, edge="white", radius=0.5)
@@ -86,28 +93,41 @@ def packet(ax, x, y, cell=4.6, h=9, labels=True):
     return spans
 
 
-def chips(ax, x, y, title, rows, fill=BLUE_BG, edge=BLUE, w=22):
-    box(ax, x, y, w, 31, fill, edge)
-    ax.text(x + w / 2, y + 27, title, ha="center", va="center", fontsize=15, weight="bold", color=INK)
+def chips(ax, x, y, title, rows, fill=BLUE_BG, edge=BLUE, w=22, step=4.4):
+    """A box of names and values, from (x, y) upwards. Gives back its height."""
+    h = 8 + step * len(rows)
+    box(ax, x, y, w, h, fill, edge)
+    ax.text(x + w / 2, y + h - 3.4, title, ha="center", va="center", fontsize=14, weight="bold", color=INK)
     for i, (k, v) in enumerate(rows):
-        ax.text(x + 2.5, y + 21 - i * 5.5, k, va="center", fontsize=14, color=MUTED)
-        ax.text(x + w - 1.8, y + 21 - i * 5.5, v, va="center", ha="right", fontsize=14, weight="bold", color=INK,
+        ax.text(x + 2.5, y + h - 8.4 - i * step, k, va="center", fontsize=13, color=MUTED)
+        ax.text(x + w - 1.8, y + h - 8.4 - i * step, v, va="center", ha="right", fontsize=13, weight="bold", color=INK,
                 family="DejaVu Sans Mono")
+    return h
 
 
+IN_OUT_4G = [("tunnel", "305419896"), ("data", "hello")]
 IN_OUT = [("tunnel", "305419896"), ("direction", "up"), ("flow", "9"), ("data", "hello")]
 
 
 def round_trip():
     fig, ax = canvas("Background 1: What our Rattle program does",
-                     "It puts data in a 5G tunnel packet, and takes it out again. Both programs are written in Rattle.")
-    chips(ax, 6, 34, "What goes in", IN_OUT)
-    arrow(ax, 28.5, 54, 37.5, 54, BLUE, "encode")
-    ax.text(38.5, 67, "The packet: 21 bytes", fontsize=17, weight="bold", color=INK)
-    packet(ax, 38.5, 49.5, cell=3.95)
-    arrow(ax, 122.5, 54, 131.5, 54, BLUE, "decode")
-    chips(ax, 132, 34, "What comes out", IN_OUT, GREEN_BG, GREEN)
-    banner(ax, 14, "Proved for every possible input, before it ever runs: what comes out is exactly what went in")
+                     "It puts data in a 4G or 5G tunnel packet, and takes it out again. Both programs are written in Rattle.")
+    # One lane for each: 4G above, 5G below. The packets start at the same place, so their shared fields line up.
+    for name, fields, rows, base, size, note in (
+            ("4G", PACKET_4G, IN_OUT_4G, 51, 13, "the plain header, with no direction or flow"),
+            ("5G", PACKET, IN_OUT, 19, 21, "adds an extension that names the direction and flow")):
+        h = 8 + 4.4 * len(rows)
+        mid = base + h / 2
+        box(ax, 4, base - 2.5, 152, h + 5, GREY_BG, radius=1.5)
+        chips(ax, 6, base, "What goes in", rows)
+        chips(ax, 132, base, "What comes out", rows, GREEN_BG, GREEN)
+        arrow(ax, 28.5, mid, 37.5, mid, BLUE, "encode")
+        end = 38.5 + 3.95 * sum(len(hexes.split()) for _, hexes, _, _ in fields)
+        arrow(ax, end + 1, mid, 131.5, mid, BLUE, "decode")
+        ax.text(38.5, mid + 7.5, name, fontsize=20, weight="bold", color=BLUE, va="center")
+        ax.text(45, mid + 7.5, f"packet, {size} bytes: {note}", fontsize=14, color=MUTED, va="center")
+        packet(ax, 38.5, mid - 3.5, cell=3.95, h=7, fields=fields)
+    banner(ax, 4.5, "Proved for every possible input, 4G and 5G: what comes out is exactly what went in")
     save(fig, "background-1-what-it-does.png")
 
 
