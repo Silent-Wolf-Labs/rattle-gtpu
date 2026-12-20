@@ -1,0 +1,16 @@
+@startuml
+!include style.iuml
+title 2. Does Wireshark agree?
+participant "**gtpuencode**\n(Rattle)" as E
+participant "Capture file" as F
+participant "**Wireshark**\n(shares no code with ours)" as W
+E -> F : tunnel 305419896, up, flow 9
+F -> W : the same bytes
+W -> W : read them
+note over W #DCFCE7
+TEID 0x12345678 (305419896)
+UL (up)
+QFI 9 (flow)
+end note
+note over E, W #DCFCE7 : **Same tunnel, direction and flow.** The full test agrees on 400 of 400 packets
+@enduml

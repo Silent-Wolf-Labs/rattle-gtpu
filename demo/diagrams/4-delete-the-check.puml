@@ -1,0 +1,17 @@
+@startuml
+!include style.iuml
+title 4. Delete the safety check. Would anything notice?
+actor Developer
+participant "Decoder code" as C
+participant "**Rattle**" as R
+participant "Spec\n(what must be true)" as S
+Developer -[#DC2626]> C : delete "if size == 0"
+Developer -> R : build
+R -> C : what does the code do?
+R -> S : what must it do?
+S --> R : length 0 must give EmptyExtension
+R -> R : prove that they match, for every packet
+note over R #FEE2E2 : **No proof:** length 0 no longer gives EmptyExtension
+R --[#DC2626]> Developer : error: it doesn't build
+note over Developer, S #DCFCE7 : **The bug never ships.** No test had to think of that packet
+@enduml

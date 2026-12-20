@@ -1,0 +1,16 @@
+@startuml
+!include style.iuml
+title 3. A hostile packet: "my extension is 0 bytes long"
+actor Attacker #FEE2E2
+participant "Open5GS before the fix\n(CVE-2023-23846)" as O #FEE2E2
+participant "**gtpudecode**\n(Rattle)" as D
+Attacker -[#DC2626]> O : extension length = 0
+loop #FEE2E2 forever
+O -> O : skip 0 bytes,\nread it again
+end
+note over O #FEE2E2 : **Stuck**
+Attacker -[#DC2626]> D : extension length = 0
+D -> D : is the length 0? yes
+D --> Attacker : error: empty extension
+note over D #DCFCE7 : **Refused.** It is proved to finish on every packet
+@enduml
