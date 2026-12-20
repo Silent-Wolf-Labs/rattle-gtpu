@@ -1,0 +1,19 @@
+-- Decoding a packet gives back what was encoded. This is about the specs, which the code meets.
+from Rattle.core.specs.Lemmas.Auto use with_elements, with_lists
+from Rattle.gtpu.specs use decode, packet_4g, packet_5g
+from Rattle.gtpu.types use Direction, Downlink, Uplink
+from RattleGenerated.Prelude use List, None, Ok, Some, length, ℕ, ◌+◌, ◌≡◌, ◌≤◌, ◌<◌
+
+pub round_trip_4g :
+    (tunnel : ℕ) (payload : List ℕ) → tunnel < 4294967296 → length payload ≤ 65535
+    → decode (packet_4g tunnel payload)
+      ≡ Ok (record { tunnel = tunnel; flow = None; payload = record { now = payload } })
+round_trip_4g tunnel payload fits short = grind (with_elements)
+
+pub round_trip_5g :
+    (tunnel : ℕ) (direction : Direction) (flow : ℕ) (payload : List ℕ)
+    → tunnel < 4294967296 → flow < 64 → 8 + length payload ≤ 65535
+    → decode (packet_5g tunnel direction flow payload)
+      ≡ Ok (record { tunnel = tunnel; flow = Some (direction , flow); payload = record { now = payload } })
+round_trip_5g tunnel Downlink flow payload fits small short = grind (with_elements)
+round_trip_5g tunnel Uplink flow payload fits small short = grind (with_elements)

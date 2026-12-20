@@ -2,8 +2,56 @@ from RattleGenerated.Prelude use ThisTarget
 mod proofs ⦃this_target : ThisTarget⦄ where
 
 pub mod Examples
+pub mod RoundTrip
 
-from Rattle.core.specs.Lemmas.Auto use with_exact_clones, with_lists
+from Prim.Native.Nat use suc, zero
+from Rattle.core.specs.Lemmas.Auto use with_elements, with_exact_clones, with_lists
+from Rattle.gtpu.crate.needs use extensions-chain-preserved-goal
+from Rattle.gtpu.specs use byte, extension, extensions, size, up_to
+from Rattle.gtpu.types use Direction
+from RattleGenerated.Prelude use List, Ok, Option, Some, [], drop, length, refl, ℕ, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌∷◌
+from native.List use get_elem?, length-drop
 from std.List use append-nil, append_assoc
 
-pub ruleset default_tactic = (with_lists, with_exact_clones, append-nil, append_assoc)
+pub ruleset default_tactic = (with_elements, with_exact_clones, append-nil, append_assoc)
+
+-- Any limits that are no less than the number of bytes give the same result.
+pub same_up_to :
+    (m n tunnel type : ℕ) (flow : Option (Direction × ℕ)) (input : List ℕ)
+    → length input ≤ m → length input ≤ n → up_to m tunnel type flow input ≡ up_to n tunnel type flow input
+same_up_to zero zero tunnel type flow input _ _ = refl
+same_up_to zero (suc n) tunnel type flow input small _ = grind
+same_up_to (suc m) zero tunnel type flow input _ small = grind
+same_up_to (suc m) (suc n) tunnel type flow input one other =
+    grind (length-drop,
+      λ (after : Option (Direction × ℕ)). same_up_to m n tunnel (byte input (size input - 1)) after (drop (size input) input))
+
+-- An extension that was read isn't empty, so reading it is a step of the whole.
+pub one_more :
+    (tunnel type : ℕ) (flow after : Option (Direction × ℕ)) (input : List ℕ)
+    → 0 < type → extension type flow input ≡ Ok after
+    → extensions tunnel type flow input ≡ extensions tunnel (byte input (size input - 1)) after (drop (size input) input)
+one_more tunnel type flow after [] more is = grind
+one_more tunnel type flow after (first ∷ rest) more is =
+    grind (length-drop,
+      same_up_to (length rest) (length (drop (size (first ∷ rest)) (first ∷ rest))) tunnel
+        (byte (first ∷ rest) (size (first ∷ rest) - 1)) after (drop (size (first ∷ rest)) (first ∷ rest)))
+
+byte_at : (input : List ℕ) (i value : ℕ) → get_elem? input i ≡ Some value → byte input i ≡ value
+byte_at [] i value is = grind
+byte_at (first ∷ rest) zero value is = grind
+byte_at (first ∷ rest) (suc i) value is = grind (byte_at rest i value is)
+
+pub extensions-chain-preserved {𝓁} : extensions-chain-preserved-goal {𝓁}
+extensions-chain-preserved known =
+    let type = known.chain.next in
+    let rest = known.chain.rest.now in
+    let after = known.if-next-eq133.flow in
+    let is : extension type known.chain.flow rest ≡ Ok after = grind in
+    let step = one_more known.args.tunnel type known.chain.flow after rest omega is in
+    let same : known.size.result ≡ size rest =
+      grind (byte_at rest 0 known.element-rest.value known.element-rest.is) in
+    let next : known.element-rest-2.value ≡ byte rest (size rest - 1) =
+      grind (same, byte_at rest (known.size.result - 1) known.element-rest-2.value known.element-rest-2.is) in
+    let left : known.index-rest.result.now ≡ drop (size rest) rest = grind (same) in
+    grind only (next, left, step, known.chain.invariant)

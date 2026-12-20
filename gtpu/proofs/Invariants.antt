@@ -1,0 +1,14 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Rattle.gtpu.crate.given use extensions-given
+from Rattle.gtpu.specs use extensions as all
+from RattleGenerated.Prelude use None, length, ◌≡◌
+
+-- Reading on from here gives what reading from the start does.
+abbrev pub extensions {𝓁} : extensions-given {𝓁, _}
+extensions = record {
+  chain = λ now.
+    all now.args.tunnel now.next now.flow now.rest.now ≡ all now.args.tunnel now.args.first None now.args.input.now;
+  chain-measure = λ now. length now.rest;
+}

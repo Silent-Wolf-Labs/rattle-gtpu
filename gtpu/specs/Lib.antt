@@ -1,7 +1,12 @@
 -- What a GTP-U packet with user data is (3GPP TS 29.281, and TS 38.415 for the 5G part).
+from Prim.Native.Nat use suc, zero
 from Rattle.core.specs.bits use big_endian
-from Rattle.gtpu.types use Direction, Downlink, EncodeError, InvalidFlow, TooLong, Uplink
-from RattleGenerated.Prelude use Err, List, Ok, Result, [], cond, length, ltb, ℕ, ⊤, ◌+◌, ◌++◌, ◌∷◌
+from Rattle.gtpu.types use
+    DecodeError, Direction, Downlink, EmptyExtension, EncodeError, InvalidFlow, NotUserData, Packet, TooLong, Truncated,
+    UnsupportedExtension, UnsupportedVersion, Uplink, WrongLength
+from RattleGenerated.Prelude use
+    Err, List, None, Ok, Option, Result, Some, [], cond, drop, eqb, length, ltb, ℕ, ⊤, ◌%◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌/◌, ◌∷◌
+from native.List use get_or
 
 -- Bytes 0 to 7. 255 is the message type for user data. The length counts what comes after these 8 bytes.
 abbrev pub header : (flags after tunnel : ℕ) → List ℕ
@@ -33,3 +38,74 @@ encoded_5g tunnel direction flow payload out =
   cond (ltb 63 flow) (Err InvalidFlow , out)
     (cond (ltb 65535 (8 + length payload)) (Err TooLong , out)
       (Ok tt , out ++ packet_5g tunnel direction flow payload))
+
+-- The byte at this place. It is 0 past the end, which nothing below reads.
+abbrev pub byte : List ℕ → ℕ → ℕ
+byte input at = get_or input at 0
+
+abbrev pub half : List ℕ → ℕ → ℕ
+half input at = 256 * byte input at + byte input (at + 1)
+
+-- An extension's size in bytes. Its first byte has that in units of 4.
+abbrev pub size : List ℕ → ℕ
+size input = byte input 0 * 4
+
+-- The direction and flow in a PDU Session Container. The upper 4 bits of its first byte after the length are the
+-- direction, and the lower 6 bits of the second are the flow.
+abbrev pub container : List ℕ → Result (Option (Direction × ℕ)) DecodeError
+container input =
+  cond (eqb (byte input 1 / 16) 0) (Ok (Some (Downlink , byte input 2 % 64)))
+    (cond (eqb (byte input 1 / 16) 1) (Ok (Some (Uplink , byte input 2 % 64))) (Err UnsupportedExtension))
+
+-- What is known of the flow after an extension of this type. A receiver may skip the types below 128.
+abbrev pub learned : (type : ℕ) → Option (Direction × ℕ) → List ℕ → Result (Option (Direction × ℕ)) DecodeError
+learned type flow input =
+  cond (eqb type 133) (container input) (cond (ltb type 128) (Ok flow) (Err UnsupportedExtension))
+
+-- The same for one extension, if it fits.
+abbrev pub extension : (type : ℕ) → Option (Direction × ℕ) → List ℕ → Result (Option (Direction × ℕ)) DecodeError
+extension type flow input =
+  cond (eqb (length input) 0) (Err Truncated)
+    (cond (eqb (size input) 0) (Err EmptyExtension)
+      (cond (ltb (length input) (size input)) (Err Truncated) (learned type flow input)))
+
+abbrev pub and_then :
+    Result (Option (Direction × ℕ)) DecodeError → (Option (Direction × ℕ) → Result Packet DecodeError)
+    → Result Packet DecodeError
+and_then (Err error) _ = Err error
+and_then (Ok flow) more = more flow
+
+abbrev pub unwrapped : (tunnel : ℕ) → Option (Direction × ℕ) → List ℕ → Result Packet DecodeError
+unwrapped tunnel flow rest = Ok (record { tunnel = tunnel; flow = flow; payload = record { now = rest } })
+
+-- Reads up to `most` extensions. The last byte of each has the type of the next, and type 0 means that there is none.
+abbrev pub up_to : (most tunnel type : ℕ) → Option (Direction × ℕ) → List ℕ → Result Packet DecodeError
+up_to zero tunnel type flow input = cond (eqb type 0) (unwrapped tunnel flow input) (Err Truncated)
+up_to (suc most) tunnel type flow input =
+  cond (eqb type 0) (unwrapped tunnel flow input)
+    (and_then (extension type flow input)
+      (λ flow. up_to most tunnel (byte input (size input - 1)) flow (drop (size input) input)))
+
+-- Each extension takes at least 4 bytes, so there are no more of them than bytes.
+abbrev pub extensions : (tunnel type : ℕ) → Option (Direction × ℕ) → List ℕ → Result Packet DecodeError
+extensions tunnel type flow input = up_to (length input) tunnel type flow input
+
+-- With any of the lowest 3 flags, 4 more bytes come before the extensions: those that `packet_5g` has. The last
+-- has a meaning only with the flag for extensions, which is 4.
+abbrev pub body : (tunnel flags : ℕ) → List ℕ → Result Packet DecodeError
+body tunnel flags input =
+  cond (eqb (flags % 8) 0) (unwrapped tunnel None (drop 8 input))
+    (cond (ltb (length input) 12) (Err Truncated)
+      (extensions tunnel (cond (eqb (flags / 4 % 2) 1) (byte input 11) 0) None (drop 12 input)))
+
+-- The upper 3 bits of the flags are the version, 1, and the next is 1 for GTP itself. The next is spare.
+abbrev pub decode : List ℕ → Result Packet DecodeError
+decode input =
+  cond (ltb (length input) 8) (Err Truncated)
+    (cond (eqb (byte input 0 / 16) 3)
+      (cond (eqb (byte input 1) 255)
+        (cond (eqb (length input - 8) (half input 2))
+          (body (65536 * half input 4 + half input 6) (byte input 0) input)
+          (Err WrongLength))
+        (Err NotUserData))
+      (Err UnsupportedVersion))

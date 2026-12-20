@@ -1,0 +1,39 @@
+//! Reads one GTP-U packet from standard input. Writes its data to standard output, and the rest to standard error.
+
+use gtpu::{DecodeError, Direction};
+use std::io::{self, Read, Write};
+
+// Input and output mean that this can promise nothing. `gtpu::decode` has the contract.
+#[unconfined]
+fn main() -> u8 {
+    let mut input = Vec::new();
+    if io::stdin().read_to_end(&mut input).is_err() {
+        eprintln!("can't read the input");
+        return 2;
+    }
+    let packet = match gtpu::decode(&input) {
+        Ok(packet) => packet,
+        Err(error) => {
+            let reason = match error {
+                DecodeError::Truncated => "truncated",
+                DecodeError::UnsupportedVersion => "unsupported version",
+                DecodeError::NotUserData => "not user data",
+                DecodeError::WrongLength => "wrong length",
+                DecodeError::EmptyExtension => "empty extension",
+                DecodeError::UnsupportedExtension => "unsupported extension",
+            };
+            eprintln!("error: {reason}");
+            return 1;
+        }
+    };
+    match packet.flow {
+        None => eprintln!("tunnel={}", packet.tunnel),
+        Some((Direction::Downlink, flow)) => eprintln!("tunnel={} down flow={flow}", packet.tunnel),
+        Some((Direction::Uplink, flow)) => eprintln!("tunnel={} up flow={flow}", packet.tunnel),
+    }
+    if io::stdout().write_all(packet.payload).is_err() {
+        eprintln!("can't write the data");
+        return 2;
+    }
+    0
+}
