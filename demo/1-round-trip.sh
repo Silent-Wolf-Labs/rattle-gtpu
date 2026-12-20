@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Wraps some data in a 5G packet, and unwraps it again. Run `tests/ci.sh results` once first.
+# shellcheck source-path=SCRIPTDIR
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 need gtpuencode gtpudecode
 

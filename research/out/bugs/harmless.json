@@ -1,0 +1,52 @@
+[
+ {
+  "rewrite": "133 for 0x85",
+  "refused": false,
+  "why": ""
+ },
+ {
+  "rewrite": "shift for division",
+  "refused": false,
+  "why": ""
+ },
+ {
+  "rewrite": "mask for remainder",
+  "refused": true,
+  "why": "error: `decode` has goals that its tactic doesn't prove"
+ },
+ {
+  "rewrite": "length for is_empty",
+  "refused": false,
+  "why": ""
+ },
+ {
+  "rewrite": "sides swapped",
+  "refused": false,
+  "why": ""
+ },
+ {
+  "rewrite": "number on the left",
+  "refused": false,
+  "why": ""
+ },
+ {
+  "rewrite": "variable renamed",
+  "refused": true,
+  "why": "error: record `Rattle.gtpu.crate.needs.extensions-known-23` has no field `size`"
+ },
+ {
+  "rewrite": "> 127 for >= 128",
+  "refused": false,
+  "why": ""
+ },
+ {
+  "rewrite": "factor first",
+  "refused": false,
+  "why": ""
+ },
+ {
+  "rewrite": "extra variable",
+  "refused": false,
+  "why": ""
+ }
+]

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Shows that Wireshark reads a packet as we meant it. Run `tests/ci.sh results` once first. Needs tshark and Python 3.
+# shellcheck source-path=SCRIPTDIR
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 need gtpuencode tshark python3
 

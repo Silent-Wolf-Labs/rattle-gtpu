@@ -48,13 +48,13 @@ Run `tests/ci.sh results` once first. It builds everything, with its own downloa
 |---|---|---|
 | `demo/1-round-trip.sh` | What the Rattle program does: data goes into a 5G packet and comes back out unchanged | [Background 1](demo/diagrams/background-1-what-it-does.png) |
 | `demo/2-wireshark.sh` | Wireshark, which shares no code with ours, reads the same tunnel, direction and flow. Needs `tshark`. | [Background 2](demo/diagrams/background-2-wireshark.png) |
-| `research/compare.py` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `research/compare.py 3` runs one test. Needs `gcc` and `rustc`. | [Comparison 1](demo/diagrams/compare-1-same-bugs.png) |
+| `research/compare.py` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `research/compare.py 3` runs one test. Needs `clang` (or `gcc`) and `rustc`. | [Comparison 1](demo/diagrams/compare-1-same-bugs.png) |
 | | The results of the full 95-bug experiment, recorded earlier | [Comparison 2](demo/diagrams/compare-2-95-bugs.png) |
-| | How fast each one encodes and decodes, recorded earlier | [Comparison 3](demo/diagrams/compare-3-speed.png) |
+| `research/compare.py 6` | How fast each one decodes, and encodes and sends, timed now. The diagram shows the recorded study. | [Comparison 3](demo/diagrams/compare-3-speed.png) |
 
 See [research](research/README.md) for how the comparison was made, and its limits.
 
-`demo/diagrams/draw.py` redraws the diagrams. It needs matplotlib.
+`demo/diagrams/draw.py` redraws the diagrams from the recorded results. It needs matplotlib.
 
 ## What is proved
 
@@ -94,7 +94,17 @@ common --override_module=rattle=/path/to/swl-rattle-v0.1.1-linux-x86_64-avx2/rat
 
 Then `bazel build //...` proves everything, and puts the programs in `build/bin/encode/gtpuencode` and `build/bin/decode/gtpudecode`. The first build also proves Rattle's own library, which takes a few minutes and about 9 GB of memory. With `--define checked=take` it uses recorded results for that library instead.
 
-`tests/ci.sh results` downloads swl-rattle, builds with the recorded results, and runs the tests, which need `tshark`. CI does this for each change. `tests/ci.sh cold` proves Rattle's own library too.
+`tests/ci.sh results` downloads swl-rattle, builds with the recorded results, and runs the tests, which need `tshark` and `gcc`. `tests/ci.sh cold` proves Rattle's own library too. The tests:
+
+| Test | What it checks |
+|---|---|
+| `tests/packets.py` | The programs on 18 packets written out by hand, and on 200 that the encoder made |
+| `tests/wireshark.py` | That Wireshark reads 400 of the encoder's packets as we meant them |
+| `tests/differential.py` | That `gtpudecode` and the C decoder in `research/bugs` agree on 3000 random packets, right and wrong |
+| `tests/research.py` | That each language gets the same bugs and the same test packets, and that each number the READMEs state matches `research/out` |
+| `tests/ci.sh` | All of the above, and that the demos show what they say |
+
+CI runs these for each change, checks the scripts with shellcheck, and runs `research/compare.py`.
 
 ## License
 

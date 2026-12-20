@@ -3,6 +3,7 @@
 #   results   takes the recorded proofs of Rattle's logic and library, and proves only this repository. Needs about 2 GB.
 #   cold      proves those too
 # It overwrites user.bazelrc. TOOLS is where the downloads go. Needs curl, gcc, Python 3, tshark and Bazelisk as `bazel`.
+# research/compare.py and tests/research.py are separate steps in CI; see .github/workflows/ci.yml.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mode=${1:?results or cold} tools=${TOOLS:-$PWD/build-tools}
@@ -34,4 +35,8 @@ echo "common --override_module=rattle=$tools/$package/rattle" > user.bazelrc
 bazel --host_jvm_args=-Xmx1g build "${options[@]}" //...
 python3 tests/wireshark.py build/bin/encode/gtpuencode
 python3 tests/packets.py build/bin/encode/gtpuencode build/bin/decode/gtpudecode
+python3 tests/differential.py build/bin/decode/gtpudecode 3000
+# The demos must show on screen what they say they show.
+shown=$(demo/1-round-trip.sh 2>&1) && grep -q 'tunnel=305419896 up flow=9' <<< "$shown"
+shown=$(demo/2-wireshark.sh 2>&1) && grep -q 'QoS Flow Identifier (QFI): 9' <<< "$shown"
 echo "PASS $mode"

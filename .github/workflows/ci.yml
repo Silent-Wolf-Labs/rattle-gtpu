@@ -44,8 +44,21 @@ jobs:
           sudo apt-get update -q
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends tshark
           tshark --version | head -1
-      - name: Build, prove and compare
+      - name: Check the scripts, and that the docs match the recorded results
+        run: |
+          shellcheck -x tests/*.sh demo/*.sh research/*.sh research/bugs/*.sh research/speed/*.sh
+          python3 -m py_compile tests/*.py research/*.py research/bugs/*.py research/speed/*.py demo/diagrams/draw.py
+          python3 tests/research.py
+      - name: Build, prove and test
         run: TOOLS="$RUNNER_TEMP/tools" tests/ci.sh "$MODE"
+      - name: Compare C, Rust and Rattle
+        # Fails if a decoder without a bug is wrong, if Rattle builds a bug, or if the three timing programs disagree.
+        # Its times on a shared runner are only shown, not checked.
+        if: matrix.mode == 'results'
+        run: |
+          clang --version | head -1
+          rustc --version
+          SPEED_ROUNDS=5 research/compare.py
       - name: Show how much memory and disk is left
         if: always()
         run: |

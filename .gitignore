@@ -6,7 +6,6 @@
 /research/third_party/
 /research/out/compare/
 /research/out/*.bin
-/research/out/bench-*
 /research/speed/bin/
 target/
 __pycache__/

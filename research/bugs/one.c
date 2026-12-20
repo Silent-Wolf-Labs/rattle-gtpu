@@ -1,5 +1,5 @@
 // Gives the packet on standard input to the decoder, and prints what it makes of it.
-#include "../bugs/decoder.h"
+#include "decoder.h"
 #include <stdio.h>
 static const char *const errors[] = {"", "truncated", "unsupported version", "not user data", "wrong length", "empty extension", "unsupported extension"};
 int main(void) {

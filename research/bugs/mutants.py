@@ -1,4 +1,5 @@
 """Makes the same bugs in all three decoders, by rule: each number one up and one down, each operator swapped, each check deleted."""
+import os
 import re
 NUMBER = re.compile(r"(?<![A-Za-z_0-9])(0x[0-9a-f]+|\d+)\b")
 SWAP = {" < ": " <= ", " >= ": " > ", " != ": " == ", " == ": " != ", " * ": " + ", " - ": " + ", " / ": " % ", " % ": " / "}
@@ -12,7 +13,7 @@ def rattle(path):
 
 def rust(path):
     code = re.sub(r"^ *(///.*|ensures .*)\n", "", rattle(path)[1], flags=re.M).replace("'chain: ", "")
-    return open("head.rs").read(), code
+    return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "head.rs")).read(), code
 
 def c(path):
     text = open(path).read(); a, b = text.index("// BEGIN\n") + 9, text.index("// END")

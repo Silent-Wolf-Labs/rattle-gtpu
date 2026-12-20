@@ -1,8 +1,10 @@
 //! usage: speed TRAFFIC same|real|none 4g|5g enc|dec|send time|dump IN_SHIFT OUT_PAD
-#[path = "../../../rust/src/plain.rs"] mod encoder;
+//! With the `real` feature (as build.sh builds it), `real` times oxirush-gtp-u. Without it (as compare.py builds it), there is no `real`.
+#[path = "../../encoder.rs"] mod encoder;
 #[path = "../../decoder.rs"] mod decoder;
 use encoder::Direction;
 use std::{hint::black_box, io::Write, net::UdpSocket, time::Instant};
+#[cfg(feature = "real")]
 type Real<'a> = oxirush_gtp_u::Packet<&'a [u8]>;
 struct Item<'a> { tunnel: u32, up: bool, flow: u8, data: &'a [u8] }
 
@@ -13,6 +15,7 @@ fn enc_same(it: &Item, five: bool, out: &mut Vec<u8>) -> bool {
 }
 #[inline(never)]
 fn enc_none(it: &Item, _five: bool, out: &mut Vec<u8>) -> bool { black_box(it); black_box(out); true }
+#[cfg(feature = "real")]
 #[inline(never)]
 fn enc_real(it: &Item, five: bool, out: &mut Vec<u8>) -> bool {
     match (five, it.up) { (false, _) => Real::g_pdu(it.tunnel, it.data), (true, true) => Real::uplink(it.tunnel, it.flow, it.data), (true, false) => Real::downlink(it.tunnel, it.flow, it.data) }.encode_into(out).is_ok()
@@ -28,6 +31,7 @@ fn dec_same(input: &[u8]) -> u64 {
 }
 #[inline(never)]
 fn dec_none(input: &[u8]) -> u64 { black_box(input.as_ptr()); 1 + input.len() as u64 }
+#[cfg(feature = "real")]
 #[inline(never)]
 fn dec_real(input: &[u8]) -> u64 {
     use oxirush_gtp_u::PduSessionContainer::Uplink;
@@ -36,6 +40,10 @@ fn dec_real(input: &[u8]) -> u64 {
         Ok(p) => match p.qfi() { None => digest(p.teid, 0, 0, 0, p.payload.len()), Some(f) => digest(p.teid, 1, matches!(p.pdu_session_container(), Some(Uplink(_))) as u64, f, p.payload.len()) },
     }
 }
+#[cfg(not(feature = "real"))]
+fn enc_real(_: &Item, _: bool, _: &mut Vec<u8>) -> bool { std::process::exit(2) }
+#[cfg(not(feature = "real"))]
+fn dec_real(_: &[u8]) -> u64 { std::process::exit(2) }
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();

@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Draws the demo diagrams: two for background, two for the comparison, as PNGs in this folder. Needs matplotlib.
-usage: demo/diagrams/draw.py
+"""Draws the demo diagrams: two for background, three for the comparison, as PNGs. Needs matplotlib.
+usage: demo/diagrams/draw.py [FOLDER]   FOLDER is where they go, this one by default
 
-The numbers come from research/compare.py and research/bugs/report.py; change them here if those change."""
+The recorded numbers come from research/results.py, so they can't drift from research/out. The five tests of
+comparison 1 are what research/compare.py prints."""
 
 import pathlib
+import sys
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
 HERE = pathlib.Path(__file__).resolve().parent
+OUT = pathlib.Path(sys.argv[1]) if sys.argv[1:] else HERE
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(HERE.parent.parent / "research"))
+import results  # noqa: E402
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15})
 
 INK, MUTED, LINE = "#0F172A", "#475569", "#CBD5E1"
@@ -48,7 +54,7 @@ def banner(ax, y, text, fill=GREEN_BG, color=GREEN):
 
 
 def save(fig, name):
-    fig.savefig(HERE / name, dpi=150)
+    fig.savefig(OUT / name, dpi=150)
     plt.close(fig)
 
 
@@ -176,17 +182,26 @@ def same_bug():
     save(fig, "compare-1-same-bugs.png")
 
 
-# research/bugs/report.py: of 95 bugs, how many each stage stops, and how many get through
 STAGES = [("Compiler", "#64748B"), ("Our 18 tests", "#93C5FD"), ("20 s of fuzzing", "#C4B5FD"), ("Proofs", GREEN)]
-BARS = [("C", [5, 78, 2, 0], 10), ("Rust", [3, 80, 2, 0], 10), ("Rattle", [0, 0, 0, 95], 0)]
+
+
+def bars():
+    """(language, how many each stage stops, how many get through), from the recorded results."""
+    out = []
+    for name, language in (("C", "c"), ("Rust", "rust")):
+        b = results.bugs(language)
+        out.append((name, [b["compiler"], b["tests"], b["fuzz"], 0], len(b["through"])))
+    r = results.rattle_bugs()
+    return out + [("Rattle", [0, 0, 0, r["refused"]], r["total"] - r["refused"])]
 
 
 def bugs():
-    fig, ax = canvas("Comparison 2: 95 small bugs. How many get through?",
+    total = results.rattle_bugs()["total"]
+    fig, ax = canvas(f"Comparison 2: {total} small bugs. How many get through?",
                      "Each is one small change: a number one up or down, an operator swapped, a check deleted. "
-                     "The same 95 in each language.")
-    left, scale, h = 22, 1.08, 11
-    for i, (lang, stops, through) in enumerate(BARS):
+                     f"The same {total} in each language.")
+    left, scale, h = 22, 1.08 * 95 / total, 11
+    for i, (lang, stops, through) in enumerate(bars()):
         y = 52 - i * 17
         ax.text(left - 2, y + h / 2, lang, ha="right", va="center", fontsize=22, weight="bold", color=INK)
         x = left
@@ -208,10 +223,13 @@ def bugs():
                     fontsize=17, weight="bold", color=RED, linespacing=1.2)
         else:
             ax.text(x + 2, y + h / 2, "0 get through", va="center", fontsize=17, weight="bold", color=GREEN)
-    ax.text(6, 11, "C and Rust miss the same 10, such as changing 64 to 65 (test 5 in comparison 1).", fontsize=16,
-            color=INK)
-    ax.text(6, 5.5, "The cost: Rattle also refused 2 of 10 rewrites that didn't change what the code does.",
+    missed = [results.bugs(language)["through"] for language in ("c", "rust")]
+    same = "the same " if sorted(missed[0]) == sorted(missed[1]) else ""
+    ax.text(6, 11, f"C and Rust miss {same}{len(missed[0])}, such as changing 64 to 65 (test 5 in comparison 1).",
             fontsize=16, color=INK)
+    h_ = results.harmless()
+    ax.text(6, 5.5, f"The cost: Rattle also refused {len(h_['refused'])} of {h_['total']} rewrites that didn't change "
+            "what the code does.", fontsize=16, color=INK)
     save(fig, "compare-2-95-bugs.png")
 
 
@@ -220,9 +238,7 @@ LANGS = [("C", "#334155"), ("Rust", "#94A3B8"), ("Rattle", BLUE)]
 
 def speed():
     """From research/out/speed.json: the median of 25 runs, for the mixed traffic of research/traffic.py."""
-    import json, statistics
-    times = {tuple(k): v for *k, v in json.load(open(HERE.parent.parent / "research/out/speed.json"))}
-    ns = lambda work, kind, who, traffic="mixed": statistics.median(times[work, kind, traffic][who])
+    ns = results.speed
     fig, ax = canvas("Comparison 3: Is Rattle slower?",
                      "The same decoder in each language, on one core of a Ryzen 9 7900X. Median of 25 runs. "
                      "Lower is faster.")

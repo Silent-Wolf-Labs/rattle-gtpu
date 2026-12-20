@@ -6,21 +6,24 @@ A research comparison: the same GTP-U decoder written in C, Rust and Rattle, giv
 
 ```sh
 tests/ci.sh results       # once, from the repository root
-research/compare.py       # all five tests, about 10 s
+research/compare.py       # all six tests, about 15 s
 research/compare.py 5     # one test
 ```
 
-It needs `gcc`, `rustc` and Bazelisk as `bazel`. Each test builds and runs all three decoders now:
+It needs `clang` (or `gcc`), `rustc` and Bazelisk as `bazel`. Each test builds and runs all three decoders now:
 
 1. An ordinary 5G packet: all three decode it
 2. A hostile packet whose extension says its length is 0: all three refuse it
 3. Delete the check for length 0 (the bug behind CVE-2023-23846): C hangs, Rust crashes, Rattle doesn't build
 4. Delete the check that an extension fits in the packet: C gives a wrong length, Rust crashes, Rattle doesn't build
 5. Change one number, 64 to 65: C and Rust give a wrong answer and pass all 18 tests, Rattle doesn't build
+6. Speed: times all three decoding 4G and 5G, and encoding and sending 5G, on one core of this machine. `SPEED_ROUNDS` sets how many rounds, 15 by default. Before it times them, it checks that the three decode and encode the same traffic the same way.
 
-Diagrams [Comparison 1](../demo/diagrams/compare-1-same-bugs.png), [Comparison 2](../demo/diagrams/compare-2-95-bugs.png) and [Comparison 3](../demo/diagrams/compare-3-speed.png) show these five tests, the full experiment and the speed.
+At the end it prints the results of the full experiment below, which aren't run again. It exits with an error if a decoder without a bug gives a wrong answer, if Rattle builds a bug, or if the three timing programs disagree. What C and Rust do with a bug is only shown.
 
-At the end it prints the results of the full experiment below, which aren't run again.
+The live speed test is less exact than the recorded one: a screen recorder, heat or a laptop's power settings move it. Quote the recorded numbers, and use the live test to show that they hold on this machine now. Build C with clang, as the recorded study did: Rust and Rattle compile through LLVM too, so the three then share a code generator. With gcc, C decodes 5G faster here (about 2.9 ns, not 3.6), and test 6 says which compiler it used.
+
+Diagrams [Comparison 1](../demo/diagrams/compare-1-same-bugs.png), [Comparison 2](../demo/diagrams/compare-2-95-bugs.png) and [Comparison 3](../demo/diagrams/compare-3-speed.png) show tests 1 to 5, the full experiment and the recorded speed.
 
 ## The full experiment
 
@@ -32,21 +35,24 @@ At the end it prints the results of the full experiment below, which aren't run 
 | Time to encode a 4G / 5G packet | 7.9 / 8.2 ns | 7.3 / 7.7 ns | 9.3 / 9.6 ns |
 | Time to encode and send a 5G packet through Linux | 2.14 µs | 2.14 µs | 2.15 µs |
 
-The recorded results are in `out/`. What made them:
+The recorded results are in `out/`. `results.py` counts them, and `compare.py`, `bugs/report.py`, the diagrams and `tests/research.py` all use it, so no number is typed in twice. `tests/research.py` checks each number that this README and the main one state.
 
 | Path | What it does |
 |---|---|
+| `compare.py` | The side-by-side tests above |
+| `results.py` | Counts the recorded results in `out/` |
+| `workspace.py` | A copy of the repository's Bazel workspace in `out/compare`, for building Rattle code with a bug or a rewrite in it, or the timing program |
+| `traffic.py` | Writes made-up traffic. No real subscriber is in it. |
 | `bugs/decoder.c` | The decoder in C. The Rust one is made from `gtpu/src/lib.rt` by `bugs/mutants.py`. |
 | `bugs/mutants.py` | Makes the same 95 bugs in all three, by rule: each number one up and one down, each operator swapped, each check deleted |
-| `bugs/fuzz.sh`, `bugs/try.py` | For C and Rust: does the compiler, do the tests, or does a fuzzer catch each bug? Runs in a container from `bugs/Containerfile`. |
-| `bugs/prove.py` | For Rattle: does each bug build? |
-| `bugs/harmless.py` | 10 rewrites that don't change what the decoder does. Rattle refused 2 of them. |
-| `bugs/report.py` | Sums up `out/bugs/*.json`, stage by stage |
-| `traffic.py` | Writes made-up traffic. No real subscriber is in it. |
-| `speed/` | Times encoding and decoding on one core: `build.sh`, `rattle.sh`, then `run.py` |
-| `run.py`, `c/`, `rust/`, `rattle/` | An earlier timing that also includes the Open5GS and oxirush-gtp-u encoders |
+| `bugs/harness.c`, `bugs/one.c`, `bugs/vectors.txt` | Run a C or Rust decoder on the 18 test packets, or on one packet. They are the packets of `tests/packets.py`. |
+| `bugs/fuzz.sh`, `bugs/try.py` | For C and Rust: does the compiler, do the tests, or does a fuzzer catch each bug? Runs in a container from `bugs/Containerfile`. Writes `out/bugs/all.json`. |
+| `bugs/prove.py` | For Rattle: does each bug build? Writes `out/bugs/rattle.json`. |
+| `bugs/harmless.py` | 10 rewrites that don't change what the decoder does. Rattle refused 2 of them. Writes `out/bugs/harmless.json`. |
+| `bugs/report.py` | Sums up the bug results, stage by stage |
+| `speed/` | The timing programs, one for each language. `build.sh`, `rattle.sh`, then `run.py` time them with the Open5GS and oxirush-gtp-u decoders too, in a container, and write `out/speed.json`. Test 6 builds them without those. |
 
-The timings use code from Open5GS (AGPL-3.0) and oxirush-gtp-u, which isn't in this repository. `./fetch-third-party.sh` downloads them at the commits we used.
+The full timings use code from Open5GS (AGPL-3.0) and oxirush-gtp-u, which isn't in this repository. `./fetch-third-party.sh` downloads them at the commits we used. `compare.py` doesn't need them.
 
 ## Limits
 

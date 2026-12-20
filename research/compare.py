@@ -2,10 +2,11 @@
 """Puts the same decoder in C, Rust and Rattle through the same tests, side by side.
 usage: compare.py [TEST...]   for example `compare.py 3`, or nothing for all of them
 
-Everything in the table is built and run now, except the last part, which says so. Needs gcc, rustc, Bazelisk as `bazel`,
-and the repository root after its `tests/ci.sh results`."""
+Tests 1 to 5 build each decoder with a bug, or none, and run it. Test 6 times the three decoders now. Everything is built
+and run now, except the last part, which says so. Needs gcc (or clang), rustc, Bazelisk as `bazel`, and the repository
+root after its `tests/ci.sh results`. SPEED_ROUNDS sets how many rounds test 6 times, 15 by default."""
 
-import json, os, pathlib, re, shutil, statistics, subprocess, sys, tempfile, textwrap
+import os, pathlib, random, re, shutil, statistics, subprocess, sys, tempfile, textwrap
 from concurrent.futures import ThreadPoolExecutor
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
@@ -13,9 +14,16 @@ GTPU = HERE.parent
 LIB = GTPU / "gtpu/src/lib.rt"
 os.chdir(HERE / "bugs")
 sys.path.insert(0, ".")
+sys.path.insert(0, str(HERE))
 import mutants
+import results
+import workspace as copy
 
 WIDTH, SECONDS = 27, 2
+SPEED = "Speed: the same decoder, timed now"
+SPEED_ROUNDS = int(os.environ.get("SPEED_ROUNDS", 15))
+# What must hold, whatever C and Rust do with a bug: each correct decoder is right, and Rattle refuses each bug.
+FAILURES = []
 GREEN, RED, YELLOW, BOLD, PLAIN = ("\033[32m", "\033[31m", "\033[33m", "\033[1m", "\033[0m") if sys.stdout.isatty() else [""] * 5
 VECTORS = sum(1 for _ in open("vectors.txt"))
 GOOD = bytes.fromhex("34ff000d123456780000008501100900") + b"hello"
@@ -58,7 +66,7 @@ def build(language, bug, folder):
         made = call("rustc", "--edition=2024", "-O", "-Dwarnings", "-Cpanic=abort", source, "-o", folder / "d.a")
     if made.returncode:
         return made.stderr.decode()
-    for name, main in (("one", ["../compare/one.c"]), ("tests", ["-w", "-DVECTORS", "harness.c"])):
+    for name, main in (("one", ["one.c"]), ("tests", ["-w", "-DVECTORS", "harness.c"])):
         linked = call("gcc", "-O2", "-I.", *main, folder / "d.a", "-o", folder / name)
         if linked.returncode:
             sys.exit(linked.stderr.decode())
@@ -92,6 +100,8 @@ def ordinary(language, test, folder):
         return [(GREEN, "The compiler refuses it")]
     lines = [(PLAIN, "Compiles, no warnings")] if bug else []
     got, finished = answer([folder / "one"], packet)
+    if not bug and got != right:
+        FAILURES.append(f"{language} without a bug said {got!r}, not {right!r}")
     if got == right:
         lines.append((GREEN, got))
     elif finished:
@@ -111,27 +121,24 @@ def rattle(test):
     _, _, packet, right, bug = test
     if not bug:
         got, _ = answer([GTPU / "build/bin/decode/gtpudecode"], packet)
+        if got != right:
+            FAILURES.append(f"rattle said {got!r}, not {right!r}")
         return [(GREEN if got == right else RED, got)]
-    work = HERE / "out/compare"
-    shutil.rmtree(work / "gtpu", ignore_errors=True)
-    work.mkdir(parents=True, exist_ok=True)
-    for name in (".bazelrc", ".bazelversion", "MODULE.bazel", "MODULE.bazel.lock", "user.bazelrc"):
-        shutil.copy(GTPU / name, work / name)
-    shutil.copytree(GTPU / "gtpu", work / "gtpu")
-    (work / "gtpu/src/lib.rt").write_text(code("rattle", bug))
-    made = call("bazel", "run", "--define", "checked=take", "--curses=no", "--color=no", "//gtpu:gtpu.dev", cwd=work)
+    copy.prepare(code("rattle", bug))
+    made = copy.bazel("run", "//gtpu:gtpu.dev")
     log = (made.stdout + made.stderr).decode()
     if made.returncode == 0:
+        FAILURES.append(f"rattle accepted the bug {bug!r}")
         return [(RED, "Accepted")]
     # Anything else that stops the build, such as a missing toolchain, isn't a refusal.
-    if not re.search(r"^error: [^\n]*\n *--> gtpu/(src|proofs)/", log, re.M):
+    if not copy.refused(log):
         raise RuntimeError(log[-2000:])
     return [(GREEN, "DOESN'T BUILD"), (GREEN, "The proof fails, so there is nothing to run")]
 
 
 def table(columns):
     """Prints three lists of (color, text) next to each other."""
-    wrapped = [[(color, line) for color, text in column for line in textwrap.wrap(text, WIDTH)] for column in columns]
+    wrapped = [[(color, line) for color, text in column for line in textwrap.wrap(text, WIDTH) or [""]] for column in columns]
     for i in range(max(map(len, wrapped))):
         cells = [column[i] if i < len(column) else (PLAIN, "") for column in wrapped]
         print("  " + " │ ".join(f"{color}{text:<{WIDTH}}{PLAIN}" for color, text in cells).rstrip())
@@ -144,24 +151,100 @@ def heading():
 
 def recorded():
     """Counts the full experiment, which takes too long to run here."""
-    every = json.load(open("../out/bugs/all.json"))
-    proofs = [x for x in json.load(open("../out/bugs/rattle.json")) if x["bug"] != "no bug"]
-    print(f"\n{BOLD}All {len(proofs)} bugs{PLAIN}  (recorded earlier, not run now)")
+    rattle_ = results.rattle_bugs()
+    print(f"\n{BOLD}All {rattle_['total']} bugs{PLAIN}  (recorded earlier, not run now)")
     heading()
     cells = []
     for language in ("c", "rust"):
-        bugs = [x for x in every if x["language"] == language and x["bug"] != "no bug"]
-        compiler = sum(x["compiler"] for x in bugs)
-        caught = sum(any(x.get(k) for k in ("compiler", "tests", "fuzz", "round trip")) or not x.get("built", True) for x in bugs)
-        cells.append([(PLAIN, f"Compiler alone: {compiler} of {len(bugs)}"),
-                      (YELLOW, f"With tests and fuzzing: {caught} of {len(bugs)}")])
-    cells.append([(GREEN, f"Proofs: {sum(x['refused'] for x in proofs)} of {len(proofs)}")])
+        b = results.bugs(language)
+        cells.append([(PLAIN, f"Compiler alone: {b['compiler']} of {b['total']}"),
+                      (YELLOW, f"With tests and fuzzing: {b['caught']} of {b['total']}")])
+    cells.append([(GREEN, f"Proofs: {rattle_['refused']} of {rattle_['total']}")])
     table(cells)
-    speed = {tuple(key): times for *key, times in json.load(open("../out/speed.json"))}
-    print(f"\n{BOLD}Time to decode a packet{PLAIN}  (recorded earlier, not run now)")
+
+
+# Test 6. The timing programs are research/speed's, without the libraries that only the full study times.
+CELLS = [("dec", "4g", "mixed", "Decode 4G"), ("dec", "5g", "mixed", "Decode 5G"), ("send", "5g", "voice", "Encode and send 5G")]
+
+
+def speed_programs(folder):
+    """Builds the three timing programs. Gives their paths, and the C compiler that was used."""
+    compiler = "clang" if shutil.which("clang") else "gcc"
+    programs = {"c": folder / "c", "rust": folder / "rust"}
+    for made in (call(compiler, "-O3", "-march=x86-64-v3", "-w", "-I.", "../speed/bench.c", "-o", programs["c"]),
+                 call("rustc", "--edition=2024", "-Copt-level=3", "-Clto=fat", "-Ccodegen-units=1", "-Cpanic=abort",
+                      "-Ctarget-cpu=x86-64-v3", "../speed/rust/src/main.rs", "-o", programs["rust"])):
+        if made.returncode:
+            sys.exit(made.stderr.decode())
+    work = copy.prepare(code("rattle", None))
+    (work / "speed/src").mkdir(parents=True, exist_ok=True)
+    shutil.copy(HERE / "speed/rattle/src/main.rt", work / "speed/src/main.rt")
+    (work / "speed/BUILD.bazel").write_text('load("@rattle//bazel:rules.bzl", "rattle_binary")\n'
+                                            'rattle_binary(name = "speed", o3 = True, proved = False, '
+                                            'deps = ["//gtpu", "@rattle//library/std"])\n')
+    made = copy.bazel("build", "//speed")
+    if made.returncode:
+        sys.exit(made.stderr.decode()[-2000:])
+    programs["rattle"] = work / "build/bin/speed/speed"
+    return programs, compiler
+
+
+def interval(ratios):
+    """The median of the ratios, and where 95% of its bootstrap falls."""
+    r = random.Random(1)
+    boot = sorted(statistics.median(r.choices(ratios, k=len(ratios))) for _ in range(2000))
+    return statistics.median(ratios), boot[50], boot[1949]
+
+
+def speed():
+    """Times the three decoders in turn, on one core, with a new random alignment each round. Gives the table."""
+    with tempfile.TemporaryDirectory() as folder:
+        folder = pathlib.Path(folder)
+        programs, compiler = speed_programs(folder)
+        call(sys.executable, "-I", HERE / "traffic.py", folder, check=True)
+        # Before timing them: the three must decode, and encode, the same traffic the same way.
+        for work, kind in (("dec", "4g"), ("dec", "5g"), ("enc", "4g"), ("enc", "5g")):
+            said = {language: call(program, folder / "mixed.bin", "same", kind, work, "dump", 0, 0, check=True).stdout
+                    for language, program in programs.items()}
+            if len(set(said.values())) != 1:
+                FAILURES.append(f"the three timing programs disagree on {work} {kind}")
+        core = [] if not shutil.which("taskset") else ["taskset", "-c", str(max(os.sched_getaffinity(0)))]
+        r, got = random.Random(7), {}
+        runs = [(cell, language) for cell in CELLS for language in programs]
+        for _ in range(SPEED_ROUNDS):
+            shift, pad = r.randrange(64), r.randrange(64)
+            r.shuffle(runs)
+            for (work, kind, traffic, _), language in runs:
+                done = call(*core, programs[language], folder / f"{traffic}.bin", "same", kind, work, "time", shift, pad, check=True)
+                times = [float(x) / (1000 if language == "rattle" else 1) for x in done.stdout.split()]
+                got.setdefault((work, kind), {}).setdefault(language, []).append(statistics.median(times))
+    unit = lambda work, ns: f"{ns / 1000:.2f} µs" if work == "send" else f"{ns:.1f} ns"
+    columns = []
+    for language in programs:
+        column = []
+        for work, kind, _, name in CELLS:
+            mine = got[work, kind][language]
+            column.append((PLAIN, f"{name}: {unit(work, statistics.median(mine))}"))
+            if language != "rattle":
+                column.append((PLAIN, ""))
+            else:
+                ratios = {other: interval([a / b for a, b in zip(mine, got[work, kind][other])]) for other in ("c", "rust")}
+                slowest = max(mid for mid, _, _ in ratios.values())
+                column.append((GREEN if slowest < 1.1 else YELLOW, "  " + ", ".join(
+                    f"{mid:.2f}x {'C' if other == 'c' else 'Rust'}" for other, (mid, _, _) in ratios.items())))
+        columns.append(column)
+    columns[0].append((PLAIN, f"(built with {compiler})"))
+    return columns
+
+
+def speed_test():
+    print(f"\n{BOLD}6. {SPEED}{PLAIN}\n   Median of {SPEED_ROUNDS} rounds on one core of this machine. Lower is faster; "
+          "Rattle's column says how many times as long it took.")
     heading()
-    table([[(PLAIN, f"{name}: {statistics.median(speed['dec', kind, 'mixed'][language + ' same']):.1f} ns")
-            for name, kind in (("4G", "4g"), ("5G", "5g"))] for language in ("c", "rust", "rattle")])
+    table(speed())
+    said = ", ".join(f"{name} " + " / ".join(f"{results.speed('dec', kind, language + ' same'):.1f}" for kind in ("4g", "5g")) + " ns"
+                     for name, language in (("C", "c"), ("Rust", "rust"), ("Rattle", "rattle")))
+    print(f"   Recorded earlier with clang, 25 rounds, decode 4G / 5G: {said}")
 
 
 def main():
@@ -170,10 +253,13 @@ def main():
             sys.exit(f"{tool} is missing")
     if not (GTPU / "build/bin/decode/gtpudecode").is_file() or not (GTPU / "user.bazelrc").is_file():
         sys.exit(f"run tests/ci.sh results in {GTPU} first")
-    if any(not x.isdigit() or not 1 <= int(x) <= len(TESTS) for x in sys.argv[1:]):
+    if any(not x.isdigit() or not 1 <= int(x) <= len(TESTS) + 1 for x in sys.argv[1:]):
         sys.exit(__doc__)
-    chosen = [int(x) for x in sys.argv[1:]] or range(1, len(TESTS) + 1)
+    chosen = [int(x) for x in sys.argv[1:]] or range(1, len(TESTS) + 2)
     for number in chosen:
+        if number == len(TESTS) + 1:
+            speed_test()
+            continue
         test = TESTS[number - 1]
         print(f"\n{BOLD}{number}. {test[0]}{PLAIN}\n   {test[1]}")
         heading()
@@ -187,6 +273,8 @@ def main():
             table([cell.result() for cell in cells])
     if not sys.argv[1:]:
         recorded()
+    if FAILURES:
+        sys.exit("\nFAILED:\n  " + "\n  ".join(FAILURES))
 
 
 main()

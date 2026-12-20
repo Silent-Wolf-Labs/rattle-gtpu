@@ -1,11 +1,22 @@
 // usage: bench TRAFFIC same|real|none 4g|5g enc|dec|send time|dump IN_SHIFT OUT_PAD
-#include "ogs-gtp.h"
+// Built with -DOPEN5GS (by build.sh), `real` times Open5GS. Without it (as compare.py builds it), there is no `real`.
 #include <arpa/inet.h>
+#include <netinet/in.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/socket.h>
 #include <time.h>
+#include <unistd.h>
+#ifdef OPEN5GS
+#include "ogs-gtp.h"
 // Open5GS's own logger drops a trace message by its level. This does too, and at once.
 __attribute__((noinline)) void ogs_log_printf(ogs_log_level_e l, int id, ogs_err_t e, const char *f, int n, const char *fn, int c, const char *fmt, ...) { if (l >= OGS_LOG_DEBUG) return; (void)id; (void)e; (void)f; (void)n; (void)fn; (void)c; fprintf(stderr, "%s\n", fmt); }
 void ogs_abort(void) { abort(); }
+#else
+typedef struct { uint8_t *head, *end, *data, *tail; size_t len; } ogs_pkbuf_t;
+#endif
 #define NAME unused
 #include "../bugs/decoder.c"
 #undef NAME
@@ -41,6 +52,7 @@ static int encode_5g(uint32_t t, int up, uint8_t flow, slice d, buffer *out) {
 
 __attribute__((noinline)) int enc_same(const item *it, int five, buffer *out) { return five ? encode_5g(it->tunnel, it->up, it->flow, it->data, out) : encode_4g(it->tunnel, it->data, out); }
 __attribute__((noinline)) int enc_none(const item *it, int five, buffer *out) { OPAQUE(it); OPAQUE(out); (void)five; return 0; }
+#ifdef OPEN5GS
 // Open5GS adds the header in place, in front of the data. It sets the tunnel when it sends.
 __attribute__((noinline)) int enc_real(const item *it, int five, ogs_pkbuf_t *p, size_t room) {
     p->data = p->tail = p->head + room; p->len = 0;
@@ -50,6 +62,7 @@ __attribute__((noinline)) int enc_real(const item *it, int five, ogs_pkbuf_t *p,
     ogs_gtp2_encapsulate_header(&d, p);
     ((ogs_gtp2_header_t *)p->data)->teid = htobe32(it->tunnel); return 0;
 }
+#endif
 // Each timed decoder gives one number made of all that it read, so that no language's way to return a struct is timed. 0 is an error.
 static inline uint64_t digest(uint32_t tunnel, int has, int up, int flow, size_t len) { return 1 + (uint64_t)tunnel + ((uint64_t)has << 32) + ((uint64_t)up << 33) + ((uint64_t)flow << 34) + ((uint64_t)len << 40); }
 __attribute__((noinline)) uint64_t dec_same(const uint8_t *data, size_t len) {
@@ -57,6 +70,7 @@ __attribute__((noinline)) uint64_t dec_same(const uint8_t *data, size_t len) {
     return r.flow.known ? digest(r.tunnel, 1, r.flow.to, r.flow.id, r.payload.len) : digest(r.tunnel, 0, 0, 0, r.payload.len);
 }
 __attribute__((noinline)) uint64_t dec_none(const uint8_t *data, size_t len) { OPAQUE(data); return 1 + len; }
+#ifdef OPEN5GS
 // Open5GS gives the header's length, and the caller moves past it.
 __attribute__((noinline)) uint64_t dec_real(const uint8_t *data, size_t len, ogs_pkbuf_t *p) {
     ogs_gtp2_header_desc_t d; p->data = (uint8_t *)data; p->len = len;
@@ -64,6 +78,10 @@ __attribute__((noinline)) uint64_t dec_real(const uint8_t *data, size_t len, ogs
     ogs_pkbuf_pull(p, n);
     return d.flags & OGS_GTPU_FLAGS_E ? digest(d.teid, 1, d.pdu_type, d.qos_flow_identifier, p->len) : digest(d.teid, 0, 0, 0, p->len);
 }
+#else
+static uint64_t dec_real(const uint8_t *data, size_t len, ogs_pkbuf_t *p) { (void)data; (void)len; (void)p; exit(2); }
+static int enc_real(const item *it, int five, ogs_pkbuf_t *p, size_t room) { (void)it; (void)five; (void)p; (void)room; exit(2); }
+#endif
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e9 + t.tv_nsec; }
 
 int main(int argc, char **a) {
