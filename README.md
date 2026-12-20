@@ -40,4 +40,4 @@ common --override_module=rattle=/path/to/swl-rattle-v0.1.1-linux-x86_64-avx2/rat
 
 Then `bazel build //...` proves everything, and puts the programs in `build/bin/encode/gtpuencode` and `build/bin/decode/gtpudecode`. The first build also proves Rattle's own library, which takes a few minutes and about 9 GB of memory. With `--define checked=take` it uses recorded results for that library instead.
 
-`python3 tests/wireshark.py build/bin/encode/gtpuencode` needs `tshark`.
+`tests/ci.sh results` downloads swl-rattle, builds with the recorded results, and runs the tests, which need `tshark`. CI does this for each change. `tests/ci.sh cold` proves Rattle's own library too.
