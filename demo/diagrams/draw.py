@@ -178,10 +178,10 @@ def same_bug():
     fig, ax = canvas("Comparison 1: The same decoder in C, Rust and Rattle",
                      "The same five tests, the same bugs, built and run live by research/compare.py")
     cols, x0, w, h, gap = ["C", "Rust", "Rattle"], 58, 31, 8.6, 1.4
-    for j, name in enumerate(cols):
+    for j, lang in enumerate(cols):
         x = x0 + j * (w + gap)
-        box(ax, x, 63, w, 6.5, BLUE if name == "Rattle" else "#334155")
-        ax.text(x + w / 2, 66.25, name, ha="center", va="center", fontsize=20, weight="bold", color="white")
+        box(ax, x, 63, w, 6.5, TINT[lang], LANG[lang], lw=2.5)
+        lang_name(ax, lang, x + w / 2, 66.25, fontsize=20, size=4.4, color=INK)
     for i, (title, note, cells) in enumerate(TESTS):
         y = 52.5 - i * (h + gap)
         if i == 2:
@@ -213,6 +213,23 @@ BRAND = {
     "Rattle": {"Proofs": GREEN},
 }
 LOGOS = {"C": HERE / "logos" / "c.png", "Rust": HERE / "logos" / "rust.png"}
+
+
+# Each language's colour in every comparison: from the C and Rust logos, and green for Rattle, whose bars show proofs.
+LANG = {"C": "#00599C", "Rust": "#B7643C", "Rattle": GREEN}
+TINT = {"C": "#E1ECF7", "Rust": "#F7E6DC", "Rattle": GREEN_BG}
+
+
+def lang_name(ax, lang, x, y, fontsize=22, size=4.8, color=None):
+    """A language's name centred at (x, y), with its logo just left of it, if it has one."""
+    color = color or (LANG["Rattle"] if lang == "Rattle" else INK)
+    if lang not in LOGOS:
+        ax.text(x, y, lang, ha="center", va="center", fontsize=fontsize, weight="bold", color=color)
+        return
+    gap, text = size * 0.25, len(lang) * fontsize * 0.087
+    left = x - (size + gap + text) / 2
+    logo(ax, LOGOS[lang], left + size / 2, y, size)
+    ax.text(left + size + gap, y, lang, ha="left", va="center", fontsize=fontsize, weight="bold", color=color)
 
 
 def dark(color):
@@ -252,14 +269,7 @@ def bugs():
     ax.text(7.5, base + total * scale, f"all {total}", ha="right", va="center", fontsize=12, color=MUTED)
     for g, (name, bars) in enumerate(groups):
         center = 31 + g * 50
-        if name in LOGOS:
-            # The logo just left of the name, the pair centred under the group.
-            size, text = 4.8, len(name) * 1.9
-            left_ = center - (size + 1.2 + text) / 2
-            logo(ax, LOGOS[name], left_ + size / 2, 10.5, size)
-            ax.text(left_ + size + 1.2, 10.5, name, ha="left", va="center", fontsize=22, weight="bold", color=INK)
-        else:
-            ax.text(center, 10.5, name, ha="center", va="center", fontsize=22, weight="bold", color=BLUE)
+        lang_name(ax, name, center, 10.5)
         for b_, (label, parts, through) in enumerate(bars):
             left = center - (len(bars) * w + (len(bars) - 1) * GAP) / 2 + b_ * (w + GAP)
             # The stages that caught bugs, the largest at the bottom.
@@ -322,13 +332,7 @@ def checkers_():
         center = 33 + g * 50
         main = BRAND[name]["Our 18 tests" if name != "Rattle" else "Proofs"]
         edge = BRAND[name]["Compiler"] if name != "Rattle" else GREEN
-        if name in LOGOS:
-            size, text = 4.8, len(name) * 1.9
-            left_ = center - (size + 1.2 + text) / 2
-            logo(ax, LOGOS[name], left_ + size / 2, 19.5, size)
-            ax.text(left_ + size + 1.2, 19.5, name, ha="left", va="center", fontsize=22, weight="bold", color=INK)
-        else:
-            ax.text(center, 19.5, name, ha="center", va="center", fontsize=22, weight="bold", color=BLUE)
+        lang_name(ax, name, center, 19.5)
         for b, (label, seconds) in enumerate(bars):
             left = center - (len(bars) * w + (len(bars) - 1) * gap) / 2 + b * (w + gap)
             ax.text(left + w / 2, base - 3, label, ha="center", va="center", fontsize=12.5, color=MUTED, linespacing=1.15)
@@ -360,7 +364,7 @@ def checkers_():
     save(fig, "compare-3-differences.png")
 
 
-LANGS = [("C", "#334155"), ("Rust", "#94A3B8"), ("Rattle", BLUE)]
+LANGS = [(lang, LANG[lang]) for lang in ("C", "Rust", "Rattle")]
 
 
 def speed():
@@ -382,16 +386,20 @@ def speed():
                 bh = v / top * height
                 ax.add_patch(plt.Rectangle((gx + b * 9.6, base), 8.6, bh, fc=color, ec="none"))
                 ax.text(gx + b * 9.6 + 4.3, base + bh + 1.6, f"{v:.1f} ns", ha="center", va="center", fontsize=14,
-                        weight="bold", color=BLUE if lang == "Rattle" else INK)
-    for b, (lang, color) in enumerate(LANGS):
-        ax.add_patch(plt.Rectangle((112 + b * 14, 81.7), 2.5, 2.6, fc=color, ec="none"))
-        ax.text(115.3 + b * 14, 83, lang, va="center", fontsize=16, weight="bold", color=INK)
+                        weight="bold", color=LANG["Rattle"] if lang == "Rattle" else INK)
+    # The legend: each colour, then the language's logo and name.
+    x = 112
+    for lang, color in LANGS:
+        width = len(lang) * 1.39 + (3.4 * 1.25 if lang in LOGOS else 0)
+        ax.add_patch(plt.Rectangle((x, 81.7), 2.5, 2.6, fc=color, ec="none"))
+        lang_name(ax, lang, x + 3.4 + width / 2, 83, fontsize=16, size=3.4, color=INK)
+        x += 3.4 + width + 3.5
 
     # The table under the bars: one row for each point, one column for each language
     cols = [("C", 72), ("Rust", 99), ("Rattle", 126)]
     head, rows_top, rh = 29.5, 26.5, 6.6
-    for name, x in cols:
-        ax.text(x + 12, head, name, ha="center", va="center", fontsize=15, weight="bold", color=BLUE if name == "Rattle" else INK)
+    for lang, x in cols:
+        lang_name(ax, lang, x + 12, head, fontsize=15, size=3.4)
     sends = [ns("send", "5g", f"{lang.lower()} same", "voice") / 1000 for lang, _ in LANGS]
     r = lambda other: ns("dec", "4g", "rattle same") / ns("dec", "4g", f"{other} same")
     rows = [
@@ -409,10 +417,10 @@ def speed():
         box(ax, 6, y + 0.3, 148, rh - 0.6, fill, radius=0.8)
         ax.text(8, y + rh / 2 + 1, label, va="center", fontsize=14, weight="bold", color=INK)
         ax.text(8, y + rh / 2 - 1.6, note, va="center", fontsize=12, color=MUTED)
-        for (name, x), cell in zip(cols, cells):
+        for (lang, x), cell in zip(cols, cells):
             ax.text(x + 12, y + rh / 2, cell, ha="center", va="center", fontsize=size[0] if size else 14, weight="bold",
                     linespacing=1.15,
-                    color=BLUE if name == "Rattle" and cell != "n/a" else INK if cell != "n/a" else MUTED)
+                    color=LANG["Rattle"] if lang == "Rattle" and cell != "n/a" else INK if cell != "n/a" else MUTED)
     save(fig, "compare-4-speed.png")
 
 
