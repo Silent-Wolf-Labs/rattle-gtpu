@@ -1,5 +1,5 @@
 """Times every program with the same random alignments, in a random order, on one core. Each ratio is within one alignment."""
-import itertools, json, random, statistics, subprocess, sys
+import json, random, statistics, subprocess, sys
 CORE, REPEATS = "8", int(sys.argv[1])
 SAME = [("c", "same"), ("rust", "same"), ("rattle", "same")]; ALL = SAME + [("c", "real"), ("rust", "real")]; NONE = [(l, "none") for l in ("c", "rust", "rattle")]
 cells = [(w, m, t, p) for w, m, t in [("enc", m, t) for m in ("4g", "5g") for t in ("voice", "mixed", "video")] + [("dec", m, t) for m in ("4g", "5g") for t in ("voice", "mixed", "video")] for p in ALL]
