@@ -315,7 +315,7 @@ def checkers_():
     ax.text(7.5, base, "0", ha="right", va="center", fontsize=12, color=MUTED)
     w, gap = 8.5, 2.5
     groups = [(name, [(f"{size} bytes", seconds) for size, seconds in sizes[language]]
-                    + [(f"Any size over\n{sizes[language][-1][0]} bytes", "can't")])
+                    + [(f"Any size over\n{sizes[language][-1][0]} bytes", "not reached")])
               for name, language in (("C", "c"), ("Rust", "rust"))]
     groups.append(("Rattle", [("Every size,\nat once", proof)]))
     for g, (name, bars) in enumerate(groups):
@@ -332,8 +332,8 @@ def checkers_():
         for b, (label, seconds) in enumerate(bars):
             left = center - (len(bars) * w + (len(bars) - 1) * gap) / 2 + b * (w + gap)
             ax.text(left + w / 2, base - 3, label, ha="center", va="center", fontsize=12.5, color=MUTED, linespacing=1.15)
-            if seconds == "can't":
-                ax.text(left + w / 2, base + 2.5, "can't", ha="center", va="center", fontsize=15, weight="bold", color=RED)
+            if seconds == "not reached":
+                ax.text(left + w / 2, base + 2.5, "not\nreached", linespacing=1.1, ha="center", va="center", fontsize=15, weight="bold", color=RED)
             elif seconds is None:
                 # It ran out of time: a bar to the limit, striped, with an arrow for the time it would still need.
                 ax.add_patch(plt.Rectangle((left, base), w, top - base, fc=main, ec=edge, lw=1.5, hatch="//"))
@@ -345,15 +345,16 @@ def checkers_():
                 ax.text(left + w / 2, base + seconds * scale + 1.8, f"{seconds:.0f} s", ha="center", va="center",
                         fontsize=16, weight="bold", color=GREEN if name == "Rattle" else INK)
     lines = [
-        ("Set-up:", "C and Rust need a separate tool, a test harness, and the rules written a second time. "
-                    "In Rattle, the rules are part of the code."),
+        ("Set-up:", "In Rattle, the rules and proofs are written in the language, and its compiler checks them. "
+                    "C and Rust use a separate tool and a harness."),
         ("Skipping:", "The model checker runs only if someone runs it. Rattle builds no program unless every proof passes."),
         ("What's checked:", "CBMC and Kani check the source and trust the compiler. Rattle's proofs cover the program that ships."),
         ("Note:", f"All 95 bugs show in packets of {k['max bytes']} bytes or fewer, so the limit didn't matter here. "
-                  f"Rattle's {proof:.0f} s includes building it."),
+                  f"Rattle's {proof:.0f} s includes building it,"),
+        ("", "and uses Rattle's saved proofs of its own library: proving that too takes a few minutes."),
     ]
     for i, (lead, text) in enumerate(lines):
-        y = 11.5 - i * 3.2
+        y = 13.6 - i * 2.95
         ax.text(6, y, lead, fontsize=13, weight="bold", color=INK, va="center")
         ax.text(24, y, text, fontsize=13, color=INK if i < 3 else MUTED, va="center")
     save(fig, "compare-3-differences.png")

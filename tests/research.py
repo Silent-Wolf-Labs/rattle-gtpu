@@ -138,6 +138,12 @@ class WhatTheDocsSay(unittest.TestCase):
         self.assertIn(f"decoding 5G takes {ns('dec', '5g', 'rattle')} ns in Rattle and C, and {ns('dec', '5g', 'rust')} ns "
                       "in Rust", README)
         self.assertEqual(ns("dec", "5g", "rattle"), ns("dec", "5g", "c"))
+        self.assertIn(f"a 4G packet takes {ns('enc', '4g', 'rattle')} ns in Rattle, {ns('enc', '4g', 'c')} ns in C and "
+                      f"{ns('enc', '4g', 'rust')} ns in Rust, and a 5G packet {ns('enc', '5g', 'rattle')}, "
+                      f"{ns('enc', '5g', 'c')} and {ns('enc', '5g', 'rust')} ns", README)
+        for kind in ("4g", "5g"):
+            self.assertEqual(max(results.LANGUAGES, key=lambda l: results.speed("enc", kind, l + " same")), "rattle",
+                             "the README says Rattle is the slowest to encode")
 
     def test_model_checkers(self):
         c, rust = results.checkers("c"), results.checkers("rust")

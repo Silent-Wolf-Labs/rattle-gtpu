@@ -73,7 +73,7 @@ Tests and fuzzing are what most C and Rust code gets. To be fair, we also gave C
 
 So with a spec and a model checker, C and Rust catch every one of these bugs too. It is the spec that finds them, and Rattle needs one as well. What differs is how:
 
-- **In Rattle, the proofs are part of the language.** A program whose proof fails doesn't build. CBMC and Kani are separate tools, with a harness to write and the spec written again in another language, and they find nothing unless someone runs them.
+- **In Rattle, the proofs are part of the language.** A program whose proof fails doesn't build. CBMC and Kani are separate tools, with a harness and the spec written in C or Rust, and they find nothing unless someone runs them. Rattle needs its spec too, and proofs written by hand: 111 lines of spec and 109 of proofs here.
 - **Rattle's proof holds for packets of every size.** A model checker looks at packets up to a size, and its time grows fast with that size (`checkers/sizes.py`, on the decoders without a bug):
 
   | Packets up to | CBMC (C) | Kani (Rust) | Rattle |
@@ -82,6 +82,8 @@ So with a spec and a model checker, C and Rust catch every one of these bugs too
   | 48 bytes | 111 s | 146 s | |
   | 96 bytes | gave up after 15 min | gave up after 15 min | |
   | Any size | not reached | not reached | 26 s to build and prove it all |
+
+  Rattle's 26 s builds our code and proves it, using Rattle's saved proofs of its own library. Proving that library too takes a few minutes and about 9 GB of memory, once.
 
   A GTP-U packet can be up to 65,543 bytes. Each of these 95 bugs shows in packets of 24 bytes or fewer, so the limit didn't matter here, but a bug that only shows in larger packets would get past a model checker and not past Rattle.
 - **Rattle's proof reaches the program that runs.** Our programs are built proved, so each executable is the one that Rattle's verified backend made from the proved code. Rattle's threat model, `docs/THREAT_MODEL.md` in its source, says what that still trusts, such as the `rattle` executable itself. CBMC and Kani check the source, and the C or Rust compiler is trusted.
@@ -99,4 +101,4 @@ These aren't a comparison of languages, and they aren't in the diagrams. Each li
 
 ## Limits
 
-It's one small decoder, and the bugs are mechanical changes, not bugs that people really wrote. The proofs show that the code matches our spec, not that the spec is right. We wrote the C and Rust versions of the spec ourselves, from Rattle's. The timings are from one machine.
+It's one small decoder, and the bugs are mechanical changes, not bugs that people really wrote. The proofs show that the code matches our spec, not that the spec is right. We wrote the C and Rust versions of the spec ourselves, from Rattle's. We gave CBMC and Kani a size limit, as they are most often used. Both can also prove a decoder for every size if a person writes loop contracts, extra hints for each loop, and we didn't try that. The timings are from one machine.

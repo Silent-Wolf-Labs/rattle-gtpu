@@ -79,13 +79,13 @@ We put the same 95 small bugs, one at a time, in this decoder and in versions of
 
 C and Rust missed the same 10. Each bug was fuzzed for 20 seconds. Fuzzing against a decoder that is known to be right found every bug that compiled, but needs such a decoder. Proofs have a cost too: Rattle also refused 2 of 10 rewrites that didn't change what the code does.
 
-A model checker with the spec, written again in C or Rust, caught the other 10 too. So it is the spec that finds these bugs. What Rattle adds is that its proofs are part of the language, so a program whose proof fails doesn't build, and that they hold for packets of every size, where a model checker looks only at small ones. See [Comparison 2](demo/diagrams/compare-2-95-bugs.png) and [Comparison 3](demo/diagrams/compare-3-differences.png).
+A model checker with the spec, written again in C or Rust, caught the other 10 too. So it is the spec that finds these bugs. What Rattle adds is that its proofs are part of the language, so a program whose proof fails doesn't build, and that they hold for packets of every size, where a model checker given a size limit, as we did, reached only small ones. See [Comparison 2](demo/diagrams/compare-2-95-bugs.png) and [Comparison 3](demo/diagrams/compare-3-differences.png).
 
 This was our own experiment on one small decoder. Its code and results are in [research](research/README.md).
 
 ## Is it slower?
 
-A little, on the smallest jobs. Decoding a 4G packet takes 2.2 ns in Rattle, 1.8 ns in C and 1.4 ns in Rust; decoding 5G takes 3.6 ns in Rattle and C, and 3.4 ns in Rust. Once the packet is sent through Linux, all three take 2.1 µs, the same within 1%. See [Comparison 4](demo/diagrams/compare-4-speed.png) and [research](research/README.md).
+A little, on the smallest jobs. Decoding a 4G packet takes 2.2 ns in Rattle, 1.8 ns in C and 1.4 ns in Rust; decoding 5G takes 3.6 ns in Rattle and C, and 3.4 ns in Rust. Rattle is also the slowest to encode: a 4G packet takes 9.3 ns in Rattle, 7.9 ns in C and 7.3 ns in Rust, and a 5G packet 9.6, 8.2 and 7.7 ns. Once the packet is sent through Linux, all three take 2.1 µs, the same within 1%. See [Comparison 4](demo/diagrams/compare-4-speed.png) and [research](research/README.md).
 
 ## What it doesn't do
 
