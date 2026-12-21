@@ -32,11 +32,11 @@ hello
 You need x86-64 Linux with AVX2, and nothing else:
 
 ```sh
-curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu/releases/download/v0.1.0/rattle-gtpu-v0.1.0-linux-x86_64-avx2.tar.gz
-curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu/releases/download/v0.1.0/SHA256SUMS
+curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu/releases/download/v0.1.1/rattle-gtpu-v0.1.1-linux-x86_64-avx2.tar.gz
+curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu/releases/download/v0.1.1/SHA256SUMS
 sha256sum --check SHA256SUMS
-tar -xzf rattle-gtpu-v0.1.0-linux-x86_64-avx2.tar.gz
-cd rattle-gtpu-v0.1.0-linux-x86_64-avx2
+tar -xzf rattle-gtpu-v0.1.1-linux-x86_64-avx2.tar.gz
+cd rattle-gtpu-v0.1.1-linux-x86_64-avx2
 printf hello | ./gtpuencode 305419896 up 9 | ./gtpudecode
 ```
 
