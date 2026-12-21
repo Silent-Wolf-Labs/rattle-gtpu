@@ -200,7 +200,7 @@ def checker_test():
 
 
 # Test 7. The timing programs are research/speed's, without the libraries that only the full study times.
-CELLS = [("dec", "4g", "mixed", "Decode 4G"), ("dec", "5g", "mixed", "Decode 5G"), ("send", "5g", "voice", "Encode and send 5G")]
+CELLS = [("dec", "4g", "mixed", "Decode 4G"), ("dec", "5g", "mixed", "Decode 5G"), ("send", "5g", "voice", "Transmit 5G")]
 
 
 def speed_programs(folder):
@@ -260,7 +260,7 @@ def speed():
                 done = call(*core, programs[language], folder / f"{traffic}.bin", "same", kind, work, "time", shift, pad, check=True)
                 times = [float(x) / (1000 if language == "rattle" else 1) for x in done.stdout.split()]
                 got.setdefault((work, kind), {}).setdefault(language, []).append(statistics.median(times))
-    unit = lambda work, ns: f"{ns / 1000:.2f} µs" if work == "send" else f"{ns:.1f} ns"
+    unit = lambda work, ns: f"{ns:,.0f} ns" if work == "send" else f"{ns:.1f} ns"
     columns = []
     for language in programs:
         column = []
@@ -281,7 +281,8 @@ def speed():
 
 def speed_test():
     print(f"\n{BOLD}7. {SPEED}{PLAIN}\n   Median of {SPEED_ROUNDS} rounds on one core of this machine. Lower is faster; "
-          "Rattle's column says how many times as long it took.")
+          "Rattle's column says how many times as long it took.\n   Transmit: encode a 5G packet, then transmit it over loopback, "
+          "through Linux's network code back to this machine.")
     heading()
     table(speed())
     said = ", ".join(f"{name} " + " / ".join(f"{results.speed('dec', kind, language + ' same'):.1f}" for kind in ("4g", "5g")) + " ns"

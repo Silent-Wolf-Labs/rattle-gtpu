@@ -18,7 +18,7 @@ It needs `clang` (or `gcc`), `rustc` and Bazelisk as `bazel`, and for test 6 [Ka
 4. Delete the check that an extension fits in the packet: C gives a wrong length, Rust crashes, Rattle doesn't build
 5. Change one number, 64 to 65: C and Rust give a wrong answer and pass all 18 tests, Rattle doesn't build
 6. Add a model checker to C and Rust, and give it test 5's bug again: CBMC and Kani find it when given the spec, and miss it without. It shows what each language needed added for that, and for which packets the answer holds.
-7. Speed: times all three decoding 4G and 5G, and encoding and sending 5G, on one core of this machine. `SPEED_ROUNDS` sets how many rounds, 15 by default. Before it times them, it checks that the three decode and encode the same traffic the same way.
+7. Speed: times all three decoding 4G and 5G, and encoding 5G and transmitting it over loopback, on one core of this machine. `SPEED_ROUNDS` sets how many rounds, 15 by default. Before it times them, it checks that the three decode and encode the same traffic the same way.
 
 At the end it prints the results of the full experiment below, which aren't run again. It exits with an error if a decoder without a bug gives a wrong answer, if Rattle builds a bug, if a model checker with the spec misses test 6's bug, or if the three timing programs disagree. What C and Rust do with a bug is only shown.
 
@@ -35,7 +35,7 @@ Diagrams [Comparison 1](../demo/diagrams/compare-1-same-bugs.png), [Comparison 2
 | Bugs caught by a model checker and the spec, for packets up to 24 bytes | 95 of 95 (CBMC) | 95 of 95 (Kani, and the compiler for 1) | |
 | Time to decode a 4G / 5G packet | 1.8 / 3.6 ns | 1.4 / 3.4 ns | 2.2 / 3.6 ns |
 | Time to encode a 4G / 5G packet | 7.9 / 8.2 ns | 7.3 / 7.7 ns | 9.3 / 9.6 ns |
-| Time to encode and send a 5G packet through Linux | 2.14 µs | 2.14 µs | 2.15 µs |
+| Time to encode a 5G packet and transmit it over loopback, back to this machine | 2,142 ns | 2,145 ns | 2,149 ns |
 
 The recorded results are in `out/`. `results.py` counts them, and `compare.py`, `bugs/report.py`, the diagrams and `tests/research.py` all use it, so no number is typed in twice. `tests/research.py` checks each number that this README and the main one state.
 

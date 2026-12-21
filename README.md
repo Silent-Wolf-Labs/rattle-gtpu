@@ -51,7 +51,7 @@ Run `tests/ci.sh results` once first. It builds everything, with its own downloa
 | `research/compare.py` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `research/compare.py 3` runs one test. Needs `clang` (or `gcc`) and `rustc`. | [Comparison 1](demo/diagrams/compare-1-same-bugs.png) |
 | | The results of the full 95-bug experiment, recorded earlier: without a model checker, and with one | [Comparison 2](demo/diagrams/compare-2-95-bugs.png) |
 | `research/compare.py 6` | C and Rust with a model checker, which catches the bugs too, and how Rattle's proofs differ: built in, for packets of every size. Needs [Kani](https://github.com/model-checking/kani). | [Comparison 3](demo/diagrams/compare-3-differences.png) |
-| `research/compare.py 7` | How fast each one decodes, and encodes and sends, timed now. The diagram shows the recorded study. | [Comparison 4](demo/diagrams/compare-4-speed.png) |
+| `research/compare.py 7` | How fast each one decodes, and encodes and transmits over loopback, timed now. The diagram shows the recorded study. | [Comparison 4](demo/diagrams/compare-4-speed.png) |
 
 See [research](research/README.md) for how the comparison was made, and its limits.
 
@@ -85,7 +85,7 @@ This was our own experiment on one small decoder. Its code and results are in [r
 
 ## Is it slower?
 
-A little, on the smallest jobs. Decoding a 4G packet takes 2.2 ns in Rattle, 1.8 ns in C and 1.4 ns in Rust; decoding 5G takes 3.6 ns in Rattle and C, and 3.4 ns in Rust. Rattle is also the slowest to encode: a 4G packet takes 9.3 ns in Rattle, 7.9 ns in C and 7.3 ns in Rust, and a 5G packet 9.6, 8.2 and 7.7 ns. Once the packet is sent through Linux, all three take 2.1 µs, the same within 1%. See [Comparison 4](demo/diagrams/compare-4-speed.png) and [research](research/README.md).
+A little, on the smallest jobs. Decoding a 4G packet takes 2.2 ns in Rattle, 1.8 ns in C and 1.4 ns in Rust; decoding 5G takes 3.6 ns in Rattle and C, and 3.4 ns in Rust. Rattle is also the slowest to encode: a 4G packet takes 9.3 ns in Rattle, 7.9 ns in C and 7.3 ns in Rust, and a 5G packet 9.6, 8.2 and 7.7 ns. Once the packet is also transmitted over loopback, through Linux's network code and back to the same machine, all three take about 2,140 ns, the same within 1%: Linux takes almost all of that. See [Comparison 4](demo/diagrams/compare-4-speed.png) and [research](research/README.md).
 
 ## What it doesn't do
 

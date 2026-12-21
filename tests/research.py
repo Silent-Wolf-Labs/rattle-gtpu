@@ -130,9 +130,10 @@ class WhatTheDocsSay(unittest.TestCase):
         self.assertIn(f"| Time to decode a 4G / 5G packet | {cells} |", RESEARCH_README)
         cells = " | ".join(f"{ns('enc', '4g', l)} / {ns('enc', '5g', l)} ns" for l in results.LANGUAGES)
         self.assertIn(f"| Time to encode a 4G / 5G packet | {cells} |", RESEARCH_README)
-        send = [results.speed("send", "5g", l + " same", "voice") / 1000 for l in results.LANGUAGES]
-        self.assertIn(" | ".join(f"{s:.2f} µs" for s in send), RESEARCH_README)
-        self.assertLess(max(send) / min(send), 1.01, "the docs say sending takes the same time within 1%")
+        send = [results.speed("send", "5g", l + " same", "voice") for l in results.LANGUAGES]
+        self.assertIn(" | ".join(f"{s:,.0f} ns" for s in send), RESEARCH_README)
+        self.assertIn(f"all three take about {round(min(send), -1):,.0f} ns", README)
+        self.assertLess(max(send) / min(send), 1.01, "the docs say transmitting takes the same time within 1%")
         self.assertIn(f"Decoding a 4G packet takes {ns('dec', '4g', 'rattle')} ns in Rattle, {ns('dec', '4g', 'c')} ns in C "
                       f"and {ns('dec', '4g', 'rust')} ns in Rust", README)
         self.assertIn(f"decoding 5G takes {ns('dec', '5g', 'rattle')} ns in Rattle and C, and {ns('dec', '5g', 'rust')} ns "

@@ -368,25 +368,38 @@ LANGS = [(lang, LANG[lang]) for lang in ("C", "Rust", "Rattle")]
 
 
 def speed():
-    """From research/out/speed.json: the median of 25 runs, for the mixed traffic of research/traffic.py."""
+    """From research/out/speed.json: the median of 25 runs. Three charts, each with its own scale: decoding and
+    encoding on the mixed traffic of research/traffic.py, and encoding then transmitting voice-sized packets over loopback."""
     ns = results.speed
     fig, ax = canvas("Comparison 4: Is Rattle slower?",
                      "The same decoder in each language, on one core of a Ryzen 9 7900X. Median of 25 runs. "
                      "Lower is faster.")
-    for p, (work, title, top) in enumerate([("dec", "Decode one packet", 4), ("enc", "Encode one packet", 11)]):
-        x0, w, base, height = 8 + p * 77, 70, 39.5, 21
-        ax.text(x0, 71, title, fontsize=19, weight="bold", color=INK, va="center")
-        ax.text(x0, 67.3, "time in nanoseconds (ns)", fontsize=14, color=MUTED, va="center")
-        ax.plot([x0, x0 + w], [base, base], color=MUTED, lw=1.5)
-        for g, kind in enumerate(("4g", "5g")):
-            gx = x0 + 4 + g * 34
-            ax.text(gx + 14, base - 2.6, kind.upper(), ha="center", va="center", fontsize=17, weight="bold", color=INK)
+    time = lambda work, kind, lang, traffic="mixed": ns(work, kind, f"{lang.lower()} same", traffic)
+    panels = [
+        ("Decode one packet", "mixed traffic", [("4G", "dec", "4g", "mixed"), ("5G", "dec", "5g", "mixed")], 4, "{:.1f}"),
+        ("Encode one packet", "mixed traffic", [("4G", "enc", "4g", "mixed"), ("5G", "enc", "5g", "mixed")], 11, "{:.1f}"),
+        ("Encode, then transmit over loopback", "voice-sized 5G packets", [("5G", "send", "5g", "voice")], 2400, "{:,.0f}"),
+    ]
+    base, height = 32, 29
+    for p, (title, traffic, groups, top, fmt) in enumerate(panels):
+        # One group of bars gets wider ones, so that its longer numbers fit over them.
+        w, gap = (4.6, 0.6) if len(groups) > 1 else (8.5, 1.5)
+        x0, pw = 6 + p * 51, 47
+        ax.text(x0, 71, title, fontsize=16, weight="bold", color=INK, va="center")
+        ax.text(x0, 67.5, f"time in nanoseconds (ns), {traffic}", fontsize=12.5, color=MUTED, va="center")
+        ax.plot([x0, x0 + pw], [base, base], color=MUTED, lw=1.5)
+        ax.text(x0, base + height + 1.3, f"{top:,} ns", ha="left", va="center", fontsize=10.5, color=MUTED)
+        ax.plot([x0, x0 + pw], [base + height] * 2, color=LINE, lw=1, ls="--", zorder=0)
+        group = len(LANGS) * w + (len(LANGS) - 1) * gap
+        for g, (label, work, kind, traffic_) in enumerate(groups):
+            gx = x0 + pw * (g + 0.5) / len(groups) - group / 2
+            ax.text(gx + group / 2, base - 2.6, label, ha="center", va="center", fontsize=16, weight="bold", color=INK)
             for b, (lang, color) in enumerate(LANGS):
-                v = ns(work, kind, f"{lang.lower()} same")
+                v = time(work, kind, lang, traffic_)
                 bh = v / top * height
-                ax.add_patch(plt.Rectangle((gx + b * 9.6, base), 8.6, bh, fc=color, ec="none"))
-                ax.text(gx + b * 9.6 + 4.3, base + bh + 1.6, f"{v:.1f} ns", ha="center", va="center", fontsize=14,
-                        weight="bold", color=LANG["Rattle"] if lang == "Rattle" else INK)
+                ax.add_patch(plt.Rectangle((gx + b * (w + gap), base), w, bh, fc=color, ec="none"))
+                ax.text(gx + b * (w + gap) + w / 2, base + bh + 1.4, fmt.format(v), ha="center", va="center",
+                        fontsize=12.5, weight="bold", color=LANG["Rattle"] if lang == "Rattle" else INK)
     # The legend: each colour, then the language's logo and name.
     x = 112
     for lang, color in LANGS:
@@ -394,33 +407,23 @@ def speed():
         ax.add_patch(plt.Rectangle((x, 81.7), 2.5, 2.6, fc=color, ec="none"))
         lang_name(ax, lang, x + 3.4 + width / 2, 83, fontsize=16, size=3.4, color=INK)
         x += 3.4 + width + 3.5
-
-    # The table under the bars: one row for each point, one column for each language
-    cols = [("C", 72), ("Rust", 99), ("Rattle", 126)]
-    head, rows_top, rh = 29.5, 26.5, 6.6
-    for lang, x in cols:
-        lang_name(ax, lang, x + 12, head, fontsize=15, size=3.4)
-    sends = [ns("send", "5g", f"{lang.lower()} same", "voice") / 1000 for lang, _ in LANGS]
-    r = lambda other: ns("dec", "4g", "rattle same") / ns("dec", "4g", f"{other} same")
-    rows = [
-        ("Encode and send a 5G packet through Linux", "the same, within 1%  (1 µs = 1,000 ns)", BLUE_BG,
-         [f"{s:.2f} µs" for s in sends]),
-        ("Rattle's slowest case: decode 4G", f"{r('c'):.1f}x as long as C, {r('rust'):.1f}x as long as Rust: under 1 ns more",
-         GREY_BG, [f"{ns('dec', '4g', f'{lang.lower()} same'):.1f} ns" for lang, _ in LANGS]),
-        # As research/speed/build.sh and rattle.sh built them. The link flags move C's decoder in memory: without them,
-        # C took up to 1 ns more on this machine.
-        ("How each was built", "for x86-64 with AVX2; C's link flags move its time by up to 1 ns", GREY_BG,
-         ["clang 18, -O3\nLTO, linked by lld", "rustc, opt-level 3\nfat LTO", "Rattle's own O3\nbackend, not LLVM"], 12.5),
+    # What the bars don't say, under them.
+    r = lambda other: time("dec", "4g", "Rattle") / time("dec", "4g", other)
+    sent = [time("send", "5g", lang, "voice") for lang, _ in LANGS]
+    lines = [
+        ("Slowest case:", f"decoding 4G, where Rattle takes {r('C'):.2f}x C's time and {r('Rust'):.2f}x Rust's, "
+                          "before rounding: under 1 ns more."),
+        ("Loopback:", "Linux's network code transmits each packet back to this machine, not out on a network."),
+        ("", f"That takes almost all of the third chart's time, so all three are less than {-(-(max(sent) / min(sent) - 1) * 100 // 1):.0f}% "
+             "apart. Each chart has its own scale."),
+        ("How built:", "C with clang 18, -O3 and LTO, linked by lld. Rust with rustc, opt-level 3 and fat LTO. "
+                       "Rattle with its own O3 backend, not LLVM."),
+        ("", "All for x86-64 with AVX2. C's link flags move its time by up to 1 ns."),
     ]
-    for i, (label, note, fill, cells, *size) in enumerate(rows):
-        y = rows_top - (i + 1) * rh
-        box(ax, 6, y + 0.3, 148, rh - 0.6, fill, radius=0.8)
-        ax.text(8, y + rh / 2 + 1, label, va="center", fontsize=14, weight="bold", color=INK)
-        ax.text(8, y + rh / 2 - 1.6, note, va="center", fontsize=12, color=MUTED)
-        for (lang, x), cell in zip(cols, cells):
-            ax.text(x + 12, y + rh / 2, cell, ha="center", va="center", fontsize=size[0] if size else 14, weight="bold",
-                    linespacing=1.15,
-                    color=LANG["Rattle"] if lang == "Rattle" and cell != "n/a" else INK if cell != "n/a" else MUTED)
+    for i, (lead, text) in enumerate(lines):
+        y = 19.5 - i * 3.4
+        ax.text(6, y, lead, fontsize=13.5, weight="bold", color=INK, va="center")
+        ax.text(22, y, text, fontsize=13.5, color=INK, va="center")
     save(fig, "compare-4-speed.png")
 
 
