@@ -48,6 +48,38 @@ def harmless():
     return {"total": len(every), "refused": [x["rewrite"] for x in every if x["refused"]]}
 
 
+def checkers(language):
+    """For C (CBMC) or Rust (Kani): of the bugs, how many the safety check finds, how many checking against the spec
+    finds, which bugs that got past the compiler, tests and fuzzing each finds, and how long a check took."""
+    recorded = _load("bugs/checkers.json")
+    every = [x for x in recorded["results"] if x["language"] == language and x["bug"] != "no bug"]
+    clean = next(x for x in recorded["results"] if x["language"] == language and x["bug"] == "no bug")
+    built = [x for x in every if x["safety"]["found"] is not None]
+    through = set(bugs(language)["through"])
+    seconds = [x[k]["seconds"] for x in built for k in ("safety", "spec")]
+    return {"total": len(every), "built": len(built), "max bytes": recorded["max bytes"],
+            "safety": sum(bool(x["safety"]["found"]) for x in built),
+            "spec": sum(bool(x["safety"]["found"] or x["spec"]["found"]) for x in built),
+            "through found": sorted(x["bug"] for x in built if x["bug"] in through and (x["safety"]["found"] or x["spec"]["found"])),
+            "control passed": clean["safety"]["found"] is False and clean["spec"]["found"] is False,
+            "median seconds": statistics.median(seconds) if seconds else None, "most seconds": max(seconds, default=None)}
+
+
+def sizes():
+    """How long CBMC ("c") and Kani ("rust") took to check the decoder without a bug against the spec, for each
+    size of packet up to which they looked: {language: [(bytes, seconds, or None where it gave up)]}."""
+    recorded = _load("bugs/sizes.json")
+    out = {}
+    for x in recorded["results"]:
+        out.setdefault(x["language"], []).append((x["max bytes"], None if x["gave up"] else x["seconds"]))
+    return out
+
+
+def sizes_allowed():
+    """How many seconds the size test gave each check."""
+    return _load("bugs/sizes.json")["seconds allowed"]
+
+
 def speed(work, kind, who, traffic="mixed"):
     """The median time in ns, for work dec, enc or send, kind 4g or 5g, and who such as "rattle same" or "c real"."""
     times = {tuple(k): v for *k, v in _load("speed.json")}

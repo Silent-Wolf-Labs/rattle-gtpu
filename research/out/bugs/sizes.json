@@ -1,0 +1,55 @@
+{
+ "cbmc": "6.11.0",
+ "kani": "0.68.0",
+ "seconds allowed": 900,
+ "results": [
+  {
+   "language": "c",
+   "max bytes": 24,
+   "found": false,
+   "gave up": false,
+   "how": "",
+   "seconds": 4.7
+  },
+  {
+   "language": "rust",
+   "max bytes": 24,
+   "found": false,
+   "gave up": false,
+   "how": "",
+   "seconds": 37.4
+  },
+  {
+   "language": "c",
+   "max bytes": 48,
+   "found": false,
+   "gave up": false,
+   "how": "",
+   "seconds": 110.6
+  },
+  {
+   "language": "rust",
+   "max bytes": 48,
+   "found": false,
+   "gave up": false,
+   "how": "",
+   "seconds": 146.2
+  },
+  {
+   "language": "c",
+   "max bytes": 96,
+   "found": false,
+   "gave up": true,
+   "how": "gave up after 900 s",
+   "seconds": 900
+  },
+  {
+   "language": "rust",
+   "max bytes": 96,
+   "found": false,
+   "gave up": true,
+   "how": "gave up after 900 s",
+   "seconds": 900
+  }
+ ]
+}

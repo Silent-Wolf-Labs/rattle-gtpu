@@ -50,7 +50,8 @@ Run `tests/ci.sh results` once first. It builds everything, with its own downloa
 | `demo/2-wireshark.sh` | Wireshark, which shares no code with ours, reads the same tunnel, direction and flow. Needs `tshark`. | [Background 2](demo/diagrams/background-2-wireshark.png) |
 | `research/compare.py` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `research/compare.py 3` runs one test. Needs `clang` (or `gcc`) and `rustc`. | [Comparison 1](demo/diagrams/compare-1-same-bugs.png) |
 | | The results of the full 95-bug experiment, recorded earlier | [Comparison 2](demo/diagrams/compare-2-95-bugs.png) |
-| `research/compare.py 6` | How fast each one decodes, and encodes and sends, timed now. The diagram shows the recorded study. | [Comparison 3](demo/diagrams/compare-3-speed.png) |
+| `research/compare.py 6` | C and Rust with a model checker, which catches the bugs too, and how Rattle's proofs differ: built in, for packets of every size. Needs [Kani](https://github.com/model-checking/kani). | [Comparison 3](demo/diagrams/compare-3-model-checkers.png) |
+| `research/compare.py 7` | How fast each one decodes, and encodes and sends, timed now. The diagram shows the recorded study. | [Comparison 4](demo/diagrams/compare-4-speed.png) |
 
 See [research](research/README.md) for how the comparison was made, and its limits.
 
@@ -73,12 +74,18 @@ We put the same 95 small bugs, one at a time, in this decoder and in versions of
 | Rattle's proofs | 95 |
 | C: compiler, tests and fuzzing together | 85 |
 | Rust: compiler, tests and fuzzing together | 85 |
+| C with the CBMC model checker and the spec, for packets up to 24 bytes | 95 |
+| Rust with the Kani model checker and the spec, for packets up to 24 bytes | 95 |
 
-C and Rust missed the same 10. Each bug was fuzzed for 20 seconds. Fuzzing against a decoder that is known to be right found every bug that compiled, but needs such a decoder. Proofs have a cost too: Rattle also refused 2 of 10 rewrites that didn't change what the code does. This was our own experiment on one small decoder. Its code and results are in [research](research/README.md).
+C and Rust missed the same 10. Each bug was fuzzed for 20 seconds. Fuzzing against a decoder that is known to be right found every bug that compiled, but needs such a decoder. Proofs have a cost too: Rattle also refused 2 of 10 rewrites that didn't change what the code does.
+
+A model checker with the spec, written again in C or Rust, caught the other 10 too. So it is the spec that finds these bugs. What Rattle adds is that its proofs are part of the language, so a program whose proof fails doesn't build, and that they hold for packets of every size, where a model checker looks only at small ones. See [Comparison 3](demo/diagrams/compare-3-model-checkers.png).
+
+This was our own experiment on one small decoder. Its code and results are in [research](research/README.md).
 
 ## Is it slower?
 
-A little, on the smallest jobs. Decoding a 4G packet takes 2.2 ns in Rattle, 1.8 ns in C and 1.4 ns in Rust; decoding 5G takes 3.6 ns in Rattle and C, and 3.4 ns in Rust. Once the packet is sent through Linux, all three take 2.1 µs, the same within 1%. See [Comparison 3](demo/diagrams/compare-3-speed.png) and [research](research/README.md).
+A little, on the smallest jobs. Decoding a 4G packet takes 2.2 ns in Rattle, 1.8 ns in C and 1.4 ns in Rust; decoding 5G takes 3.6 ns in Rattle and C, and 3.4 ns in Rust. Once the packet is sent through Linux, all three take 2.1 µs, the same within 1%. See [Comparison 4](demo/diagrams/compare-4-speed.png) and [research](research/README.md).
 
 ## What it doesn't do
 

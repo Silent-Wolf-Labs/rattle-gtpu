@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the demo diagrams: two for background, three for the comparison, as PNGs. Needs matplotlib.
+"""Draws the demo diagrams: two for background, four for the comparison, as PNGs. Needs matplotlib.
 usage: demo/diagrams/draw.py [FOLDER]   FOLDER is where they go, this one by default
 
 The recorded numbers come from research/results.py, so they can't drift from research/out. The five tests of
@@ -253,13 +253,77 @@ def bugs():
     save(fig, "compare-2-95-bugs.png")
 
 
+def checker_sizes(language):
+    """What a model checker managed, from out/bugs/sizes.json, in two lines."""
+    tried = results.sizes()[language]
+    took = lambda seconds: f"{seconds / 60:.0f} min" if seconds >= 120 else f"{seconds:.0f} s"
+    said = [f"{size} bytes: {took(seconds)}" if seconds is not None else
+            f"{size} bytes: gave up after {results.sizes_allowed() // 60} min" for size, seconds in tried]
+    said[0] = "Up to " + said[0]
+    said[1:2] = [said[1].replace(" bytes", "")] if len(said) > 2 else said[1:2]
+    return ", ".join(said[:2]) + ("\n" + ", ".join(said[2:]) if said[2:] else "")
+
+
+def checkers_():
+    c, rust = results.checkers("c"), results.checkers("rust")
+    fig, ax = canvas("Comparison 3: Add a model checker. What is different?",
+                     f"CBMC for C and Kani for Rust try every input up to {c['max bytes']} bytes, against the spec written "
+                     "again in C and Rust.")
+    left, scale, h = 22, 1.08, 7
+    rows = []
+    for name, language, k in (("C", "c", c), ("Rust", "rust", rust)):
+        b = results.bugs(language)
+        rows.append((name, [("Compiler, tests and fuzzing", b["caught"], "#93C5FD"),
+                            (f"{'CBMC' if language == 'c' else 'Kani'} + spec", b["total"] - b["caught"], AMBER_BG)],
+                     b["total"] - b["caught"] - len(k["through found"])))
+    r = results.rattle_bugs()
+    rows.append(("Rattle", [("Proofs, as it builds", r["refused"], GREEN)], r["total"] - r["refused"]))
+    for i, (name, parts, through) in enumerate(rows):
+        y = 60 - i * 9.5
+        ax.text(left - 2, y + h / 2, name, ha="right", va="center", fontsize=20, weight="bold", color=INK)
+        x = left
+        for label, n, color in parts:
+            ax.add_patch(plt.Rectangle((x, y), n * scale, h, fc=color, ec="white", lw=2))
+            if n >= 20:
+                ax.text(x + n * scale / 2, y + h / 2, f"{label}: {n}", ha="center", va="center", fontsize=14,
+                        weight="bold", color="white" if color == GREEN else INK)
+            else:
+                ax.text(x + n * scale, y + h + 1.4, f"then {label}: {n}", ha="right", va="center", fontsize=13,
+                        weight="bold", color=AMBER)
+            x += n * scale
+        ax.text(x + 2, y + h / 2, f"{through} get through", va="center", fontsize=16, weight="bold",
+                color=GREEN if not through else RED)
+    ax.text(6, 35, "All three catch every bug. The difference is in how:", fontsize=16, weight="bold", color=INK)
+    cols = [("C", 52), ("Rust", 86), ("Rattle", 120)]
+    for name, x in cols:
+        ax.text(x + 16, 30.5, name, ha="center", va="center", fontsize=15, weight="bold", color=BLUE if name == "Rattle" else INK)
+    table = [
+        ("What you add", ["CBMC, a harness, and the\nspec written again in C", "Kani, a harness, and the\nspec written again in Rust",
+                          "Nothing more: the spec\nis part of the code"]),
+        ("Which packets", [checker_sizes("c"), checker_sizes("rust"), "Every packet, of any size"]),
+        ("Can it be skipped?", ["Yes: a separate tool,\nrun only if someone does", "Yes: a separate tool,\nrun only if someone does",
+                                "No: if a proof fails,\nthere is no program"]),
+        ("What is checked", ["The source; the compiler\nis trusted", "The source; the compiler\nis trusted",
+                             "The program that ships,\nby the verified backend"]),
+    ]
+    rh = 6.2
+    for i, (label, cells) in enumerate(table):
+        y = 26.5 - (i + 1) * rh
+        box(ax, 6, y + 0.3, 148, rh - 0.6, GREY_BG if i % 2 else "#F8FAFC", radius=0.8)
+        ax.text(8, y + rh / 2, label, va="center", fontsize=14, weight="bold", color=INK)
+        for (name, x), cell in zip(cols, cells):
+            ax.text(x + 16, y + rh / 2, cell, ha="center", va="center", fontsize=12, linespacing=1.15,
+                    weight="bold" if name == "Rattle" else "normal", color=GREEN if name == "Rattle" else INK)
+    save(fig, "compare-3-model-checkers.png")
+
+
 LANGS = [("C", "#334155"), ("Rust", "#94A3B8"), ("Rattle", BLUE)]
 
 
 def speed():
     """From research/out/speed.json: the median of 25 runs, for the mixed traffic of research/traffic.py."""
     ns = results.speed
-    fig, ax = canvas("Comparison 3: Is Rattle slower?",
+    fig, ax = canvas("Comparison 4: Is Rattle slower?",
                      "The same decoder in each language, on one core of a Ryzen 9 7900X. Median of 25 runs. "
                      "Lower is faster.")
     for p, (work, title, top) in enumerate([("dec", "Decode one packet", 4), ("enc", "Encode one packet", 11)]):
@@ -306,8 +370,8 @@ def speed():
             ax.text(x + 12, y + rh / 2, cell, ha="center", va="center", fontsize=size[0] if size else 14, weight="bold",
                     linespacing=1.15,
                     color=BLUE if name == "Rattle" and cell != "n/a" else INK if cell != "n/a" else MUTED)
-    save(fig, "compare-3-speed.png")
+    save(fig, "compare-4-speed.png")
 
 
 if __name__ == "__main__":
-    round_trip(); wireshark(); same_bug(); bugs(); speed()
+    round_trip(); wireshark(); same_bug(); bugs(); checkers_(); speed()

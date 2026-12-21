@@ -1,0 +1,2695 @@
+{
+ "max bytes": 24,
+ "cbmc": "6.11.0",
+ "kani": "0.68.0",
+ "results": [
+  {
+   "language": "c",
+   "bug": "no bug",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": false,
+    "how": "",
+    "seconds": 6.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 0: 8 to 9",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; the same data",
+    "seconds": 6.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 0: 8 to 7",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none",
+    "seconds": 6.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 1: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 2: 16 to 17",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; the same data",
+    "seconds": 5.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 2: 16 to 15",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 3: 3 to 4",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.4
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 3: 3 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 4: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 4: 1 to 0",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.0
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 5: 255 to 256",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.3
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 5: 255 to 254",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.0
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 6: 8 to 9",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 2.1
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 6: 8 to 7",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 2.0
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 7: 2 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 7: 2 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.4
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 8: 3 to 4",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 8: 3 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.0
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 9: 4 to 5",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same tunnel",
+    "seconds": 4.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 9: 4 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same tunnel",
+    "seconds": 5.1
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 10: 5 to 6",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same tunnel",
+    "seconds": 5.0
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 10: 5 to 4",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same tunnel",
+    "seconds": 5.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 11: 6 to 7",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same tunnel",
+    "seconds": 5.4
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 11: 6 to 5",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same tunnel",
+    "seconds": 5.1
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 12: 7 to 8",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same tunnel",
+    "seconds": 4.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 12: 7 to 6",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same tunnel",
+    "seconds": 5.0
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 13: 8 to 9",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 13: 8 to 7",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 8.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 14: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; the same data",
+    "seconds": 7.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 15: 8 to 9",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same data",
+    "seconds": 6.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 15: 8 to 7",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same data",
+    "seconds": 5.4
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 16: 12 to 13",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; the same data",
+    "seconds": 5.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 16: 12 to 11",
+   "safety": {
+    "found": true,
+    "how": "unwinding assertion loop 0; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)0; dereference failure: pointer outside object bounds in rest.data[(signed long int)0]; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)1; dereference failu",
+    "seconds": 2.0
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; unwinding assertion loop 0; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)0; dereference failure: pointer outside object bounds in rest.data[(signed long int)0]; pointer arithmetic: pointer outside object bounds in rest.data + (signed long",
+    "seconds": 7.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 17: 4 to 5",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.3
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 17: 4 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 18: 2 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 8.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 18: 2 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 0.1
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 2.3
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 19: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.5
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.3
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 19: 1 to 0",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 20: 11 to 12",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 20: 11 to 10",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.3
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 21: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 2.0
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same data",
+    "seconds": 5.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 22: 12 to 13",
+   "safety": {
+    "found": true,
+    "how": "unwinding assertion loop 0; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)0; dereference failure: pointer outside object bounds in rest.data[(signed long int)0]; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)1; dereference failu",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; unwinding assertion loop 0; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)0; dereference failure: pointer outside object bounds in r",
+    "seconds": 6.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 22: 12 to 11",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 23: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 24: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 25: 4 to 5",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 2.1
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 25: 4 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 2.1
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 26: 0 to 1",
+   "safety": {
+    "found": true,
+    "how": "unwinding assertion loop 0; arithmetic overflow on unsigned to signed type conversion in (signed long int)(extensions$$1$$1$$size - (unsigned long int)1)",
+    "seconds": 2.2
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; unwinding assertion loop 0; arithmetic overflow on unsigned to signed type conversion in (signed long int)(extensions$$1$$1$$size - (unsigned long int)1)",
+    "seconds": 7.0
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 27: 133 to 134",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 27: 133 to 132",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 7.3
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 28: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.0
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 28: 1 to 0",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same direction",
+    "seconds": 5.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 29: 16 to 17",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same direction",
+    "seconds": 6.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 29: 16 to 15",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 30: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 31: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.7
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 31: 1 to 0",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 32: 2 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same flow",
+    "seconds": 6.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 32: 2 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "the same flow",
+    "seconds": 5.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 33: 64 to 65",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same flow",
+    "seconds": 6.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 33: 64 to 63",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 2.0
+   },
+   "spec": {
+    "found": true,
+    "how": "the same flow",
+    "seconds": 6.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 34: 128 to 129",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none",
+    "seconds": 7.3
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 34: 128 to 127",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 7.1
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 35: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "number 35: 1 to 0",
+   "safety": {
+    "found": true,
+    "how": "dereference failure: pointer outside object bounds in rest.data[(signed long int)(extensions$$1$$1$$size - (unsigned long int)0)]",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; dereference failure: pointer outside object bounds in rest.data[(signed long int)(extensions$$1$$1$$size - (unsigned long int)0)]",
+    "seconds": 6.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 0: < to <=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; the same data",
+    "seconds": 7.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 1: / to %",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 2: != to ==",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 3: != to ==",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 4: - to +",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 5: != to ==",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 4.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 6: % to /",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; the same data",
+    "seconds": 6.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 7: == to !=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 8: < to <=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; the same data",
+    "seconds": 5.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 9: / to %",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 8.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 10: % to /",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.0
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 11: == to !=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 7.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 12: != to ==",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 5.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 13: * to +",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 14: == to !=",
+   "safety": {
+    "found": true,
+    "how": "unwinding assertion loop 0; arithmetic overflow on unsigned to signed type conversion in (signed long int)(extensions$$1$$1$$size - (unsigned long int)1)",
+    "seconds": 0.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; unwinding assertion loop 0; arithmetic overflow on unsigned to signed type conversion in (signed long int)(extensions$$1$$1$$size - (unsigned long int)1)",
+    "seconds": 3.3
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 15: < to <=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.5
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 16: == to !=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.1
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 17: / to %",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+    "seconds": 6.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 18: % to /",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 2.0
+   },
+   "spec": {
+    "found": true,
+    "how": "the same flow",
+    "seconds": 6.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 19: >= to >",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none",
+    "seconds": 7.3
+   }
+  },
+  {
+   "language": "c",
+   "bug": "operator 20: - to +",
+   "safety": {
+    "found": true,
+    "how": "pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)(extensions$$1$$1$$size + (unsigned long int)1); dereference failure: pointer outside object bounds in rest.data[(signed long int)(extensions$$1$$1$$size + (unsigned long int)1)]",
+    "seconds": 2.1
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)(extensions$$1$$1$$size + (unsigned long int)1); dereference failure: pointer outside ",
+    "seconds": 6.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "check 0 deleted: truncated",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none",
+    "seconds": 5.1
+   }
+  },
+  {
+   "language": "c",
+   "bug": "check 1 deleted: unsupportedversion",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.9
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none",
+    "seconds": 6.3
+   }
+  },
+  {
+   "language": "c",
+   "bug": "check 2 deleted: notuserdata",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.8
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none",
+    "seconds": 6.4
+   }
+  },
+  {
+   "language": "c",
+   "bug": "check 3 deleted: wronglength",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 2.0
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none",
+    "seconds": 5.8
+   }
+  },
+  {
+   "language": "c",
+   "bug": "check 4 deleted: truncated",
+   "safety": {
+    "found": true,
+    "how": "unwinding assertion loop 0; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)0; dereference failure: pointer outside object bounds in rest.data[(signed long int)0]; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)1; dereference failu",
+    "seconds": 2.3
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; unwinding assertion loop 0; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)0; dereference failure: pointer outside object bounds in rest.data[(signed long int)0]; pointer arithmetic: pointer outside object bounds in rest.data + (signed long",
+    "seconds": 7.6
+   }
+  },
+  {
+   "language": "c",
+   "bug": "check 5 deleted: truncated",
+   "safety": {
+    "found": true,
+    "how": "dereference failure: pointer outside object bounds in rest.data[(signed long int)0]",
+    "seconds": 1.1
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; dereference failure: pointer outside object bounds in rest.data[(signed long int)0]",
+    "seconds": 5.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "check 6 deleted: emptyextension",
+   "safety": {
+    "found": true,
+    "how": "unwinding assertion loop 0; arithmetic overflow on unsigned to signed type conversion in (signed long int)(extensions$$1$$1$$size - (unsigned long int)1)",
+    "seconds": 1.7
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; unwinding assertion loop 0; arithmetic overflow on unsigned to signed type conversion in (signed long int)(extensions$$1$$1$$size - (unsigned long int)1)",
+    "seconds": 9.9
+   }
+  },
+  {
+   "language": "c",
+   "bug": "check 7 deleted: truncated",
+   "safety": {
+    "found": true,
+    "how": "unwinding assertion loop 0; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)0; dereference failure: pointer outside object bounds in rest.data[(signed long int)0]; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)1; dereference failu",
+    "seconds": 1.5
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none; unwinding assertion loop 0; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)0; dereference failure: pointer outside object bounds in rest.data[(signed long int)0]; pointer arithmetic: pointer outside object bounds in rest.data + (signed long",
+    "seconds": 8.2
+   }
+  },
+  {
+   "language": "c",
+   "bug": "check 8 deleted: unsupportedextension",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.5
+   },
+   "spec": {
+    "found": true,
+    "how": "the same error, or none",
+    "seconds": 6.2
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "no bug",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.0
+   },
+   "spec": {
+    "found": false,
+    "how": "",
+    "seconds": 56.6
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 0: 8 to 9",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 15.2
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 55.1
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 0: 8 to 7",
+   "safety": {
+    "found": true,
+    "how": "attempt to subtract with overflow",
+    "seconds": 13.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; attempt to subtract with overflow",
+    "seconds": 55.0
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 1: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 9.8
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 44.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 2: 16 to 17",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.4
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 57.8
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 2: 16 to 15",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.1
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 56.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 3: 3 to 4",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.9
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 54.1
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 3: 3 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 15.6
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 53.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 4: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 10.2
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 45.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 4: 1 to 0",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 9.5
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 44.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 5: 255 to 256",
+   "safety": {
+    "found": null,
+    "how": "didn't build:  for `u8`\n  --> d.rs:35:20\n   |\n35 |     if input[1] != 256 {\n   |                    ^^^\n   |\n   = note: the literal `256` does not fit into the type `u8` whose range is `0..=255`\n   = note: `#[deny(overflowing_literals)]` on by default\n\nerror: aborting due to 1 previous error; 2 warnings emitted\n\n",
+    "seconds": 0.0
+   },
+   "spec": {
+    "found": null,
+    "how": "didn't build:  for `u8`\n  --> d.rs:35:20\n   |\n35 |     if input[1] != 256 {\n   |                    ^^^\n   |\n   = note: the literal `256` does not fit into the type `u8` whose range is `0..=255`\n   = note: `#[deny(overflowing_literals)]` on by default\n\nerror: aborting due to 1 previous error; 2 warnings emitted\n\n",
+    "seconds": 0.0
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 5: 255 to 254",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.8
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 54.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 6: 8 to 9",
+   "safety": {
+    "found": true,
+    "how": "attempt to subtract with overflow",
+    "seconds": 14.5
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; attempt to subtract with overflow",
+    "seconds": 55.0
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 6: 8 to 7",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 46.2
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 7: 2 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 9.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 43.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 7: 2 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 10.0
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 40.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 8: 3 to 4",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 51.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 8: 3 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 10.2
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 43.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 9: 4 to 5",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.5
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same tunnel\"",
+    "seconds": 51.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 9: 4 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.8
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same tunnel\"",
+    "seconds": 50.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 10: 5 to 6",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same tunnel\"",
+    "seconds": 52.0
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 10: 5 to 4",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.2
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same tunnel\"",
+    "seconds": 50.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 11: 6 to 7",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.6
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same tunnel\"",
+    "seconds": 48.6
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 11: 6 to 5",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.9
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same tunnel\"",
+    "seconds": 51.1
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 12: 7 to 8",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index",
+    "seconds": 15.5
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same tunnel\"; index out of bounds: the length is less than or equal to the given index",
+    "seconds": 52.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 12: 7 to 6",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.5
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same tunnel\"",
+    "seconds": 50.1
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 13: 8 to 9",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.5
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 52.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 13: 8 to 7",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 10.8
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 52.2
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 14: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.5
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same data\"",
+    "seconds": 52.2
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 15: 8 to 9",
+   "safety": {
+    "found": true,
+    "how": "This is a placeholder message; Kani doesn't support message formatted at runtime",
+    "seconds": 16.1
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same data\"; This is a placeholder message; Kani doesn't support message formatted at runtime",
+    "seconds": 50.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 15: 8 to 7",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 15.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same data\"",
+    "seconds": 47.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 16: 12 to 13",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 16.1
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one",
+    "seconds": 51.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 16: 12 to 11",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index; This is a placeholder message; Kani doesn't support message formatted at runtime",
+    "seconds": 15.8
+   },
+   "spec": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index; This is a placeholder message; Kani doesn't support message formatted at runtime",
+    "seconds": 52.0
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 17: 4 to 5",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.9
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 52.6
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 17: 4 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.7
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 51.6
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 18: 2 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 15.4
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 52.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 18: 2 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 1.6
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 34.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 19: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 10.9
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 43.2
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 19: 1 to 0",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.6
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 50.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 20: 11 to 12",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index",
+    "seconds": 13.5
+   },
+   "spec": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index; \"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 53.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 20: 11 to 10",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.8
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 55.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 21: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.2
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 51.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 22: 12 to 13",
+   "safety": {
+    "found": true,
+    "how": "This is a placeholder message; Kani doesn't support message formatted at runtime",
+    "seconds": 13.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"; This is a placeholder message; Kani doesn't support message formatted at runtime",
+    "seconds": 50.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 22: 12 to 11",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 15.1
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 48.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 23: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.4
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 49.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 24: 0 to 1",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index",
+    "seconds": 13.1
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"; index out of bounds: the length is less than or equal to the given index",
+    "seconds": 81.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 25: 4 to 5",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.6
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 51.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 25: 4 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.5
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 53.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 26: 0 to 1",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+    "seconds": 13.0
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+    "seconds": 52.1
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 27: 133 to 134",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.8
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 52.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 27: 133 to 132",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.1
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 51.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 28: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 11.6
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"",
+    "seconds": 60.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 28: 1 to 0",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.0
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"",
+    "seconds": 61.6
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 29: 16 to 17",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.6
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"",
+    "seconds": 51.8
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 29: 16 to 15",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 11.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"",
+    "seconds": 51.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 30: 0 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.6
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"",
+    "seconds": 53.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 31: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.8
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 65.0
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 31: 1 to 0",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.5
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 58.1
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 32: 2 to 3",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.7
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same direction and flow, or none\"",
+    "seconds": 53.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 32: 2 to 1",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 11.7
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same direction and flow, or none\"",
+    "seconds": 54.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 33: 64 to 65",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.2
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same direction and flow, or none\"",
+    "seconds": 51.0
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 33: 64 to 63",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 15.4
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same direction and flow, or none\"",
+    "seconds": 51.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 34: 128 to 129",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.2
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 53.1
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 34: 128 to 127",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.0
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 54.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 35: 1 to 2",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.1
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 53.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "number 35: 1 to 0",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index",
+    "seconds": 14.2
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"; index out of bounds: the length is less than or equal to the given index",
+    "seconds": 52.1
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 0: < to <=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.8
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 49.4
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 1: / to %",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 11.8
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 44.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 2: != to ==",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.4
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 49.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 3: != to ==",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.1
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 46.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 4: - to +",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 47.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 5: != to ==",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.0
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 47.8
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 6: % to /",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.2
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same data\"",
+    "seconds": 48.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 7: == to !=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.4
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 44.8
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 8: < to <=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.2
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one",
+    "seconds": 49.8
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 9: / to %",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.7
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 50.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 10: % to /",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 11.7
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 45.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 11: == to !=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.7
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 49.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 12: != to ==",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.5
+   },
+   "spec": {
+    "found": true,
+    "how": "an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 49.3
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 13: * to +",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 11.5
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"",
+    "seconds": 52.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 14: == to !=",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+    "seconds": 10.9
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+    "seconds": 45.6
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 15: < to <=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 11.0
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 50.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 16: == to !=",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 11.0
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"",
+    "seconds": 52.8
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 17: / to %",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.1
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"",
+    "seconds": 72.2
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 18: % to /",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.2
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same direction and flow, or none\"",
+    "seconds": 50.8
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 19: >= to >",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 14.2
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 53.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "operator 20: - to +",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index",
+    "seconds": 13.4
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one; \"the same direction and flow, or none\"; \"the same data\"; index out of bounds: the length is less than or equal to the given index",
+    "seconds": 61.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "check 0 deleted: truncated",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+    "seconds": 12.4
+   },
+   "spec": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow; \"the same error\"",
+    "seconds": 50.7
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "check 1 deleted: unsupportedversion",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.1
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 48.8
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "check 2 deleted: notuserdata",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.7
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 49.6
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "check 3 deleted: wronglength",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 12.4
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 49.0
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "check 4 deleted: truncated",
+   "safety": {
+    "found": true,
+    "how": "This is a placeholder message; Kani doesn't support message formatted at runtime; index out of bounds: the length is less than or equal to the given index",
+    "seconds": 13.4
+   },
+   "spec": {
+    "found": true,
+    "how": "This is a placeholder message; Kani doesn't support message formatted at runtime; index out of bounds: the length is less than or equal to the given index",
+    "seconds": 50.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "check 5 deleted: truncated",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index",
+    "seconds": 14.2
+   },
+   "spec": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index",
+    "seconds": 49.6
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "check 6 deleted: emptyextension",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+    "seconds": 11.3
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+    "seconds": 48.9
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "check 7 deleted: truncated",
+   "safety": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index",
+    "seconds": 13.8
+   },
+   "spec": {
+    "found": true,
+    "how": "index out of bounds: the length is less than or equal to the given index; \"the same error\"",
+    "seconds": 47.5
+   }
+  },
+  {
+   "language": "rust",
+   "bug": "check 8 deleted: unsupportedextension",
+   "safety": {
+    "found": false,
+    "how": "",
+    "seconds": 13.0
+   },
+   "spec": {
+    "found": true,
+    "how": "\"the same error\"; an error if and only if the spec has one",
+    "seconds": 41.7
+   }
+  }
+ ]
+}

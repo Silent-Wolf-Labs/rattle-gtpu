@@ -2,6 +2,7 @@
 usage: python3 tests/research.py   Needs only Python. It builds and runs nothing, so it takes a second."""
 
 import ast
+import json
 import pathlib
 import sys
 import unittest
@@ -28,13 +29,18 @@ def constant(path, name):
     raise KeyError(name)
 
 
+def made(language):
+    """The names of the bugs that research/bugs/mutants.py makes in this language now."""
+    body = {"c": lambda: mutants.c(RESEARCH / "bugs/decoder.c"), "rust": lambda: mutants.rust(LIB),
+            "rattle": lambda: mutants.rattle(LIB)}[language]()[1]
+    return [name for name, _ in mutants.mutants(body)]
+
+
 class TheSameBugs(unittest.TestCase):
     """The experiment is only fair if each language gets exactly the same bugs, and the recorded results are for them."""
 
     def bugs(self, language):
-        body = {"c": lambda: mutants.c(RESEARCH / "bugs/decoder.c"), "rust": lambda: mutants.rust(LIB),
-                "rattle": lambda: mutants.rattle(LIB)}[language]()[1]
-        return [name for name, _ in mutants.mutants(body)]
+        return made(language)
 
     def test_every_language_gets_the_same_bugs(self):
         c = self.bugs("c")
@@ -43,7 +49,6 @@ class TheSameBugs(unittest.TestCase):
 
     def test_the_recorded_results_are_for_these_bugs(self):
         # If gtpu/src/lib.rt or decoder.c changes, the bugs change, and the experiment must be run again.
-        import json
         made = sorted(self.bugs("c") + ["no bug"])
         every = json.loads((RESEARCH / "out/bugs/all.json").read_text())
         for language in ("c", "rust"):
@@ -54,6 +59,26 @@ class TheSameBugs(unittest.TestCase):
         self.assertTrue(results.control("c"))
         self.assertTrue(results.control("rust"))
         self.assertTrue(results.rattle_bugs()["control built"])
+
+
+class TheModelCheckers(unittest.TestCase):
+    """research/checkers gave CBMC and Kani the same bugs, and they agree with the decoders without a bug."""
+
+    def test_the_same_bugs(self):
+        recorded = json.loads((RESEARCH / "out/bugs/checkers.json").read_text())["results"]
+        for language in ("c", "rust"):
+            names = sorted(x["bug"] for x in recorded if x["language"] == language)
+            self.assertEqual(names, sorted(["no bug", *made(language)]), language)
+
+    def test_controls_pass(self):
+        for language in ("c", "rust"):
+            self.assertTrue(results.checkers(language)["control passed"], language)
+
+    def test_the_sizes_tried_grow_until_one_gives_up(self):
+        for language, tried in results.sizes().items():
+            sizes = [size for size, _ in tried]
+            self.assertEqual(sizes, sorted(sizes), language)
+            self.assertNotIn(None, [seconds for _, seconds in tried[:-1]], f"{language}: it stops at the first that gives up")
 
 
 class TheSameTests(unittest.TestCase):
@@ -113,6 +138,34 @@ class WhatTheDocsSay(unittest.TestCase):
         self.assertIn(f"decoding 5G takes {ns('dec', '5g', 'rattle')} ns in Rattle and C, and {ns('dec', '5g', 'rust')} ns "
                       "in Rust", README)
         self.assertEqual(ns("dec", "5g", "rattle"), ns("dec", "5g", "c"))
+
+    def test_model_checkers(self):
+        c, rust = results.checkers("c"), results.checkers("rust")
+        compiled = results.bugs("rust")["total"] - rust["built"]
+        self.assertIn(f"| Bugs found by the safety check alone | {c['safety']} of {c['total']} | {rust['safety']} of "
+                      f"{rust['built']} that build |", RESEARCH_README)
+        self.assertIn(f"| Bugs found with the spec | {c['spec']} of {c['built']} | {rust['spec']} of {rust['built']} that "
+                      "build |", RESEARCH_README)
+        self.assertEqual(len(c["through found"]), 10)
+        self.assertEqual(len(rust["through found"]), 10)
+        self.assertIn("| Of the 10 that got past tests and fuzzing | all 10 | all 10 |", RESEARCH_README)
+        took = lambda k: f"{k['median seconds']:.2g} s at the median, {k['most seconds']:.2g} s at most"
+        self.assertIn(f"| Time for one check | {took(c)} | {took(rust)} |", RESEARCH_README)
+        both = f"for packets up to {c['max bytes']} bytes |"
+        self.assertIn(f"| C with the CBMC model checker and the spec, {both} {c['spec']} |", README)
+        self.assertIn(f"| Rust with the Kani model checker and the spec, {both} {rust['spec'] + compiled} |", README)
+        self.assertIn(f"| Bugs caught by a model checker and the spec, for packets up to {c['max bytes']} bytes | "
+                      f"{c['spec']} of {c['total']} (CBMC) | {rust['spec'] + compiled} of {rust['total']} (Kani, and the "
+                      f"compiler for {compiled}) | |", RESEARCH_README)
+
+    def test_sizes(self):
+        sizes, allowed = results.sizes(), results.sizes_allowed() // 60
+        cell = lambda seconds: f"gave up after {allowed} min" if seconds is None else f"{seconds:.0f} s"
+        for (size, c), (same, rust) in zip(sizes["c"], sizes["rust"]):
+            self.assertEqual(size, same)
+            self.assertIn(f"  | {size} bytes | {cell(c)} | {cell(rust)} | |", RESEARCH_README)
+        proof = next(x["seconds"] for x in json.loads((RESEARCH / "out/bugs/rattle.json").read_text()) if x["bug"] == "no bug")
+        self.assertIn(f"  | Any size | | | {proof:.0f} s to build and prove it all |", RESEARCH_README)
 
     def test_libraries(self):
         ns = lambda work, kind, who: f"{results.speed(work, kind, who + ' real'):.1f}"

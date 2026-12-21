@@ -2,9 +2,10 @@
 """Puts the same decoder in C, Rust and Rattle through the same tests, side by side.
 usage: compare.py [TEST...]   for example `compare.py 3`, or nothing for all of them
 
-Tests 1 to 5 build each decoder with a bug, or none, and run it. Test 6 times the three decoders now. Everything is built
-and run now, except the last part, which says so. Needs gcc (or clang), rustc, Bazelisk as `bazel`, and the repository
-root after its `tests/ci.sh results`. SPEED_ROUNDS sets how many rounds test 6 times, 15 by default."""
+Tests 1 to 5 build each decoder with a bug, or none, and run it. Test 6 gives test 5's bug to a model checker: CBMC for
+C, Kani for Rust. Test 7 times the three decoders now. Everything is built and run now, except the last part, which says
+so. Needs gcc (or clang), rustc, Bazelisk as `bazel`, and the repository root after its `tests/ci.sh results`; test 6
+also needs Kani 0.68.0, and is skipped without it. SPEED_ROUNDS sets how many rounds test 7 times, 15 by default."""
 
 import os, pathlib, random, re, shutil, statistics, subprocess, sys, tempfile, textwrap
 from concurrent.futures import ThreadPoolExecutor
@@ -15,11 +16,14 @@ LIB = GTPU / "gtpu/src/lib.rt"
 os.chdir(HERE / "bugs")
 sys.path.insert(0, ".")
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / "checkers"))
+import checkers
 import mutants
 import results
 import workspace as copy
 
 WIDTH, SECONDS = 27, 2
+CHECKERS = "Add a model checker to C and Rust: test 5's bug again"
 SPEED = "Speed: the same decoder, timed now"
 SPEED_ROUNDS = int(os.environ.get("SPEED_ROUNDS", 15))
 # What must hold, whatever C and Rust do with a bug: each correct decoder is right, and Rattle refuses each bug.
@@ -157,13 +161,45 @@ def recorded():
     cells = []
     for language in ("c", "rust"):
         b = results.bugs(language)
+        k = results.checkers(language)
         cells.append([(PLAIN, f"Compiler alone: {b['compiler']} of {b['total']}"),
-                      (YELLOW, f"With tests and fuzzing: {b['caught']} of {b['total']}")])
+                      (YELLOW, f"With tests and fuzzing: {b['caught']} of {b['total']}"),
+                      (GREEN, f"With {'CBMC' if language == 'c' else 'Kani'} and the spec: "
+                              f"{k['spec'] + b['total'] - k['built']} of {b['total']}, up to {k['max bytes']} bytes")])
     cells.append([(GREEN, f"Proofs: {rattle_['refused']} of {rattle_['total']}")])
     table(cells)
 
 
-# Test 6. The timing programs are research/speed's, without the libraries that only the full study times.
+# Test 6. The checks are research/checkers', for one bug.
+def checker_test():
+    bug = TESTS[4][4]
+    print(f"\n{BOLD}6. {CHECKERS}{PLAIN}\n   C and Rust missed it with tests and fuzzing. A model checker tries every input up to "
+          f"{checkers.MAX} bytes: first for crashes alone, then against the spec, written again in C and Rust.")
+    if not checkers.installed():
+        print(f"   {YELLOW}Skipped: Kani 0.68.0 isn't installed. cargo install --locked kani-verifier --version 0.68.0, "
+              f"then cargo kani setup{PLAIN}")
+        return
+    heading()
+    every = checkers.sources()
+    with ThreadPoolExecutor(3) as pool:
+        c_, rust_ = pool.submit(checkers.c, bug, every["c"][bug]), pool.submit(checkers.rust, bug, every["rust"][bug])
+        rattle_ = pool.submit(rattle, TESTS[4])
+    cells = []
+    for got, tool, language in ((c_.result(), "CBMC", "C"), (rust_.result(), "Kani", "Rust")):
+        found = lambda check: "FOUND" if got[check]["found"] else "missed"
+        cells.append([(YELLOW, f"Added: {tool}, a harness"), (YELLOW, f"and the spec again, in {language}"), (PLAIN, ""),
+                      (GREEN if got["safety"]["found"] else RED, f"Crashes only: {found('safety')} ({got['safety']['seconds']:.0f} s)"),
+                      (GREEN if got["spec"]["found"] else RED, f"With the spec: {found('spec')} ({got['spec']['seconds']:.0f} s)"),
+                      (PLAIN, ""), (YELLOW, f"Packets up to {checkers.MAX} bytes"), (YELLOW, "Run separately, if chosen")])
+        if not got["spec"]["found"]:
+            FAILURES.append(f"{tool} with the spec missed {bug!r}")
+    refused = rattle_.result()[0]
+    cells.append([(GREEN, "Added: nothing. The spec"), (GREEN, "is part of the code"), (PLAIN, ""), refused,
+                  (GREEN, "(the proof fails)"), (PLAIN, ""), (GREEN, "Every packet, any size"), (GREEN, "Part of every build")])
+    table(cells)
+
+
+# Test 7. The timing programs are research/speed's, without the libraries that only the full study times.
 CELLS = [("dec", "4g", "mixed", "Decode 4G"), ("dec", "5g", "mixed", "Decode 5G"), ("send", "5g", "voice", "Encode and send 5G")]
 
 
@@ -244,7 +280,7 @@ def speed():
 
 
 def speed_test():
-    print(f"\n{BOLD}6. {SPEED}{PLAIN}\n   Median of {SPEED_ROUNDS} rounds on one core of this machine. Lower is faster; "
+    print(f"\n{BOLD}7. {SPEED}{PLAIN}\n   Median of {SPEED_ROUNDS} rounds on one core of this machine. Lower is faster; "
           "Rattle's column says how many times as long it took.")
     heading()
     table(speed())
@@ -259,11 +295,14 @@ def main():
             sys.exit(f"{tool} is missing")
     if not (GTPU / "build/bin/decode/gtpudecode").is_file() or not (GTPU / "user.bazelrc").is_file():
         sys.exit(f"run tests/ci.sh results in {GTPU} first")
-    if any(not x.isdigit() or not 1 <= int(x) <= len(TESTS) + 1 for x in sys.argv[1:]):
+    if any(not x.isdigit() or not 1 <= int(x) <= len(TESTS) + 2 for x in sys.argv[1:]):
         sys.exit(__doc__)
-    chosen = [int(x) for x in sys.argv[1:]] or range(1, len(TESTS) + 2)
+    chosen = [int(x) for x in sys.argv[1:]] or range(1, len(TESTS) + 3)
     for number in chosen:
         if number == len(TESTS) + 1:
+            checker_test()
+            continue
+        if number == len(TESTS) + 2:
             speed_test()
             continue
         test = TESTS[number - 1]

@@ -14,3 +14,10 @@ for language in ("c", "rust"):
     print("  through: " + "; ".join(b["through"]))
 r = results.rattle_bugs()
 print(f"== rattle: refused {r['refused']} of {r['total']}, and built the decoder without a bug: {r['control built']}")
+for language, tool in (("c", "CBMC"), ("rust", "Kani")):
+    k = results.checkers(language)
+    print(f"== {language} with {tool}, every input up to {k['max bytes']} bytes: the decoder without a bug passes: "
+          f"{k['control passed']}")
+    print(f"  of {k['built']} that build: safety alone {k['safety']}, with the spec {k['spec']}; "
+          f"of those that got through, it finds {len(k['through found'])}; "
+          f"a check takes {k['median seconds']} s at the median, {k['most seconds']} s at most")
