@@ -93,10 +93,10 @@ It doesn't send or receive anything, and reads only user data packets. The decod
 
 ## Build
 
-You need x86-64 Linux with AVX2, [Bazelisk](https://github.com/bazelbuild/bazelisk) as `bazel`, and [swl-rattle v0.1.1](https://github.com/Silent-Wolf-Labs/swl-rattle/releases/tag/v0.1.1). Say where it is in `user.bazelrc`:
+You need x86-64 Linux with AVX2, [Bazelisk](https://github.com/bazelbuild/bazelisk) as `bazel`, and [swl-rattle v0.1.2](https://github.com/Silent-Wolf-Labs/swl-rattle/releases/tag/v0.1.2). Say where it is in `user.bazelrc`:
 
 ```
-common --override_module=rattle=/path/to/swl-rattle-v0.1.1-linux-x86_64-avx2/rattle
+common --override_module=rattle=/path/to/swl-rattle-v0.1.2-linux-x86_64-avx2/rattle
 ```
 
 Then `bazel build //...` proves everything, and puts the programs in `build/bin/encode/gtpuencode` and `build/bin/decode/gtpudecode`. The first build also proves Rattle's own library, which takes a few minutes and about 9 GB of memory. With `--define checked=take` it uses recorded results for that library instead.

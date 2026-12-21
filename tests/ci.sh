@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mode=${1:?results or cold} tools=${TOOLS:-$PWD/build-tools}
-version=v0.1.1
+version=v0.1.2
 package=swl-rattle-$version-linux-x86_64-avx2
 results=swl-rattle-proof-results-$version
 grep -qm1 -w avx2 /proc/cpuinfo || { echo "this processor has no AVX2" >&2; exit 1; }
@@ -18,7 +18,7 @@ get() { # NAME SHA256
   echo "$2  $tools/$1" | sha256sum --check -
 }
 mkdir -p "$tools"
-get "$package.tar.gz" f661b7a4eaf6e971f0968b5bf4299d8fe5521cd518cfd0e83d4082aa252c0299
+get "$package.tar.gz" 21b1a5f7b4c3d035fa2f26cb426a475ef35cf324a598bf58a75144ee5214c357
 rm -rf "${tools:?}/$package"
 tar -xzf "$tools/$package.tar.gz" -C "$tools"
 options=(--curses=no --color=no)
