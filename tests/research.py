@@ -11,14 +11,22 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESEARCH = ROOT / "research"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(RESEARCH), str(RESEARCH / "bugs"), str(ROOT / "tests")]
-import mutants  # noqa: E402
-import packets  # noqa: E402
-import results  # noqa: E402
+import mutants
+import packets
+import results
 
 LIB = ROOT / "gtpu/src/lib.rt"
 README = (ROOT / "README.md").read_text()
 RESEARCH_README = (RESEARCH / "README.md").read_text()
-ERRORS = ["", "truncated", "unsupported version", "not user data", "wrong length", "empty extension", "unsupported extension"]
+ERRORS = [
+    "",
+    "truncated",
+    "unsupported version",
+    "not user data",
+    "wrong length",
+    "empty extension",
+    "unsupported extension",
+]
 
 
 def constant(path, name):
@@ -31,13 +39,17 @@ def constant(path, name):
 
 def made(language):
     """The names of the bugs that research/bugs/mutants.py makes in this language now."""
-    body = {"c": lambda: mutants.c(RESEARCH / "bugs/decoder.c"), "rust": lambda: mutants.rust(LIB),
-            "rattle": lambda: mutants.rattle(LIB)}[language]()[1]
+    body = {
+        "c": lambda: mutants.c(RESEARCH / "bugs/decoder.c"),
+        "rust": lambda: mutants.rust(LIB),
+        "rattle": lambda: mutants.rattle(LIB),
+    }[language]()[1]
     return [name for name, _ in mutants.mutants(body)]
 
 
 class TheSameBugs(unittest.TestCase):
-    """The experiment is only fair if each language gets exactly the same bugs, and the recorded results are for them."""
+    """The experiment is only fair if each language gets exactly the same bugs, and the recorded results are for
+    them."""
 
     def bugs(self, language):
         return made(language)
@@ -49,7 +61,7 @@ class TheSameBugs(unittest.TestCase):
 
     def test_the_recorded_results_are_for_these_bugs(self):
         # If gtpu/src/lib.rt or decoder.c changes, the bugs change, and the experiment must be run again.
-        made = sorted(self.bugs("c") + ["no bug"])
+        made = sorted([*self.bugs("c"), "no bug"])
         every = json.loads((RESEARCH / "out/bugs/all.json").read_text())
         for language in ("c", "rust"):
             self.assertEqual(sorted(x["bug"] for x in every if x["language"] == language), made, language)
@@ -78,7 +90,9 @@ class TheModelCheckers(unittest.TestCase):
         for language, tried in results.sizes().items():
             sizes = [size for size, _ in tried]
             self.assertEqual(sizes, sorted(sizes), language)
-            self.assertNotIn(None, [seconds for _, seconds in tried[:-1]], f"{language}: it stops at the first that gives up")
+            self.assertNotIn(
+                None, [seconds for _, seconds in tried[:-1]], f"{language}: it stops at the first that gives up"
+            )
 
 
 class TheSameTests(unittest.TestCase):
@@ -92,7 +106,9 @@ class TheSameTests(unittest.TestCase):
                 said, size = "error: " + ERRORS[int(rest[0])], None
             else:
                 tunnel, has, up, flow, size = rest
-                said = f"tunnel={int(tunnel, 16)}" + (f" {'up' if up == '1' else 'down'} flow={flow}" if has == "1" else "")
+                said = f"tunnel={int(tunnel, 16)}" + (
+                    f" {'up' if up == '1' else 'down'} flow={flow}" if has == "1" else ""
+                )
                 size = int(size)
             vectors.append((packet, said, size))
         rattle = [(text.replace(" ", ""), said, size) for text, said, size in packets.PACKETS]
@@ -102,7 +118,8 @@ class TheSameTests(unittest.TestCase):
 class WhatTheDocsSay(unittest.TestCase):
     """Each number that the READMEs and diagrams state, against research/out."""
 
-    def assertIn(self, text, doc, msg=None):  # noqa: N802: name only the missing words, not the whole README
+    # Names only the missing words, not the whole README. (unittest's own name, hence the camel case.)
+    def assertIn(self, text, doc, msg=None):
         name = "README.md" if doc is README else "research/README.md" if doc is RESEARCH_README else None
         if name is None:
             return super().assertIn(text, doc, msg)
@@ -111,71 +128,110 @@ class WhatTheDocsSay(unittest.TestCase):
     def test_bug_counts(self):
         c, rust, rattle, harmless = results.bugs("c"), results.bugs("rust"), results.rattle_bugs(), results.harmless()
         total = rattle["total"]
-        self.assertEqual(sorted(c["through"]), sorted(rust["through"]), "the README says C and Rust missed the same bugs")
-        for text in (f"| Rattle's proofs | {rattle['refused']} |",
-                     f"| C: compiler, tests and fuzzing together | {c['caught']} |",
-                     f"| Rust: compiler, tests and fuzzing together | {rust['caught']} |",
-                     f"We put the same {total} small bugs", f"C and Rust missed the same {len(c['through'])}.",
-                     f"Rattle also refused {len(harmless['refused'])} of {harmless['total']} rewrites"):
+        self.assertEqual(
+            sorted(c["through"]), sorted(rust["through"]), "the README says C and Rust missed the same bugs"
+        )
+        for text in (
+            f"| Rattle's proofs | {rattle['refused']} |",
+            f"| C: compiler, tests and fuzzing together | {c['caught']} |",
+            f"| Rust: compiler, tests and fuzzing together | {rust['caught']} |",
+            f"We put the same {total} small bugs",
+            f"C and Rust missed the same {len(c['through'])}.",
+            f"Rattle also refused {len(harmless['refused'])} of {harmless['total']} rewrites",
+        ):
             self.assertIn(text, README)
-        for text in (f"| Bugs refused by the compiler | {c['compiler']} of {total} | {rust['compiler']} of {total} | "
-                     f"{rattle['refused']} of {total} (proofs) |",
-                     f"| Bugs caught with tests and 20 s of fuzzing | {c['caught']} of {total} | {rust['caught']} of {total} |",
-                     f"Rattle refused {len(harmless['refused'])} of them"):
+        for text in (
+            f"| Bugs refused by the compiler | {c['compiler']} of {total} | {rust['compiler']} of {total} | "
+            f"{rattle['refused']} of {total} (proofs) |",
+            f"| Bugs caught with tests and 20 s of fuzzing | {c['caught']} of {total} | {rust['caught']} of {total} |",
+            f"Rattle refused {len(harmless['refused'])} of them",
+        ):
             self.assertIn(text, RESEARCH_README)
 
     def test_speed(self):
-        ns = lambda work, kind, language: f"{results.speed(work, kind, language + ' same'):.1f}"
-        cells = " | ".join(f"{ns(work, '4g', l)} / {ns(work, '5g', l)} ns" for l in results.LANGUAGES for work in ["dec"])
-        self.assertIn(f"| Time to decode a 4G / 5G packet | {cells} |", RESEARCH_README)
-        cells = " | ".join(f"{ns('enc', '4g', l)} / {ns('enc', '5g', l)} ns" for l in results.LANGUAGES)
-        self.assertIn(f"| Time to encode a 4G / 5G packet | {cells} |", RESEARCH_README)
-        send = [results.speed("send", "5g", l + " same", "voice") for l in results.LANGUAGES]
+        def ns(work, kind, language):
+            return f"{results.speed(work, kind, language + ' same'):.1f}"
+
+        for work, verb in (("dec", "decode"), ("enc", "encode")):
+            cells = " | ".join(f"{ns(work, '4g', lang)} / {ns(work, '5g', lang)} ns" for lang in results.LANGUAGES)
+            self.assertIn(f"| Time to {verb} a 4G / 5G packet | {cells} |", RESEARCH_README)
+        send = [results.speed("send", "5g", lang + " same", "voice") for lang in results.LANGUAGES]
         self.assertIn(" | ".join(f"{s:,.0f} ns" for s in send), RESEARCH_README)
         self.assertIn(f"all three take about {round(min(send), -1):,.0f} ns", README)
         self.assertLess(max(send) / min(send), 1.01, "the docs say transmitting takes the same time within 1%")
-        self.assertIn(f"Decoding a 4G packet takes {ns('dec', '4g', 'rattle')} ns in Rattle, {ns('dec', '4g', 'c')} ns in C "
-                      f"and {ns('dec', '4g', 'rust')} ns in Rust", README)
-        self.assertIn(f"decoding 5G takes {ns('dec', '5g', 'rattle')} ns in Rattle and C, and {ns('dec', '5g', 'rust')} ns "
-                      "in Rust", README)
+        self.assertIn(
+            f"Decoding a 4G packet takes {ns('dec', '4g', 'rattle')} ns in Rattle, {ns('dec', '4g', 'c')} ns in C "
+            f"and {ns('dec', '4g', 'rust')} ns in Rust",
+            README,
+        )
+        self.assertIn(
+            f"decoding 5G takes {ns('dec', '5g', 'rattle')} ns in Rattle and C, and {ns('dec', '5g', 'rust')} ns "
+            "in Rust",
+            README,
+        )
         self.assertEqual(ns("dec", "5g", "rattle"), ns("dec", "5g", "c"))
-        self.assertIn(f"a 4G packet takes {ns('enc', '4g', 'rattle')} ns in Rattle, {ns('enc', '4g', 'c')} ns in C and "
-                      f"{ns('enc', '4g', 'rust')} ns in Rust, and a 5G packet {ns('enc', '5g', 'rattle')}, "
-                      f"{ns('enc', '5g', 'c')} and {ns('enc', '5g', 'rust')} ns", README)
+        self.assertIn(
+            f"a 4G packet takes {ns('enc', '4g', 'rattle')} ns in Rattle, {ns('enc', '4g', 'c')} ns in C and "
+            f"{ns('enc', '4g', 'rust')} ns in Rust, and a 5G packet {ns('enc', '5g', 'rattle')}, "
+            f"{ns('enc', '5g', 'c')} and {ns('enc', '5g', 'rust')} ns",
+            README,
+        )
         for kind in ("4g", "5g"):
-            self.assertEqual(max(results.LANGUAGES, key=lambda l: results.speed("enc", kind, l + " same")), "rattle",
-                             "the README says Rattle is the slowest to encode")
+            self.assertEqual(
+                max(results.LANGUAGES, key=lambda lang: results.speed("enc", kind, lang + " same")),
+                "rattle",
+                "the README says Rattle is the slowest to encode",
+            )
 
     def test_model_checkers(self):
         c, rust = results.checkers("c"), results.checkers("rust")
         compiled = results.bugs("rust")["total"] - rust["built"]
-        self.assertIn(f"| Bugs found by the safety check alone | {c['safety']} of {c['total']} | {rust['safety']} of "
-                      f"{rust['built']} that build |", RESEARCH_README)
-        self.assertIn(f"| Bugs found with the spec | {c['spec']} of {c['built']} | {rust['spec']} of {rust['built']} that "
-                      "build |", RESEARCH_README)
+        self.assertIn(
+            f"| Bugs found by the safety check alone | {c['safety']} of {c['total']} | {rust['safety']} of "
+            f"{rust['built']} that build |",
+            RESEARCH_README,
+        )
+        self.assertIn(
+            f"| Bugs found with the spec | {c['spec']} of {c['built']} | {rust['spec']} of {rust['built']} that "
+            "build |",
+            RESEARCH_README,
+        )
         self.assertEqual(len(c["through found"]), 10)
         self.assertEqual(len(rust["through found"]), 10)
         self.assertIn("| Of the 10 that got past tests and fuzzing | all 10 | all 10 |", RESEARCH_README)
-        took = lambda k: f"{k['median seconds']:.2g} s at the median, {k['most seconds']:.2g} s at most"
+
+        def took(k):
+            return f"{k['median seconds']:.2g} s at the median, {k['most seconds']:.2g} s at most"
+
         self.assertIn(f"| Time for one check | {took(c)} | {took(rust)} |", RESEARCH_README)
         both = f"for packets up to {c['max bytes']} bytes |"
         self.assertIn(f"| C with the CBMC model checker and the spec, {both} {c['spec']} |", README)
         self.assertIn(f"| Rust with the Kani model checker and the spec, {both} {rust['spec'] + compiled} |", README)
-        self.assertIn(f"| Bugs caught by a model checker and the spec, for packets up to {c['max bytes']} bytes | "
-                      f"{c['spec']} of {c['total']} (CBMC) | {rust['spec'] + compiled} of {rust['total']} (Kani, and the "
-                      f"compiler for {compiled}) | |", RESEARCH_README)
+        self.assertIn(
+            f"| Bugs caught by a model checker and the spec, for packets up to {c['max bytes']} bytes | "
+            f"{c['spec']} of {c['total']} (CBMC) | {rust['spec'] + compiled} of {rust['total']} (Kani, and the "
+            f"compiler for {compiled}) | |",
+            RESEARCH_README,
+        )
 
     def test_sizes(self):
         sizes, allowed = results.sizes(), results.sizes_allowed() // 60
-        cell = lambda seconds: f"gave up after {allowed} min" if seconds is None else f"{seconds:.0f} s"
-        for (size, c), (same, rust) in zip(sizes["c"], sizes["rust"]):
+
+        def cell(seconds):
+            return f"gave up after {allowed} min" if seconds is None else f"{seconds:.0f} s"
+
+        for (size, c), (same, rust) in zip(sizes["c"], sizes["rust"], strict=True):
             self.assertEqual(size, same)
             self.assertIn(f"  | {size} bytes | {cell(c)} | {cell(rust)} | |", RESEARCH_README)
         proof = results.rattle_proof_seconds()
-        self.assertIn(f"  | Any size | not reached | not reached | {proof:.0f} s to build and prove it all |", RESEARCH_README)
+        self.assertIn(
+            f"  | Any size | not reached | not reached | {proof:.0f} s to build and prove it all |", RESEARCH_README
+        )
 
     def test_libraries(self):
-        ns = lambda work, kind, who: f"{results.speed(work, kind, who + ' real'):.1f}"
+        def ns(work, kind, who):
+            return f"{results.speed(work, kind, who + ' real'):.1f}"
+
         for work, verb in (("dec", "decode"), ("enc", "encode")):
             cells = " | ".join(f"{ns(work, '4g', who)} / {ns(work, '5g', who)} ns" for who in ("c", "rust"))
             self.assertIn(f"| Time to {verb} a 4G / 5G packet | {cells} |", RESEARCH_README)
@@ -184,14 +240,19 @@ class WhatTheDocsSay(unittest.TestCase):
         drawn = "".join(hexes for _, hexes, _, _ in constant(ROOT / "demo/diagrams/draw.py", "PACKET")).replace(" ", "")
         self.assertEqual(drawn, "34ff000d12345678000000850110090068656c6c6f")
         self.assertIn("printf hello | gtpuencode 305419896 up 9", README)
-        self.assertIn(("34ff000d", "tunnel=305419896 up flow=9"), {(t.split()[0], s) for t, s, _ in packets.PACKETS if t})
-        drawn = "".join(hexes for _, hexes, _, _ in constant(ROOT / "demo/diagrams/draw.py", "PACKET_4G")).replace(" ", "")
+        self.assertIn(
+            ("34ff000d", "tunnel=305419896 up flow=9"), {(t.split()[0], s) for t, s, _ in packets.PACKETS if t}
+        )
+        drawn = "".join(hexes for _, hexes, _, _ in constant(ROOT / "demo/diagrams/draw.py", "PACKET_4G")).replace(
+            " ", ""
+        )
         self.assertEqual(drawn, "30ff00051234567868656c6c6f")
         self.assertIn("00000000: 30ff 0005 1234 5678 6865 6c6c 6f", README)
         self.assertIn(("30ff0005 12345678 68656c6c6f", "tunnel=305419896", 5), packets.PACKETS)
 
     def test_links_go_somewhere(self):
         import re
+
         for path in (ROOT / "README.md", RESEARCH / "README.md"):
             for link in re.findall(r"\]\(([^)#]+)\)", path.read_text()):
                 if not link.startswith("http"):

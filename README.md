@@ -110,6 +110,7 @@ Then `bazel build //...` proves everything, and puts the programs in `build/bin/
 | `tests/differential.py` | That `gtpudecode` and the C decoder in `research/bugs` agree on 3000 random packets, right and wrong |
 | `tests/research.py` | That each language gets the same bugs and the same test packets, and that each number the READMEs state matches `research/out` |
 | `tests/ci.sh` | All of the above, and that the demos show what they say |
+| `tests/lint.sh` | The style of the Python, C and Rust, with the settings in `ruff.toml`, `.clang-format` and `rustfmt.toml`. Run it on its own: it needs ruff and clang-format, and CI doesn't run it |
 
 CI runs these for each change, checks the scripts with shellcheck, and runs `research/compare.py`.
 

@@ -1,5 +1,5 @@
-"""Gives the same random packets to gtpudecode and to the C decoder in research/bugs, and checks that they agree on each:
-the same tunnel, direction and flow and the same data, or the same error.
+"""Gives the same random packets to gtpudecode and to the C decoder in research/bugs, and checks that they agree on
+each: the same tunnel, direction and flow and the same data, or the same error.
 usage: differential.py DECODER [COUNT] [SEED]   Needs gcc. COUNT is 2000 by default."""
 
 import pathlib
@@ -22,7 +22,7 @@ def packets(r, count):
             # The sequence number and N-PDU number, then a chain of extensions, each with its length in 4 bytes.
             chain = []
             if r.random() < 0.3:
-                chain.append(r.choice((0x40, 0x20, 0xc0, 0x01)))
+                chain.append(r.choice((0x40, 0x20, 0xC0, 0x01)))
             if five:
                 chain.append(0x85)
             body = r.randbytes(3)
@@ -36,12 +36,12 @@ def packets(r, count):
                 words = r.choice((1, 1, 1, 2, 0))
                 body += bytes([words]) + content + r.randbytes(max(0, words * 4 - 4)) + bytes([after])
         length = len(body) + len(data)
-        packet = bytearray([flags, 0xff, length >> 8, length & 0xff]) + r.randbytes(4) + body + data
+        packet = bytearray([flags, 0xFF, length >> 8, length & 0xFF]) + r.randbytes(4) + body + data
         damage = r.random()
         if damage < 0.15:
             packet[r.randrange(len(packet))] = r.randrange(256)
         elif damage < 0.25:
-            packet = packet[:r.randrange(len(packet) + 1)]
+            packet = packet[: r.randrange(len(packet) + 1)]
         elif damage < 0.30:
             packet[r.randrange(min(4, len(packet)))] ^= 1 << r.randrange(8)
         yield bytes(packet)
@@ -61,7 +61,7 @@ def reference(program, packet):
     if done.returncode:
         return said, b""
     said, length = said.rsplit(" length=", 1)
-    return said, packet[len(packet) - int(length):]
+    return said, packet[len(packet) - int(length) :]
 
 
 def main():
@@ -79,9 +79,13 @@ def main():
             kind = ours[0] if ours[0].startswith("error") else "decoded"
             kinds[kind] = kinds.get(kind, 0) + 1
             if ours != theirs:
-                wrong.append(f"{packet.hex()}: gtpudecode {ours[0]!r} {ours[1].hex()}, C {theirs[0]!r} {theirs[1].hex()}")
-    print(f"seed {seed}: {count - len(wrong)} of {count} agree. "
-          + ", ".join(f"{n} {k}" for k, n in sorted(kinds.items(), key=lambda x: -x[1])))
+                wrong.append(
+                    f"{packet.hex()}: gtpudecode {ours[0]!r} {ours[1].hex()}, C {theirs[0]!r} {theirs[1].hex()}"
+                )
+    print(
+        f"seed {seed}: {count - len(wrong)} of {count} agree. "
+        + ", ".join(f"{n} {k}" for k, n in sorted(kinds.items(), key=lambda x: -x[1]))
+    )
     for line in wrong[:10]:
         print("DISAGREE", line)
     sys.exit(bool(wrong))

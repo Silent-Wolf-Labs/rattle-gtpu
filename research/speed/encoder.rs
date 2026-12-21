@@ -1,8 +1,18 @@
-pub enum EncodeError { TooLong, InvalidFlow }
+// The encoder that the Rust timing program times: gtpu/src/lib.rt's, written in Rust, without its contracts.
+
+/// Why a packet couldn't be encoded.
+pub enum EncodeError {
+    TooLong,
+    InvalidFlow,
+}
+
 #[derive(Clone, Copy)]
-pub enum Direction { Downlink, Uplink }
+pub enum Direction {
+    Downlink,
+    Uplink,
+}
 
-
+/// Appends a 4G packet to `out`: the 8-byte header, then the payload.
 pub fn encode_4g(tunnel: u32, payload: &[u8], out: &mut Vec<u8>) -> Result<(), EncodeError> {
     if payload.len() > 65535 {
         return Err(EncodeError::TooLong);
@@ -15,8 +25,15 @@ pub fn encode_4g(tunnel: u32, payload: &[u8], out: &mut Vec<u8>) -> Result<(), E
     Ok(())
 }
 
-
-pub fn encode_5g(tunnel: u32, direction: Direction, flow: u8, payload: &[u8], out: &mut Vec<u8>) -> Result<(), EncodeError> {
+/// Appends a 5G packet to `out`: a 16-byte header, with the extension that names the direction and flow,
+/// then the payload.
+pub fn encode_5g(
+    tunnel: u32,
+    direction: Direction,
+    flow: u8,
+    payload: &[u8],
+    out: &mut Vec<u8>,
+) -> Result<(), EncodeError> {
     if flow > 63 {
         return Err(EncodeError::InvalidFlow);
     }

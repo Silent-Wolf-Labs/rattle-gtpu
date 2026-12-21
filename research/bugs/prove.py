@@ -1,21 +1,62 @@
-"""Tries each bug in Rattle. usage: prove.py OUT CONTAINER=WORKSPACE... Anything that is accepted gets the full build too."""
-import json, os, queue, re, subprocess, sys, time
+"""Tries each bug in Rattle: does its compiler, with the proofs, refuse to build it?
+
+usage: prove.py OUT CONTAINER=WORKSPACE...   Writes OUT. Each CONTAINER is a running container with Bazel, and
+WORKSPACE the folder, on this machine, of the copy of this repository that it builds. The bugs are tried in parallel,
+one per container at a time. A bug that the quick build accepts gets the full build too.
+"""
+
+import json
+import os
+import queue
+import re
+import subprocess
+import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
+
 import mutants
-lib = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../gtpu/src/lib.rt")
-head, code = mutants.rattle(lib); free = queue.Queue()
-for pair in sys.argv[2:]: free.put(pair.split("="))
+
+LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../gtpu/src/lib.rt")
+HEAD, CODE = mutants.rattle(LIB)
+# The containers that aren't building anything now, each with its workspace.
+FREE = queue.Queue()
+for pair in sys.argv[2:]:
+    FREE.put(pair.split("="))
+
+
 def bazel(box, verb, target):
-    p = subprocess.run(["podman", "exec", box, "bazel", verb, "--curses=no", "--color=no", "--jobs=3", "--define", "checked=take", target], capture_output=True, text=True, timeout=200)
-    return p.returncode, p.stdout + p.stderr
+    """Runs Bazel in a container, with the recorded proofs of Rattle's own library. Gives its status and output."""
+    command = ["podman", "exec", box, "bazel", verb, "--curses=no", "--color=no", "--jobs=3"]
+    done = subprocess.run([*command, "--define", "checked=take", target], capture_output=True, text=True, timeout=200)
+    return done.returncode, done.stdout + done.stderr
+
+
 def attempt(job):
-    name, text = job; box, work = free.get()
+    """Builds the decoder with one bug, or none, in a free container. Gives whether it was refused, and why."""
+    name, text = job
+    box, work = FREE.get()
     try:
-        open(f"{work}/gtpu/src/lib.rt", "w").write(head + text); start = time.time()
-        status, log = bazel(box, "run", "//gtpu:gtpu.dev"); took = time.time() - start
-        assert status == 0 and "passes its trial" in log or re.search(r"^error: ", log, re.M), log[-2000:]
-        if status == 0: status, log = bazel(box, "build", "//gtpu")
-        return {"bug": name, "refused": status != 0, "seconds": round(took, 1), "message": [l[:200] for l in log.splitlines() if l.startswith("error")][:4]}
-    finally: free.put((box, work))
-with ThreadPoolExecutor(len(sys.argv) - 2) as pool: out = list(pool.map(attempt, [("no bug", code), *mutants.mutants(code)]))
-json.dump(out, open(sys.argv[1], "w"), indent=1); print(len(out), sum(x["refused"] for x in out))
+        with open(f"{work}/gtpu/src/lib.rt", "w") as f:
+            f.write(HEAD + text)
+        start = time.time()
+        status, log = bazel(box, "run", "//gtpu:gtpu.dev")
+        took = time.time() - start
+        # It must have built and passed its tests, or stopped with an error of its own: not, say, a broken container.
+        assert (status == 0 and "passes its trial" in log) or re.search(r"^error: ", log, re.M), log[-2000:]
+        if status == 0:
+            status, log = bazel(box, "build", "//gtpu")
+        errors = [line[:200] for line in log.splitlines() if line.startswith("error")]
+        return {"bug": name, "refused": status != 0, "seconds": round(took, 1), "message": errors[:4]}
+    finally:
+        FREE.put((box, work))
+
+
+def main():
+    with ThreadPoolExecutor(len(sys.argv) - 2) as pool:
+        out = list(pool.map(attempt, [("no bug", CODE), *mutants.mutants(CODE)]))
+    with open(sys.argv[1], "w") as f:
+        json.dump(out, f, indent=1)
+    print(len(out), sum(x["refused"] for x in out))
+
+
+main()

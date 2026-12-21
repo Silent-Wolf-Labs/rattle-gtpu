@@ -1,0 +1,24 @@
+# Python style for this repository's scripts and tests: `ruff format` and `ruff check`.
+line-length = 120
+target-version = "py312"
+cache-dir = "build/ruff"
+
+[lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "B",        # bugbear
+    "I",        # import order
+    "UP",       # newer syntax
+    "SIM",      # simpler code
+    "C4",       # comprehensions
+    "RUF",      # ruff's own
+]
+
+[lint.per-file-ignores]
+# These put their own folders on sys.path before they import from them.
+"research/compare.py" = ["E402"]
+"research/bugs/harmless.py" = ["E402"]
+"research/bugs/report.py" = ["E402"]
+"research/checkers/checkers.py" = ["E402"]
+"tests/research.py" = ["E402"]

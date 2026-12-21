@@ -1,10 +1,38 @@
-"""Writes made-up user traffic: tunnel, direction, flow, length, data. No real subscriber is in it."""
-import random, struct, sys
+"""Writes made-up user traffic for the timing programs: tunnel, direction, flow, length, data. No real subscriber is
+in it. The random stream has a fixed seed, so the traffic is the same each time.
+
+usage: traffic.py FOLDER   Writes FOLDER/voice.bin, mixed.bin, video.bin and edges.bin. Each is a run of records:
+tunnel (4 bytes), direction (1: 0 down, 1 up), flow (1), length (2), all little-endian, then that many bytes of data.
+"""
+
+import random
+import struct
+import sys
+
 r = random.Random(29281)
-KINDS = {"voice": lambda: r.randint(60, 80), "mixed": lambda: r.choices((64, 576, 1400), (7, 4, 1))[0], "video": lambda: 1400,
-         "edges": lambda: r.choice((0, 1, 2, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 257, 4095, 65519, 65527, r.randrange(3000)))}
-for name, size in KINDS.items():
-    with open(f"{sys.argv[1]}/{name}.bin", "wb") as f:
-        for _ in range(2000 if name == "edges" else 256):
-            n = size()
-            f.write(struct.pack("<IBBH", r.getrandbits(32), r.getrandbits(1), r.randint(1, 63), n) + r.randbytes(n))
+# Sizes on either side of each power of two, and the largest that fit in a 4G and a 5G packet.
+EDGE_SIZES = (0, 1, 2, 7, 8, 9, 15, 16, 17, 31, 32, 33, 63, 64, 65, 127, 128, 129, 255, 256, 257, 4095, 65519, 65527)
+
+# How long each packet's data is, for each kind of traffic.
+KINDS = {
+    # Voice: small packets.
+    "voice": lambda: r.randint(60, 80),
+    # Mixed: mostly small, some medium, a few full-size.
+    "mixed": lambda: r.choices((64, 576, 1400), (7, 4, 1))[0],
+    # Video: full-size packets.
+    "video": lambda: 1400,
+    # Edges: EDGE_SIZES, or now and then any size up to 3000, for tests rather than timing.
+    "edges": lambda: r.choice((*EDGE_SIZES, r.randrange(3000))),
+}
+
+
+def main():
+    for name, size in KINDS.items():
+        with open(f"{sys.argv[1]}/{name}.bin", "wb") as f:
+            for _ in range(2000 if name == "edges" else 256):
+                n = size()
+                record = struct.pack("<IBBH", r.getrandbits(32), r.getrandbits(1), r.randint(1, 63), n)
+                f.write(record + r.randbytes(n))
+
+
+main()

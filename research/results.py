@@ -1,5 +1,5 @@
-"""The recorded results in research/out, counted in one place. compare.py, report.py, the diagrams and the tests use this,
-so that a number in the README or a diagram can't drift from the data behind it."""
+"""The recorded results in research/out, counted in one place. compare.py, report.py, the diagrams and the tests use
+this, so that a number in the README or a diagram can't drift from the data behind it."""
 
 import json
 import pathlib
@@ -22,8 +22,14 @@ def bugs(language):
     rest = [x for x in rest if not x["tests"]]
     fuzz = [x for x in rest if x["fuzz"] or x["round trip"]]
     through = [x["bug"] for x in rest if not (x["fuzz"] or x["round trip"])]
-    return {"total": len(every), "compiler": len(compiler), "tests": len(tests), "fuzz": len(fuzz),
-            "caught": len(every) - len(through), "through": through}
+    return {
+        "total": len(every),
+        "compiler": len(compiler),
+        "tests": len(tests),
+        "fuzz": len(fuzz),
+        "caught": len(every) - len(through),
+        "through": through,
+    }
 
 
 def control(language):
@@ -57,12 +63,19 @@ def checkers(language):
     built = [x for x in every if x["safety"]["found"] is not None]
     through = set(bugs(language)["through"])
     seconds = [x[k]["seconds"] for x in built for k in ("safety", "spec")]
-    return {"total": len(every), "built": len(built), "max bytes": recorded["max bytes"],
-            "safety": sum(bool(x["safety"]["found"]) for x in built),
-            "spec": sum(bool(x["safety"]["found"] or x["spec"]["found"]) for x in built),
-            "through found": sorted(x["bug"] for x in built if x["bug"] in through and (x["safety"]["found"] or x["spec"]["found"])),
-            "control passed": clean["safety"]["found"] is False and clean["spec"]["found"] is False,
-            "median seconds": statistics.median(seconds) if seconds else None, "most seconds": max(seconds, default=None)}
+    return {
+        "total": len(every),
+        "built": len(built),
+        "max bytes": recorded["max bytes"],
+        "safety": sum(bool(x["safety"]["found"]) for x in built),
+        "spec": sum(bool(x["safety"]["found"] or x["spec"]["found"]) for x in built),
+        "through found": sorted(
+            x["bug"] for x in built if x["bug"] in through and (x["safety"]["found"] or x["spec"]["found"])
+        ),
+        "control passed": clean["safety"]["found"] is False and clean["spec"]["found"] is False,
+        "median seconds": statistics.median(seconds) if seconds else None,
+        "most seconds": max(seconds, default=None),
+    }
 
 
 def sizes():

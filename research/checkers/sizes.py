@@ -23,8 +23,10 @@ def main():
         if any(x["max bytes"] == size and x["gave up"] for x in done):
             break
     out = checkers.RESEARCH / "out/bugs/sizes.json"
-    out.write_text(json.dumps({"cbmc": "6.11.0", "kani": "0.68.0", "seconds allowed": checkers.SECONDS, "results": done},
-                              indent=1) + "\n")
+    out.write_text(
+        json.dumps({"cbmc": "6.11.0", "kani": "0.68.0", "seconds allowed": checkers.SECONDS, "results": done}, indent=1)
+        + "\n"
+    )
     print("wrote", out.relative_to(checkers.RESEARCH.parent))
 
 

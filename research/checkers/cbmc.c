@@ -6,12 +6,16 @@
 #define MAX 24
 #endif
 void spec_decode(const uint8_t *input, size_t len, outcome *out);
+
+// CBMC treats a function with no body that starts with nondet_ as any value at all.
 uint8_t nondet_byte(void);
 size_t nondet_size(void);
 
-int main(void) {
+int main(void)
+{
     uint8_t input[MAX];
-    for (size_t i = 0; i < MAX; i++) input[i] = nondet_byte();
+    for (size_t i = 0; i < MAX; i++)
+        input[i] = nondet_byte();
     size_t len = nondet_size();
     __CPROVER_assume(len <= MAX);
     outcome got;

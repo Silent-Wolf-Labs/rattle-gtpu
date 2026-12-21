@@ -6,8 +6,16 @@ import subprocess
 import sys
 import tempfile
 
-FIELDS = ["gtp.flags", "gtp.message", "gtp.length", "gtp.teid", "gtp.ext_hdr.pdu_ses_con.pdu_type",
-          "gtp.ext_hdr.pdu_ses_con.qos_flow_id", "gtp.tpdu_data", "_ws.malformed"]
+FIELDS = [
+    "gtp.flags",
+    "gtp.message",
+    "gtp.length",
+    "gtp.teid",
+    "gtp.ext_hdr.pdu_ses_con.pdu_type",
+    "gtp.ext_hdr.pdu_ses_con.qos_flow_id",
+    "gtp.tpdu_data",
+    "_ws.malformed",
+]
 
 
 def in_ip(packet):
@@ -31,14 +39,24 @@ def main():
         made = subprocess.run([sys.argv[1], *arguments], input=data, capture_output=True, check=True).stdout
         packets.append(in_ip(made))
         after = len(data) + (0 if flow is None else 8)
-        wanted.append([0x30 if flow is None else 0x34, 255, after, tunnel, None if up is None else int(up), flow, data.hex()])
+        wanted.append(
+            [0x30 if flow is None else 0x34, 255, after, tunnel, None if up is None else int(up), flow, data.hex()]
+        )
     with tempfile.NamedTemporaryFile(suffix=".pcap") as file:
         file.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 262144, 101))
         for packet in packets:
             file.write(struct.pack("<IIII", 0, 0, len(packet), len(packet)) + packet)
         file.flush()
-        command = ["tshark", "-o", "gtp.dissect_tpdu_as:none", "-r", file.name, "-T", "fields",
-                   *(x for field in FIELDS for x in ("-e", field))]
+        command = [
+            "tshark",
+            "-o",
+            "gtp.dissect_tpdu_as:none",
+            "-r",
+            file.name,
+            "-T",
+            "fields",
+            *(x for field in FIELDS for x in ("-e", field)),
+        ]
         lines = subprocess.run(command, capture_output=True, text=True, check=True).stdout.split("\n")[:-1]
     agreed = 0
     for want, line in zip(wanted, lines, strict=True):

@@ -1,13 +1,34 @@
-// Made from rattle-gtpu's lib.rt, without its contracts.
-#[derive(Clone, Copy)]
-pub enum Direction { Downlink, Uplink }
-#[derive(Clone, Copy)]
-pub struct Packet<'a> { pub tunnel: u32, pub flow: Option<(Direction, u8)>, pub payload: &'a [u8] }
-#[derive(Clone, Copy)]
-pub enum DecodeError { Truncated = 1, UnsupportedVersion, NotUserData, WrongLength, EmptyExtension, UnsupportedExtension }
+// The decoder that the Rust timing program times: gtpu/src/lib.rt's, written in Rust, without its contracts.
+// It is kept as lib.rt writes it, so that the three languages run the same steps.
+#![allow(clippy::manual_is_multiple_of)]
 
-pub fn decode(input: &[u8]) -> Result<Packet<'_>, DecodeError>
-{
+#[derive(Clone, Copy)]
+pub enum Direction {
+    Downlink,
+    Uplink,
+}
+
+/// A decoded packet. The payload points into the packet: it is never copied.
+#[derive(Clone, Copy)]
+pub struct Packet<'a> {
+    pub tunnel: u32,
+    pub flow: Option<(Direction, u8)>,
+    pub payload: &'a [u8],
+}
+
+/// Why a packet was refused.
+#[derive(Clone, Copy)]
+pub enum DecodeError {
+    Truncated = 1,
+    UnsupportedVersion,
+    NotUserData,
+    WrongLength,
+    EmptyExtension,
+    UnsupportedExtension,
+}
+
+/// Reads one whole packet: the 8-byte header, then for 5G the 4 optional bytes and the extensions.
+pub fn decode(input: &[u8]) -> Result<Packet<'_>, DecodeError> {
     if input.len() < 8 {
         return Err(DecodeError::Truncated);
     }
@@ -23,11 +44,7 @@ pub fn decode(input: &[u8]) -> Result<Packet<'_>, DecodeError>
     }
     let tunnel = u32::from_be_bytes([input[4], input[5], input[6], input[7]]);
     if flags % 8 == 0 {
-        return Ok(Packet {
-            tunnel,
-            flow: None,
-            payload: &input[8..],
-        });
+        return Ok(Packet { tunnel, flow: None, payload: &input[8..] });
     }
     if input.len() < 12 {
         return Err(DecodeError::Truncated);
@@ -36,8 +53,9 @@ pub fn decode(input: &[u8]) -> Result<Packet<'_>, DecodeError>
     extensions(tunnel, first, &input[12..])
 }
 
-fn extensions(tunnel: u32, first: u8, input: &[u8]) -> Result<Packet<'_>, DecodeError>
-{
+/// Reads the chain of extensions. Each starts with its size in 4-byte units and ends with the next one's type.
+/// Type 0x85 is the PDU Session Container, which names the direction and flow.
+fn extensions(tunnel: u32, first: u8, input: &[u8]) -> Result<Packet<'_>, DecodeError> {
     let mut next = first;
     let mut flow = None;
     let mut rest = input;
@@ -65,9 +83,5 @@ fn extensions(tunnel: u32, first: u8, input: &[u8]) -> Result<Packet<'_>, Decode
         next = rest[size - 1];
         rest = &rest[size..];
     }
-    Ok(Packet {
-        tunnel,
-        flow,
-        payload: rest,
-    })
+    Ok(Packet { tunnel, flow, payload: rest })
 }

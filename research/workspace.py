@@ -1,7 +1,8 @@
-"""A copy of this repository's Bazel workspace in research/out/compare, for building Rattle code that isn't the real one:
-the decoder with a bug or a rewrite in it, or research/speed's timing program. Its cache stays between runs."""
+"""A copy of this repository's Bazel workspace in research/out/compare, for building Rattle code that isn't the real
+one: the decoder with a bug or a rewrite in it, or research/speed's timing program. Its cache stays between runs."""
 
 import pathlib
+import re
 import shutil
 import subprocess
 
@@ -22,11 +23,12 @@ def prepare(lib):
 
 def bazel(*command):
     """Runs Bazel in the copy, with the recorded proofs of Rattle's own library."""
-    return subprocess.run(["bazel", *command, "--define", "checked=take", "--curses=no", "--color=no"],
-                          cwd=WORK, capture_output=True)
+    return subprocess.run(
+        ["bazel", *command, "--define", "checked=take", "--curses=no", "--color=no"], cwd=WORK, capture_output=True
+    )
 
 
 def refused(log):
-    """Whether a failed build failed because a proof, or the compiler, refused the decoder: not for any other reason."""
-    import re
+    """Whether a failed build failed because a proof, or the compiler, refused the decoder: not for any other reason.
+    Rattle reports either as an error that points into gtpu's own source or proofs."""
     return bool(re.search(r"^error: [^\n]*\n *--> gtpu/(src|proofs)/", log, re.M))

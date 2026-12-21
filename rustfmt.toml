@@ -1,0 +1,4 @@
+# Rust style for the research decoders and timing program: `rustfmt`.
+edition = "2024"
+max_width = 120
+use_small_heuristics = "Max"

@@ -1,4 +1,5 @@
-"""Decodes packets that were written out by hand, and packets that the encoder made. usage: packets.py ENCODER DECODER"""
+"""Decodes packets that were written out by hand, and packets that the encoder made.
+usage: packets.py ENCODER DECODER"""
 
 import random
 import subprocess
@@ -30,6 +31,7 @@ PACKETS = [
 
 
 def run(*command, data):
+    """Runs a program with data on its standard input."""
     return subprocess.run(command, input=data, capture_output=True, timeout=10)
 
 

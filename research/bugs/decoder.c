@@ -1,16 +1,72 @@
+// The GTP-U decoder in C, written to follow gtpu/src/lib.rt line by line, so that a bug made by rule in one is the
+// same bug in the other. It reads only user data packets (G-PDU), and gives an error for anything it can't accept.
 #include "decoder.h"
-typedef struct { const uint8_t *data; size_t len; } slice;
-typedef enum { OK, TRUNCATED, UNSUPPORTED_VERSION, NOT_USER_DATA, WRONG_LENGTH, EMPTY_EXTENSION, UNSUPPORTED_EXTENSION } error;
+
+// A view of some bytes, as Rust's &[u8] is: never a copy.
+typedef struct {
+    const uint8_t *data;
+    size_t len;
+} slice;
+
+// Why a packet was refused. The numbers are those of decoder.h.
+typedef enum {
+    OK,
+    TRUNCATED,
+    UNSUPPORTED_VERSION,
+    NOT_USER_DATA,
+    WRONG_LENGTH,
+    EMPTY_EXTENSION,
+    UNSUPPORTED_EXTENSION
+} error;
+
 typedef enum { DOWNLINK, UPLINK } direction;
-typedef struct { bool known; direction to; uint8_t id; } flow_id;
-typedef struct { error error; uint32_t tunnel; flow_id flow; slice payload; } result;
 
-static slice from(slice s, size_t start) { return (slice){s.data + start, s.len - start}; }
-static bool is_empty(slice s) { return s.len == 0; }
-static uint16_t be16(uint8_t a, uint8_t b) { return (uint16_t)(a << 8 | b); }
-static uint32_t be32(uint8_t a, uint8_t b, uint8_t c, uint8_t d) { return (uint32_t)a << 24 | (uint32_t)b << 16 | (uint32_t)c << 8 | d; }
-static result err(error e) { return (result){.error = e}; }
+// The QoS flow that the 5G extension names, if there was one.
+typedef struct {
+    bool known;
+    direction to;
+    uint8_t id;
+} flow_id;
 
+// The decoder's answer: an error, or the packet's parts.
+typedef struct {
+    error error;
+    uint32_t tunnel;
+    flow_id flow;
+    slice payload;
+} result;
+
+// The bytes of s from start on. The caller has checked that start <= s.len.
+static slice from(slice s, size_t start)
+{
+    return (slice){s.data + start, s.len - start};
+}
+
+static bool is_empty(slice s)
+{
+    return s.len == 0;
+}
+
+// Big-endian, as the network sends numbers.
+static uint16_t be16(uint8_t a, uint8_t b)
+{
+    return (uint16_t)(a << 8 | b);
+}
+
+static uint32_t be32(uint8_t a, uint8_t b, uint8_t c, uint8_t d)
+{
+    return (uint32_t)a << 24 | (uint32_t)b << 16 | (uint32_t)c << 8 | d;
+}
+
+// A refusal, with nothing else filled in.
+static result err(error e)
+{
+    return (result){.error = e};
+}
+
+// The bugs are made by rule from the exact text between BEGIN and END (research/bugs/mutants.py), so the
+// formatter must leave it alone: a change of layout there changes which bugs are made.
+// clang-format off
 // BEGIN
 static result extensions(uint32_t tunnel, uint8_t first, slice input);
 
@@ -80,11 +136,14 @@ static result extensions(uint32_t tunnel, uint8_t first, slice input)
     };
 }
 // END
+// clang-format on
 
+// decoder.h's interface. Built with -DNAME=run_reference, this is the copy the fuzzer compares with.
 #ifndef NAME
 #define NAME run_decoder
 #endif
-void NAME(const uint8_t *data, size_t len, outcome *out) {
+void NAME(const uint8_t *data, size_t len, outcome *out)
+{
     result r = decode((slice){data, len});
     *out = (outcome){r.error, r.tunnel, r.flow.known, r.flow.to, r.flow.id, r.payload.data, r.payload.len};
 }

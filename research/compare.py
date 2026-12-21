@@ -7,8 +7,18 @@ C, Kani for Rust. Test 7 times the three decoders now. Everything is built and r
 so. Needs gcc (or clang), rustc, Bazelisk as `bazel`, and the repository root after its `tests/ci.sh results`; test 6
 also needs Kani 0.68.0, and is skipped without it. SPEED_ROUNDS sets how many rounds test 7 times, 15 by default."""
 
-import os, pathlib, random, re, shutil, statistics, subprocess, sys, tempfile, textwrap
+import os
+import pathlib
+import random
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import textwrap
 from concurrent.futures import ThreadPoolExecutor
+
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 GTPU = HERE.parent
@@ -28,8 +38,11 @@ SPEED = "Speed: the same decoder, timed now"
 SPEED_ROUNDS = int(os.environ.get("SPEED_ROUNDS", 15))
 # What must hold, whatever C and Rust do with a bug: each correct decoder is right, and Rattle refuses each bug.
 FAILURES = []
-GREEN, RED, YELLOW, BOLD, PLAIN = ("\033[32m", "\033[31m", "\033[33m", "\033[1m", "\033[0m") if sys.stdout.isatty() else [""] * 5
-VECTORS = sum(1 for _ in open("vectors.txt"))
+GREEN, RED, YELLOW, BOLD, PLAIN = (
+    ("\033[32m", "\033[31m", "\033[33m", "\033[1m", "\033[0m") if sys.stdout.isatty() else [""] * 5
+)
+with open("vectors.txt") as f:
+    VECTORS = sum(1 for _ in f)
 GOOD = bytes.fromhex("34ff000d123456780000008501100900") + b"hello"
 EMPTY = bytes.fromhex("34ff0008123456780000008500000000")
 LONG = bytes.fromhex("34ff0008123456780000008502100900")
@@ -37,24 +50,50 @@ REFLECTIVE = bytes.fromhex("34ff000d123456780000008501004900") + b"hello"
 
 # title, what is done, the packet, the right answer, the bug (None for the real code)
 TESTS = [
-    ("An ordinary 5G packet", "Tunnel 305419896, up, flow 9, 5 bytes of data.", GOOD, "tunnel=305419896 up flow=9 length=5", None),
+    (
+        "An ordinary 5G packet",
+        "Tunnel 305419896, up, flow 9, 5 bytes of data.",
+        GOOD,
+        "tunnel=305419896 up flow=9 length=5",
+        None,
+    ),
     ("A hostile packet", "Its extension says that its length is 0.", EMPTY, "error: empty extension", None),
-    ("Delete the check for length 0, and send that packet", "The same three lines are deleted from each.", EMPTY, "error: empty extension",
-     "check 6 deleted: emptyextension"),
-    ("Delete the check that an extension fits", "Then send one that says it is longer than the packet.", LONG, "error: truncated",
-     "check 7 deleted: truncated"),
-    ("Change one number: 64 to 65", "It separates the flow from the flag next to it. Send flow 9 with that flag on.", REFLECTIVE,
-     "tunnel=305419896 down flow=9 length=5", "number 33: 64 to 65"),
+    (
+        "Delete the check for length 0, and send that packet",
+        "The same three lines are deleted from each.",
+        EMPTY,
+        "error: empty extension",
+        "check 6 deleted: emptyextension",
+    ),
+    (
+        "Delete the check that an extension fits",
+        "Then send one that says it is longer than the packet.",
+        LONG,
+        "error: truncated",
+        "check 7 deleted: truncated",
+    ),
+    (
+        "Change one number: 64 to 65",
+        "It separates the flow from the flag next to it. Send flow 9 with that flag on.",
+        REFLECTIVE,
+        "tunnel=305419896 down flow=9 length=5",
+        "number 33: 64 to 65",
+    ),
 ]
 
 
 def call(*command, **more):
+    """Runs a command, and gives its result with its output as bytes."""
     return subprocess.run([str(x) for x in command], capture_output=True, **more)
 
 
 def code(language, bug):
     """The whole source, with the bug if there is one."""
-    before, body, *after = {"c": lambda: mutants.c("decoder.c"), "rust": lambda: mutants.rust(LIB), "rattle": lambda: mutants.rattle(LIB)}[language]()
+    before, body, *after = {
+        "c": lambda: mutants.c("decoder.c"),
+        "rust": lambda: mutants.rust(LIB),
+        "rattle": lambda: mutants.rattle(LIB),
+    }[language]()
     if bug:
         body = dict(mutants.mutants(body))[bug]
     return before + body + "".join(after)
@@ -98,6 +137,8 @@ def answer(command, packet):
 
 
 def ordinary(language, test, folder):
+    """Runs one test in C or Rust: builds the decoder, gives it the packet, and with a bug, runs the test packets too.
+    Gives the lines of its column."""
     _, _, packet, right, bug = test
     said = build(language, bug, folder)
     if said is not None:
@@ -122,6 +163,7 @@ def ordinary(language, test, folder):
 
 
 def rattle(test):
+    """Runs one test in Rattle. Without a bug, it decodes the packet. With one, it says whether the build refused it."""
     _, _, packet, right, bug = test
     if not bug:
         got, _ = answer([GTPU / "build/bin/decode/gtpudecode"], packet)
@@ -142,13 +184,16 @@ def rattle(test):
 
 def table(columns):
     """Prints three lists of (color, text) next to each other."""
-    wrapped = [[(color, line) for color, text in column for line in textwrap.wrap(text, WIDTH) or [""]] for column in columns]
+    wrapped = [
+        [(color, line) for color, text in column for line in textwrap.wrap(text, WIDTH) or [""]] for column in columns
+    ]
     for i in range(max(map(len, wrapped))):
         cells = [column[i] if i < len(column) else (PLAIN, "") for column in wrapped]
         print("  " + " │ ".join(f"{color}{text:<{WIDTH}}{PLAIN}" for color, text in cells).rstrip())
 
 
 def heading():
+    """Prints the three languages' names over their columns."""
     print("  " + " │ ".join(f"{BOLD}{name:<{WIDTH}}{PLAIN}" for name in ("C", "Rust", "Rattle")))
     print("  " + "─┼─".join("─" * WIDTH for _ in range(3)))
 
@@ -162,22 +207,34 @@ def recorded():
     for language in ("c", "rust"):
         b = results.bugs(language)
         k = results.checkers(language)
-        cells.append([(PLAIN, f"Compiler alone: {b['compiler']} of {b['total']}"),
-                      (YELLOW, f"With tests and fuzzing: {b['caught']} of {b['total']}"),
-                      (GREEN, f"With {'CBMC' if language == 'c' else 'Kani'} and the spec: "
-                              f"{k['spec'] + b['total'] - k['built']} of {b['total']}, up to {k['max bytes']} bytes")])
+        cells.append(
+            [
+                (PLAIN, f"Compiler alone: {b['compiler']} of {b['total']}"),
+                (YELLOW, f"With tests and fuzzing: {b['caught']} of {b['total']}"),
+                (
+                    GREEN,
+                    f"With {'CBMC' if language == 'c' else 'Kani'} and the spec: "
+                    f"{k['spec'] + b['total'] - k['built']} of {b['total']}, up to {k['max bytes']} bytes",
+                ),
+            ]
+        )
     cells.append([(GREEN, f"Proofs: {rattle_['refused']} of {rattle_['total']}")])
     table(cells)
 
 
-# Test 6. The checks are research/checkers', for one bug.
 def checker_test():
+    """Test 6: gives test 5's bug to research/checkers' model checkers, and to Rattle's proofs, side by side."""
     bug = TESTS[4][4]
-    print(f"\n{BOLD}6. {CHECKERS}{PLAIN}\n   C and Rust missed it with tests and fuzzing. A model checker tries every input up to "
-          f"{checkers.MAX} bytes: first for crashes alone, then against the spec, written again in C and Rust.")
+    print(
+        f"\n{BOLD}6. {CHECKERS}{PLAIN}\n"
+        "   C and Rust missed it with tests and fuzzing. A model checker tries every input up to "
+        f"{checkers.MAX} bytes: first for crashes alone, then against the spec, written again in C and Rust."
+    )
     if not checkers.installed():
-        print(f"   {YELLOW}Skipped: Kani 0.68.0 isn't installed. cargo install --locked kani-verifier --version 0.68.0, "
-              f"then cargo kani setup{PLAIN}")
+        print(
+            f"   {YELLOW}Skipped: Kani 0.68.0 isn't installed. cargo install --locked kani-verifier --version 0.68.0, "
+            f"then cargo kani setup{PLAIN}"
+        )
         return
     heading()
     every = checkers.sources()
@@ -186,21 +243,48 @@ def checker_test():
         rattle_ = pool.submit(rattle, TESTS[4])
     cells = []
     for got, tool, language in ((c_.result(), "CBMC", "C"), (rust_.result(), "Kani", "Rust")):
-        found = lambda check: "FOUND" if got[check]["found"] else "missed"
-        cells.append([(YELLOW, f"Added: {tool}, a harness"), (YELLOW, f"and the spec again, in {language}"), (PLAIN, ""),
-                      (GREEN if got["safety"]["found"] else RED, f"Crashes only: {found('safety')} ({got['safety']['seconds']:.0f} s)"),
-                      (GREEN if got["spec"]["found"] else RED, f"With the spec: {found('spec')} ({got['spec']['seconds']:.0f} s)"),
-                      (PLAIN, ""), (YELLOW, f"Packets up to {checkers.MAX} bytes"), (YELLOW, "Run separately, if chosen")])
+        safety, spec = got["safety"], got["spec"]
+        cells.append(
+            [
+                (YELLOW, f"Added: {tool}, a harness"),
+                (YELLOW, f"and the spec again, in {language}"),
+                (PLAIN, ""),
+                (GREEN if safety["found"] else RED, f"Crashes only: {said(safety)} ({safety['seconds']:.0f} s)"),
+                (GREEN if spec["found"] else RED, f"With the spec: {said(spec)} ({spec['seconds']:.0f} s)"),
+                (PLAIN, ""),
+                (YELLOW, f"Packets up to {checkers.MAX} bytes"),
+                (YELLOW, "Run separately, if chosen"),
+            ]
+        )
         if not got["spec"]["found"]:
             FAILURES.append(f"{tool} with the spec missed {bug!r}")
     refused = rattle_.result()[0]
-    cells.append([(GREEN, "Added: nothing. The spec"), (GREEN, "is part of the code"), (PLAIN, ""), refused,
-                  (GREEN, "(the proof fails)"), (PLAIN, ""), (GREEN, "Every packet, any size"), (GREEN, "Part of every build")])
+    cells.append(
+        [
+            (GREEN, "Added: nothing. The spec"),
+            (GREEN, "is part of the code"),
+            (PLAIN, ""),
+            refused,
+            (GREEN, "(the proof fails)"),
+            (PLAIN, ""),
+            (GREEN, "Every packet, any size"),
+            (GREEN, "Part of every build"),
+        ]
+    )
     table(cells)
 
 
 # Test 7. The timing programs are research/speed's, without the libraries that only the full study times.
-CELLS = [("dec", "4g", "mixed", "Decode 4G"), ("dec", "5g", "mixed", "Decode 5G"), ("send", "5g", "voice", "Transmit 5G")]
+CELLS = [
+    ("dec", "4g", "mixed", "Decode 4G"),
+    ("dec", "5g", "mixed", "Decode 5G"),
+    ("send", "5g", "voice", "Transmit 5G"),
+]
+
+
+def said(check):
+    """What a model checker's check found, in a word."""
+    return "FOUND" if check["found"] else "missed"
 
 
 def speed_programs(folder):
@@ -213,22 +297,41 @@ def speed_programs(folder):
         flags += ["-flto", "-fuse-ld=lld", "-ffunction-sections", "-Wl,--gc-sections"]
         compiler = "clang and lld, as recorded"
     programs = {"c": folder / "c", "rust": folder / "rust"}
-    for made in (call(compiler.split()[0], *flags, "-w", "-I.", "../speed/bench.c", "-o", programs["c"]),
-                 call("rustc", "--edition=2024", "-Copt-level=3", "-Clto=fat", "-Ccodegen-units=1", "-Cpanic=abort",
-                      "-Ctarget-cpu=x86-64-v3", "../speed/rust/src/main.rs", "-o", programs["rust"])):
+    for made in (
+        call(compiler.split()[0], *flags, "-w", "-I.", "../speed/bench.c", "-o", programs["c"]),
+        call(
+            "rustc",
+            "--edition=2024",
+            "-Copt-level=3",
+            "-Clto=fat",
+            "-Ccodegen-units=1",
+            "-Cpanic=abort",
+            "-Ctarget-cpu=x86-64-v3",
+            "../speed/rust/src/main.rs",
+            "-o",
+            programs["rust"],
+        ),
+    ):
         if made.returncode:
             sys.exit(made.stderr.decode())
     work = copy.prepare(code("rattle", None))
     (work / "speed/src").mkdir(parents=True, exist_ok=True)
     shutil.copy(HERE / "speed/rattle/src/main.rt", work / "speed/src/main.rt")
-    (work / "speed/BUILD.bazel").write_text('load("@rattle//bazel:rules.bzl", "rattle_binary")\n'
-                                            'rattle_binary(name = "speed", o3 = True, proved = False, '
-                                            'deps = ["//gtpu", "@rattle//library/std"])\n')
+    (work / "speed/BUILD.bazel").write_text(
+        'load("@rattle//bazel:rules.bzl", "rattle_binary")\n'
+        'rattle_binary(name = "speed", o3 = True, proved = False, '
+        'deps = ["//gtpu", "@rattle//library/std"])\n'
+    )
     made = copy.bazel("build", "//speed")
     if made.returncode:
         sys.exit(made.stderr.decode()[-2000:])
     programs["rattle"] = work / "build/bin/speed/speed"
     return programs, compiler
+
+
+def in_ns(work, ns):
+    """A time in ns: whole ns for a transmit, which takes thousands, and to 0.1 ns for the rest."""
+    return f"{ns:,.0f} ns" if work == "send" else f"{ns:.1f} ns"
 
 
 def interval(ratios):
@@ -246,8 +349,10 @@ def speed():
         call(sys.executable, "-I", HERE / "traffic.py", folder, check=True)
         # Before timing them: the three must decode, and encode, the same traffic the same way.
         for work, kind in (("dec", "4g"), ("dec", "5g"), ("enc", "4g"), ("enc", "5g")):
-            said = {language: call(program, folder / "mixed.bin", "same", kind, work, "dump", 0, 0, check=True).stdout
-                    for language, program in programs.items()}
+            said = {
+                language: call(program, folder / "mixed.bin", "same", kind, work, "dump", 0, 0, check=True).stdout
+                for language, program in programs.items()
+            }
             if len(set(said.values())) != 1:
                 FAILURES.append(f"the three timing programs disagree on {work} {kind}")
         core = [] if not shutil.which("taskset") else ["taskset", "-c", str(max(os.sched_getaffinity(0)))]
@@ -257,40 +362,65 @@ def speed():
             shift, pad = r.randrange(64), r.randrange(64)
             r.shuffle(runs)
             for (work, kind, traffic, _), language in runs:
-                done = call(*core, programs[language], folder / f"{traffic}.bin", "same", kind, work, "time", shift, pad, check=True)
+                done = call(
+                    *core,
+                    programs[language],
+                    folder / f"{traffic}.bin",
+                    "same",
+                    kind,
+                    work,
+                    "time",
+                    shift,
+                    pad,
+                    check=True,
+                )
                 times = [float(x) / (1000 if language == "rattle" else 1) for x in done.stdout.split()]
                 got.setdefault((work, kind), {}).setdefault(language, []).append(statistics.median(times))
-    unit = lambda work, ns: f"{ns:,.0f} ns" if work == "send" else f"{ns:.1f} ns"
     columns = []
     for language in programs:
         column = []
         for work, kind, _, name in CELLS:
             mine = got[work, kind][language]
-            column.append((PLAIN, f"{name}: {unit(work, statistics.median(mine))}"))
+            column.append((PLAIN, f"{name}: {in_ns(work, statistics.median(mine))}"))
             if language != "rattle":
                 column.append((PLAIN, ""))
             else:
-                ratios = {other: interval([a / b for a, b in zip(mine, got[work, kind][other])]) for other in ("c", "rust")}
+                # How many times as long Rattle took as C and as Rust, round by round.
+                ratios = {
+                    other: interval([a / b for a, b in zip(mine, got[work, kind][other], strict=True)])
+                    for other in ("c", "rust")
+                }
                 slowest = max(mid for mid, _, _ in ratios.values())
-                column.append((GREEN if slowest < 1.1 else YELLOW, "  " + ", ".join(
-                    f"{mid:.2f}x {'C' if other == 'c' else 'Rust'}" for other, (mid, _, _) in ratios.items())))
+                versus = ", ".join(
+                    f"{mid:.2f}x {'C' if other == 'c' else 'Rust'}" for other, (mid, _, _) in ratios.items()
+                )
+                column.append((GREEN if slowest < 1.1 else YELLOW, "  " + versus))
         columns.append(column)
     columns[0].append((PLAIN, f"(built with {compiler})"))
     return columns
 
 
 def speed_test():
-    print(f"\n{BOLD}7. {SPEED}{PLAIN}\n   Median of {SPEED_ROUNDS} rounds on one core of this machine. Lower is faster; "
-          "Rattle's column says how many times as long it took.\n   Transmit: encode a 5G packet, then transmit it over loopback, "
-          "through Linux's network code back to this machine.")
+    """Test 7: times the three decoders now, and prints what the recorded study found next to it."""
+    print(
+        f"\n{BOLD}7. {SPEED}{PLAIN}\n   Median of {SPEED_ROUNDS} rounds on one core of this machine. Lower is faster; "
+        "Rattle's column says how many times as long it took.\n"
+        "   Transmit: encode a 5G packet, then transmit it over loopback, "
+        "through Linux's network code back to this machine."
+    )
     heading()
     table(speed())
-    said = ", ".join(f"{name} " + " / ".join(f"{results.speed('dec', kind, language + ' same'):.1f}" for kind in ("4g", "5g")) + " ns"
-                     for name, language in (("C", "c"), ("Rust", "rust"), ("Rattle", "rattle")))
+    said = ", ".join(
+        f"{name} "
+        + " / ".join(f"{results.speed('dec', kind, language + ' same'):.1f}" for kind in ("4g", "5g"))
+        + " ns"
+        for name, language in (("C", "c"), ("Rust", "rust"), ("Rattle", "rattle"))
+    )
     print(f"   Recorded earlier with clang, 25 rounds, decode 4G / 5G: {said}")
 
 
 def main():
+    """Runs the tests chosen on the command line, or all of them and the recorded totals."""
     for tool in ("gcc", "rustc", "bazel"):
         if not shutil.which(tool):
             sys.exit(f"{tool} is missing")
