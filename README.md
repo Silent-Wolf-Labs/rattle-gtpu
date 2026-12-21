@@ -114,6 +114,8 @@ Then `bazel build //...` proves everything, and puts the programs in `build/bin/
 
 CI runs these for each change, checks the scripts with shellcheck, and runs `research/compare.py`.
 
+`.githooks/pre-commit` runs shellcheck on each shell script that a commit adds or changes, and stops the commit if it finds a problem. Git doesn't turn on a repository's hooks by itself, so run `git config core.hooksPath .githooks` once in each clone. `git commit --no-verify` skips it.
+
 ## License
 
 Copyright 2026 Silent Wolf Labs. Licensed under the [Apache License 2.0](LICENSE).

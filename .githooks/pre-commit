@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Before each commit: runs shellcheck, as CI does, on the shell scripts that the commit adds or changes, and stops the
+# commit if it finds anything. It checks the version of each script in the commit, not the one on disk.
+#
+# Turn it on once in each clone: git config core.hooksPath .githooks
+# Skip it for one commit: git commit --no-verify
+set -euo pipefail
+
+# Shell scripts: *.sh, and the hooks in this folder.
+mapfile -t scripts < <(git diff --cached --name-only --diff-filter=ACMR | grep -E '(\.sh$|^\.githooks/)' || true)
+if [ ${#scripts[@]} -eq 0 ]; then
+    exit 0
+fi
+
+if ! command -v shellcheck > /dev/null; then
+    echo "pre-commit: shellcheck isn't installed (sudo apt install shellcheck). Commit with --no-verify to skip it." >&2
+    exit 1
+fi
+
+# The staged scripts, and every other staged .sh file that one of them might source, in a folder of their own.
+staged=$(mktemp -d)
+trap 'rm -rf "$staged"' EXIT
+git ls-files -z '*.sh' | xargs -0 git checkout-index --prefix="$staged/" --
+git checkout-index --force --prefix="$staged/" -- "${scripts[@]}"
+
+if ! (cd "$staged" && shellcheck -x "${scripts[@]}"); then
+    echo "pre-commit: shellcheck found problems in the scripts above, so nothing was committed." >&2
+    exit 1
+fi
