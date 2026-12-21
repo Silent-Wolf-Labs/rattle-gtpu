@@ -75,6 +75,11 @@ def sizes():
     return out
 
 
+def rattle_proof_seconds():
+    """How long building, and so proving, the decoder without a bug took in research/bugs/prove.py."""
+    return next(x["seconds"] for x in _load("bugs/rattle.json") if x["bug"] == "no bug")
+
+
 def sizes_allowed():
     """How many seconds the size test gave each check."""
     return _load("bugs/sizes.json")["seconds allowed"]

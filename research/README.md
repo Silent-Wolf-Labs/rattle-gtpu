@@ -24,7 +24,7 @@ At the end it prints the results of the full experiment below, which aren't run 
 
 The live speed test is less exact than the recorded one: a screen recorder, heat or a laptop's power settings move it. Quote the recorded numbers, and use the live test to show that they hold on this machine now. Install clang and lld: test 7 then builds C as the recorded study did, with the same flags, and its times match the recorded ones. C (with clang) and Rust then share LLVM's code generator. Rattle has its own O3 backend. Without the same flags, C's times move by up to 1 ns, as the decoder lands elsewhere in memory. Test 7 says how it built C.
 
-Diagrams [Comparison 1](../demo/diagrams/compare-1-same-bugs.png), [Comparison 2](../demo/diagrams/compare-2-95-bugs.png), [Comparison 3](../demo/diagrams/compare-3-model-checkers.png) and [Comparison 4](../demo/diagrams/compare-4-speed.png) show tests 1 to 5, the full experiment, the model checkers and the recorded speed.
+Diagrams [Comparison 1](../demo/diagrams/compare-1-same-bugs.png), [Comparison 2](../demo/diagrams/compare-2-95-bugs.png), [Comparison 3](../demo/diagrams/compare-3-differences.png) and [Comparison 4](../demo/diagrams/compare-4-speed.png) show tests 1 to 5, the full experiment without and with a model checker, how long each check takes as packets get bigger and what else differs, and the recorded speed.
 
 ## The full experiment
 
@@ -81,7 +81,7 @@ So with a spec and a model checker, C and Rust catch every one of these bugs too
   | 24 bytes | 5 s | 37 s | |
   | 48 bytes | 111 s | 146 s | |
   | 96 bytes | gave up after 15 min | gave up after 15 min | |
-  | Any size | | | 26 s to build and prove it all |
+  | Any size | not reached | not reached | 26 s to build and prove it all |
 
   A GTP-U packet can be up to 65,543 bytes. Each of these 95 bugs shows in packets of 24 bytes or fewer, so the limit didn't matter here, but a bug that only shows in larger packets would get past a model checker and not past Rattle.
 - **Rattle's proof reaches the program that runs.** Our programs are built proved, so each executable is the one that Rattle's verified backend made from the proved code. Rattle's threat model, `docs/THREAT_MODEL.md` in its source, says what that still trusts, such as the `rattle` executable itself. CBMC and Kani check the source, and the C or Rust compiler is trusted.

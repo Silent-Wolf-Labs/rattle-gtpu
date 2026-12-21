@@ -49,8 +49,8 @@ Run `tests/ci.sh results` once first. It builds everything, with its own downloa
 | `demo/1-round-trip.sh` | What the Rattle program does: data goes into a 4G packet and a 5G packet, and comes back out of each unchanged | [Background 1](demo/diagrams/background-1-what-it-does.png) |
 | `demo/2-wireshark.sh` | Wireshark, which shares no code with ours, reads the same tunnel, direction and flow. Needs `tshark`. | [Background 2](demo/diagrams/background-2-wireshark.png) |
 | `research/compare.py` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `research/compare.py 3` runs one test. Needs `clang` (or `gcc`) and `rustc`. | [Comparison 1](demo/diagrams/compare-1-same-bugs.png) |
-| | The results of the full 95-bug experiment, recorded earlier | [Comparison 2](demo/diagrams/compare-2-95-bugs.png) |
-| `research/compare.py 6` | C and Rust with a model checker, which catches the bugs too, and how Rattle's proofs differ: built in, for packets of every size. Needs [Kani](https://github.com/model-checking/kani). | [Comparison 3](demo/diagrams/compare-3-model-checkers.png) |
+| | The results of the full 95-bug experiment, recorded earlier: without a model checker, and with one | [Comparison 2](demo/diagrams/compare-2-95-bugs.png) |
+| `research/compare.py 6` | C and Rust with a model checker, which catches the bugs too, and how Rattle's proofs differ: built in, for packets of every size. Needs [Kani](https://github.com/model-checking/kani). | [Comparison 3](demo/diagrams/compare-3-differences.png) |
 | `research/compare.py 7` | How fast each one decodes, and encodes and sends, timed now. The diagram shows the recorded study. | [Comparison 4](demo/diagrams/compare-4-speed.png) |
 
 See [research](research/README.md) for how the comparison was made, and its limits.
@@ -79,7 +79,7 @@ We put the same 95 small bugs, one at a time, in this decoder and in versions of
 
 C and Rust missed the same 10. Each bug was fuzzed for 20 seconds. Fuzzing against a decoder that is known to be right found every bug that compiled, but needs such a decoder. Proofs have a cost too: Rattle also refused 2 of 10 rewrites that didn't change what the code does.
 
-A model checker with the spec, written again in C or Rust, caught the other 10 too. So it is the spec that finds these bugs. What Rattle adds is that its proofs are part of the language, so a program whose proof fails doesn't build, and that they hold for packets of every size, where a model checker looks only at small ones. See [Comparison 3](demo/diagrams/compare-3-model-checkers.png).
+A model checker with the spec, written again in C or Rust, caught the other 10 too. So it is the spec that finds these bugs. What Rattle adds is that its proofs are part of the language, so a program whose proof fails doesn't build, and that they hold for packets of every size, where a model checker looks only at small ones. See [Comparison 2](demo/diagrams/compare-2-95-bugs.png) and [Comparison 3](demo/diagrams/compare-3-differences.png).
 
 This was our own experiment on one small decoder. Its code and results are in [research](research/README.md).
 
@@ -116,3 +116,5 @@ CI runs these for each change, checks the scripts with shellcheck, and runs `res
 ## License
 
 Copyright 2026 Silent Wolf Labs. Licensed under the [Apache License 2.0](LICENSE).
+
+The C and Rust logos in `demo/diagrams/logos/` are not covered by that licence. The C logo is public domain, and the Rust logo is the Rust project's, under CC BY 4.0 and the Rust trademark policy. Sources and credits are in [demo/diagrams/logos/README.md](demo/diagrams/logos/README.md).

@@ -164,8 +164,8 @@ class WhatTheDocsSay(unittest.TestCase):
         for (size, c), (same, rust) in zip(sizes["c"], sizes["rust"]):
             self.assertEqual(size, same)
             self.assertIn(f"  | {size} bytes | {cell(c)} | {cell(rust)} | |", RESEARCH_README)
-        proof = next(x["seconds"] for x in json.loads((RESEARCH / "out/bugs/rattle.json").read_text()) if x["bug"] == "no bug")
-        self.assertIn(f"  | Any size | | | {proof:.0f} s to build and prove it all |", RESEARCH_README)
+        proof = results.rattle_proof_seconds()
+        self.assertIn(f"  | Any size | not reached | not reached | {proof:.0f} s to build and prove it all |", RESEARCH_README)
 
     def test_libraries(self):
         ns = lambda work, kind, who: f"{results.speed(work, kind, who + ' real'):.1f}"

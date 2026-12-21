@@ -205,116 +205,158 @@ def same_bug():
 STAGES = [("Compiler", "#64748B"), ("Our 18 tests", "#93C5FD"), ("20 s of fuzzing", "#C4B5FD"), ("Proofs", GREEN)]
 
 
-def bars():
-    """(language, how many each stage stops, how many get through), from the recorded results."""
-    out = []
-    for name, language in (("C", "c"), ("Rust", "rust")):
-        b = results.bugs(language)
-        out.append((name, [b["compiler"], b["tests"], b["fuzz"], 0], len(b["through"])))
-    r = results.rattle_bugs()
-    return out + [("Rattle", [0, 0, 0, r["refused"]], r["total"] - r["refused"])]
+SHORT = {"20 s of fuzzing": "Fuzzing", "Our 18 tests": "Tests"}
+# Each language's colours, from its logo: one shade for each stage. The model checker's band is striped.
+BRAND = {
+    "C": {"Compiler": "#004482", "Our 18 tests": "#659AD2", "20 s of fuzzing": "#B9D3EE", "Model checker + spec": "#00599C"},
+    "Rust": {"Compiler": "#4A4A48", "Our 18 tests": "#B7643C", "20 s of fuzzing": "#EBC2A6", "Model checker + spec": "#7A3B1E"},
+    "Rattle": {"Proofs": GREEN},
+}
+LOGOS = {"C": HERE / "logos" / "c.png", "Rust": HERE / "logos" / "rust.png"}
+
+
+def dark(color):
+    """Whether white text reads better than dark text on this colour."""
+    r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.5
+
+
+def logo(ax, path, x, y, height):
+    """Draw a logo, centred at (x, y), the given height in chart units (which are square)."""
+    image = plt.imread(path)
+    width = height * image.shape[1] / image.shape[0]
+    ax.imshow(image, extent=(x - width / 2, x + width / 2, y - height / 2, y + height / 2), zorder=5)
+    ax.set_xlim(0, 160); ax.set_ylim(0, 90); ax.set_aspect("auto")
+    return width
 
 
 def bugs():
+    """One chart: for each language, a bar of the 95 bugs for each way of looking for them, stacked by what stopped
+    each bug first, the largest at the bottom, in the language's own colours."""
     total = results.rattle_bugs()["total"]
     fig, ax = canvas(f"Comparison 2: {total} small bugs. How many get through?",
                      "Each is one small change: a number one up or down, an operator swapped, a check deleted. "
                      f"The same {total} in each language.")
-    left, scale, h = 22, 1.08 * 95 / total, 11
-    for i, (lang, stops, through) in enumerate(bars()):
-        y = 52 - i * 17
-        ax.text(left - 2, y + h / 2, lang, ha="right", va="center", fontsize=22, weight="bold", color=INK)
-        x = left
-        for (stage, color), n in zip(STAGES, stops):
-            if not n:
-                continue
-            ax.add_patch(plt.Rectangle((x, y), n * scale, h, fc=color, ec="white", lw=2))
-            if n >= 10:
-                label = f"{stage}: {n}" if stage != "Proofs" else f"Proofs stop all {n} at build time"
-                ax.text(x + n * scale / 2, y + h / 2, label, ha="center", va="center", fontsize=16, weight="bold",
-                        color="white" if stage in ("Compiler", "Proofs") else INK)
-            else:
-                ax.text(x + n * scale / 2, y + h + 1.6, f"{stage}: {n}", ha="center", va="center", fontsize=13,
-                        color=MUTED)
-            x += n * scale
-        if through:
-            ax.add_patch(plt.Rectangle((x, y), through * scale, h, fc=RED, ec="white", lw=2))
-            ax.text(x + through * scale + 2, y + h / 2, f"{through} get through\nand would ship", va="center",
-                    fontsize=17, weight="bold", color=RED, linespacing=1.2)
+    k = results.checkers("c")
+    groups = []
+    for name, language, tool in (("C", "c", "CBMC"), ("Rust", "rust", "Kani")):
+        b, found = results.bugs(language), len(results.checkers(language)["through found"])
+        first = [("Compiler", b["compiler"]), ("Our 18 tests", b["tests"]), ("20 s of fuzzing", b["fuzz"])]
+        groups.append((name, [("Tests and\nfuzzing", first, len(b["through"])),
+                              (f"Then {tool}\nand the spec", first + [(tool, found)], len(b["through"]) - found)]))
+    r = results.rattle_bugs()
+    groups.append(("Rattle", [("Its proofs,\nas it builds", [("Proofs", r["refused"])], r["total"] - r["refused"])]))
+    base, scale, w, GAP = 21, 46 / total, 13, 6
+    ax.plot([8, 152], [base, base], color=MUTED, lw=1.5)
+    ax.plot([8, 152], [base + total * scale] * 2, color=LINE, lw=1.5, ls="--", zorder=0)
+    ax.text(7.5, base + total * scale, f"all {total}", ha="right", va="center", fontsize=12, color=MUTED)
+    for g, (name, bars) in enumerate(groups):
+        center = 31 + g * 50
+        if name in LOGOS:
+            # The logo just left of the name, the pair centred under the group.
+            size, text = 4.8, len(name) * 1.9
+            left_ = center - (size + 1.2 + text) / 2
+            logo(ax, LOGOS[name], left_ + size / 2, 10.5, size)
+            ax.text(left_ + size + 1.2, 10.5, name, ha="left", va="center", fontsize=22, weight="bold", color=INK)
         else:
-            ax.text(x + 2, y + h / 2, "0 get through", va="center", fontsize=17, weight="bold", color=GREEN)
+            ax.text(center, 10.5, name, ha="center", va="center", fontsize=22, weight="bold", color=BLUE)
+        for b_, (label, parts, through) in enumerate(bars):
+            left = center - (len(bars) * w + (len(bars) - 1) * GAP) / 2 + b_ * (w + GAP)
+            # The stages that caught bugs, the largest at the bottom.
+            y, side = base, []
+            for stage, n in sorted((p_ for p_ in parts if p_[1]), key=lambda p_: -p_[1]):
+                checker = stage in ("CBMC", "Kani")
+                color = BRAND[name]["Model checker + spec" if checker else stage]
+                ax.add_patch(plt.Rectangle((left, y), w, n * scale, fc=color, ec="white", lw=1.5, hatch="//" if checker else None))
+                if n * scale >= 4:
+                    if checker:
+                        # A solid patch behind the words, so the stripes don't run through them.
+                        ax.add_patch(plt.Rectangle((left + 1, y + n * scale / 2 - 1.5), w - 2, 3, fc=color, ec="none"))
+                    tall = n * scale >= 9
+                    ax.text(left + w / 2, y + n * scale / 2, f"{SHORT.get(stage, stage)}{chr(10) if tall else ': '}{n}",
+                            ha="center", va="center", fontsize=17 if tall else 13, weight="bold", linespacing=1.2,
+                            color="white" if dark(color) else INK)
+                else:
+                    side.append((y + n * scale / 2, f"{SHORT.get(stage, stage)}: {n}"))
+                y += n * scale
+            # Numbers too small to fit go beside the bar, on the outer side of its group.
+            # Spread apart, so that labels of neighbouring thin segments don't overlap.
+            out, last = b_ == 0, None
+            for at, text in sorted(side, reverse=True):
+                at = at if last is None else min(at, last - 2.3)
+                last = at
+                ax.text(left - 0.8 if out else left + w + 0.8, at, text, ha="right" if out else "left", va="center",
+                        fontsize=11.5, weight="bold", color=MUTED)
+            ax.text(left + w / 2, base + total * scale + 1.2, f"{total - through} / {total}\ncaught", ha="center", va="bottom", fontsize=17,
+                    weight="bold", color=RED if through else GREEN, linespacing=1.05)
+            ax.text(left + w / 2, base - 3.4, label, ha="center", va="center", fontsize=12.5, color=MUTED, linespacing=1.15)
     missed = [results.bugs(language)["through"] for language in ("c", "rust")]
     same = "the same " if sorted(missed[0]) == sorted(missed[1]) else ""
-    ax.text(6, 11, f"C and Rust miss {same}{len(missed[0])}, such as changing 64 to 65 (test 5 in comparison 1).",
-            fontsize=16, color=INK)
     h_ = results.harmless()
-    ax.text(6, 5.5, f"The cost: Rattle also refused {len(h_['refused'])} of {h_['total']} rewrites that didn't change "
-            "what the code does.", fontsize=16, color=INK)
+    ax.text(6, 5.2, f"With tests and fuzzing, C and Rust miss {same}{len(missed[0])}, such as 64 to 65 (comparison 1, test 5). "
+            f"A model checker with the spec catches them, up to {k['max bytes']} bytes.", fontsize=13, color=INK)
+    ax.text(6, 2, f"Comparison 3 shows how Rattle still differs. Rattle also refused {len(h_['refused'])} of {h_['total']} "
+            "rewrites that didn't change what the code does.", fontsize=13, color=INK)
     save(fig, "compare-2-95-bugs.png")
 
 
-def checker_sizes(language):
-    """What a model checker managed, from out/bugs/sizes.json, in two lines."""
-    tried = results.sizes()[language]
-    took = lambda seconds: f"{seconds / 60:.0f} min" if seconds >= 120 else f"{seconds:.0f} s"
-    said = [f"{size} bytes: {took(seconds)}" if seconds is not None else
-            f"{size} bytes: gave up after {results.sizes_allowed() // 60} min" for size, seconds in tried]
-    said[0] = "Up to " + said[0]
-    said[1:2] = [said[1].replace(" bytes", "")] if len(said) > 2 else said[1:2]
-    return ", ".join(said[:2]) + ("\n" + ", ".join(said[2:]) if said[2:] else "")
-
-
 def checkers_():
-    c, rust = results.checkers("c"), results.checkers("rust")
-    fig, ax = canvas("Comparison 3: Add a model checker. What is different?",
-                     f"CBMC for C and Kani for Rust try every input up to {c['max bytes']} bytes, against the spec written "
-                     "again in C and Rust.")
-    left, scale, h = 22, 1.08, 7
-    rows = []
-    for name, language, k in (("C", "c", c), ("Rust", "rust", rust)):
-        b = results.bugs(language)
-        rows.append((name, [("Compiler, tests and fuzzing", b["caught"], "#93C5FD"),
-                            (f"{'CBMC' if language == 'c' else 'Kani'} + spec", b["total"] - b["caught"], AMBER_BG)],
-                     b["total"] - b["caught"] - len(k["through found"])))
-    r = results.rattle_bugs()
-    rows.append(("Rattle", [("Proofs, as it builds", r["refused"], GREEN)], r["total"] - r["refused"]))
-    for i, (name, parts, through) in enumerate(rows):
-        y = 60 - i * 9.5
-        ax.text(left - 2, y + h / 2, name, ha="right", va="center", fontsize=20, weight="bold", color=INK)
-        x = left
-        for label, n, color in parts:
-            ax.add_patch(plt.Rectangle((x, y), n * scale, h, fc=color, ec="white", lw=2))
-            if n >= 20:
-                ax.text(x + n * scale / 2, y + h / 2, f"{label}: {n}", ha="center", va="center", fontsize=14,
-                        weight="bold", color="white" if color == GREEN else INK)
+    """Bars: how long C's and Rust's model checkers took to check the correct decoder, for each size of packet up to
+    which they looked, and how long Rattle took to build it and prove it for every size. Then what else differs."""
+    k = results.checkers("c")
+    sizes, allowed, proof = results.sizes(), results.sizes_allowed(), results.rattle_proof_seconds()
+    fig, ax = canvas("Comparison 3: All three catch every bug. What's different?",
+                     "Time to check the correct decoder against the spec, for every possible packet up to each size.")
+    base, top = 29, 66
+    scale = (top - base) / allowed
+    ax.plot([8, 152], [base, base], color=MUTED, lw=1.5)
+    ax.plot([8, 152], [top, top], color=LINE, lw=1.5, ls="--", zorder=0)
+    ax.text(7.5, top, f"{allowed // 60} min", ha="right", va="center", fontsize=12, color=MUTED)
+    ax.text(7.5, base, "0", ha="right", va="center", fontsize=12, color=MUTED)
+    w, gap = 8.5, 2.5
+    groups = [(name, [(f"{size} bytes", seconds) for size, seconds in sizes[language]]
+                    + [(f"Any size over\n{sizes[language][-1][0]} bytes", "can't")])
+              for name, language in (("C", "c"), ("Rust", "rust"))]
+    groups.append(("Rattle", [("Every size,\nat once", proof)]))
+    for g, (name, bars) in enumerate(groups):
+        center = 33 + g * 50
+        main = BRAND[name]["Our 18 tests" if name != "Rattle" else "Proofs"]
+        edge = BRAND[name]["Compiler"] if name != "Rattle" else GREEN
+        if name in LOGOS:
+            size, text = 4.8, len(name) * 1.9
+            left_ = center - (size + 1.2 + text) / 2
+            logo(ax, LOGOS[name], left_ + size / 2, 19.5, size)
+            ax.text(left_ + size + 1.2, 19.5, name, ha="left", va="center", fontsize=22, weight="bold", color=INK)
+        else:
+            ax.text(center, 19.5, name, ha="center", va="center", fontsize=22, weight="bold", color=BLUE)
+        for b, (label, seconds) in enumerate(bars):
+            left = center - (len(bars) * w + (len(bars) - 1) * gap) / 2 + b * (w + gap)
+            ax.text(left + w / 2, base - 3, label, ha="center", va="center", fontsize=12.5, color=MUTED, linespacing=1.15)
+            if seconds == "can't":
+                ax.text(left + w / 2, base + 2.5, "can't", ha="center", va="center", fontsize=15, weight="bold", color=RED)
+            elif seconds is None:
+                # It ran out of time: a bar to the limit, striped, with an arrow for the time it would still need.
+                ax.add_patch(plt.Rectangle((left, base), w, top - base, fc=main, ec=edge, lw=1.5, hatch="//"))
+                ax.annotate("", (left + w / 2, top + 3.4), (left + w / 2, top + 0.4),
+                            arrowprops=dict(arrowstyle="-|>", color=RED, lw=2.5, mutation_scale=22))
+                ax.text(left + w / 2, top + 6.3, f"gave up after {allowed // 60} min", ha="center", va="center", fontsize=14, weight="bold", color=RED)
             else:
-                ax.text(x + n * scale, y + h + 1.4, f"then {label}: {n}", ha="right", va="center", fontsize=13,
-                        weight="bold", color=AMBER)
-            x += n * scale
-        ax.text(x + 2, y + h / 2, f"{through} get through", va="center", fontsize=16, weight="bold",
-                color=GREEN if not through else RED)
-    ax.text(6, 35, "All three catch every bug. The difference is in how:", fontsize=16, weight="bold", color=INK)
-    cols = [("C", 52), ("Rust", 86), ("Rattle", 120)]
-    for name, x in cols:
-        ax.text(x + 16, 30.5, name, ha="center", va="center", fontsize=15, weight="bold", color=BLUE if name == "Rattle" else INK)
-    table = [
-        ("What you add", ["CBMC, a harness, and the\nspec written again in C", "Kani, a harness, and the\nspec written again in Rust",
-                          "Nothing more: the spec\nis part of the code"]),
-        ("Which packets", [checker_sizes("c"), checker_sizes("rust"), "Every packet, of any size"]),
-        ("Can it be skipped?", ["Yes: a separate tool,\nrun only if someone does", "Yes: a separate tool,\nrun only if someone does",
-                                "No: if a proof fails,\nthere is no program"]),
-        ("What is checked", ["The source; the compiler\nis trusted", "The source; the compiler\nis trusted",
-                             "The program that ships,\nby the verified backend"]),
+                ax.add_patch(plt.Rectangle((left, base), w, seconds * scale, fc=main, ec="none"))
+                ax.text(left + w / 2, base + seconds * scale + 1.8, f"{seconds:.0f} s", ha="center", va="center",
+                        fontsize=16, weight="bold", color=GREEN if name == "Rattle" else INK)
+    lines = [
+        ("Set-up:", "C and Rust need a separate tool, a test harness, and the rules written a second time. "
+                    "In Rattle, the rules are part of the code."),
+        ("Skipping:", "The model checker runs only if someone runs it. Rattle builds no program unless every proof passes."),
+        ("What's checked:", "CBMC and Kani check the source and trust the compiler. Rattle's proofs cover the program that ships."),
+        ("Note:", f"All 95 bugs show in packets of {k['max bytes']} bytes or fewer, so the limit didn't matter here. "
+                  f"Rattle's {proof:.0f} s includes building it."),
     ]
-    rh = 6.2
-    for i, (label, cells) in enumerate(table):
-        y = 26.5 - (i + 1) * rh
-        box(ax, 6, y + 0.3, 148, rh - 0.6, GREY_BG if i % 2 else "#F8FAFC", radius=0.8)
-        ax.text(8, y + rh / 2, label, va="center", fontsize=14, weight="bold", color=INK)
-        for (name, x), cell in zip(cols, cells):
-            ax.text(x + 16, y + rh / 2, cell, ha="center", va="center", fontsize=12, linespacing=1.15,
-                    weight="bold" if name == "Rattle" else "normal", color=GREEN if name == "Rattle" else INK)
-    save(fig, "compare-3-model-checkers.png")
+    for i, (lead, text) in enumerate(lines):
+        y = 11.5 - i * 3.2
+        ax.text(6, y, lead, fontsize=13, weight="bold", color=INK, va="center")
+        ax.text(24, y, text, fontsize=13, color=INK if i < 3 else MUTED, va="center")
+    save(fig, "compare-3-differences.png")
 
 
 LANGS = [("C", "#334155"), ("Rust", "#94A3B8"), ("Rattle", BLUE)]
