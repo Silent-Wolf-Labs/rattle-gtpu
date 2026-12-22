@@ -1,6 +1,19 @@
 # rattle-gtpu
 
-An experimental, unofficial encoder and decoder for GTP-U, written in [Rattle](https://github.com/anthropics/rattle) with proofs. GTP-U is the tunnel that carries each phone's data between the base station and the core, in both 4G and 5G. This project is not made or endorsed by Anthropic, and it isn't for production use.
+A research demo that compares [Rattle](https://github.com/anthropics/rattle), Anthropic's language with built-in proofs, with C and Rust. The example is a small encoder and decoder for GTP-U, the tunnel that carries each phone's data between the base station and the core, in both 4G and 5G.
+
+We wrote the encoder and decoder from scratch in Rattle, with proofs, and then matching versions in C and Rust. The comparison asks two things:
+
+- [Would tests have been enough?](#would-tests-have-been-enough) We put the same 95 small bugs in the decoder in each language, and counted how many were caught.
+- [Is it slower?](#is-it-slower) We timed all three.
+
+[Demos](#demos) shows how to run it yourself, and [research](research/README.md) has the code, the results and their limits.
+
+This project is experimental and unofficial. It is not made or endorsed by Anthropic, and it isn't for production use.
+
+## What the programs do
+
+`gtpuencode` puts data in a GTP-U packet:
 
 ```
 $ printf hello | gtpuencode 305419896 | xxd
