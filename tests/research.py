@@ -115,6 +115,15 @@ class TheModelCheckers(unittest.TestCase):
         for language in ("c", "rust"):
             self.assertTrue(results.checkers(language)["control passed"], language)
 
+    def test_every_size(self):
+        recorded = json.loads((RESEARCH / "bugs/results/every_size.json").read_text())["results"]
+        for language in ("c", "rust"):
+            names = sorted(x["bug"] for x in recorded if x["language"] == language)
+            self.assertEqual(names, sorted(["no bug", *made(language)]), language)
+            got = results.every_size(language)
+            self.assertTrue(got["control passed"], language)
+            self.assertEqual(got["found"], got["built"], language)
+
     def test_the_sizes_tried_grow_until_one_gives_up(self):
         for language, tried in results.sizes().items():
             sizes = [size for size, _ in tried]
@@ -191,7 +200,7 @@ class WhatTheDocsSay(unittest.TestCase):
         self.assertIn(f"all three take about {round(min(send), -1):,.0f} ns", README)
         self.assertLess(max(send) / min(send), 1.01, "the docs say transmitting takes the same time within 1%")
         self.assertIn(
-            f"Decoding a 4G packet takes {ns('dec', '4g', 'rattle')} ns in Rattle, {ns('dec', '4g', 'c')} ns in C "
+            f"decoding a 4G packet takes {ns('dec', '4g', 'rattle')} ns in Rattle, {ns('dec', '4g', 'c')} ns in C "
             f"and {ns('dec', '4g', 'rust')} ns in Rust",
             README,
         )
@@ -220,6 +229,16 @@ class WhatTheDocsSay(unittest.TestCase):
                 "rattle",
                 "the README says Rattle is the slowest to encode",
             )
+
+    def test_every_kind_of_traffic(self):
+        kinds = {tuple(cell[:3]) for cell in results.load("speed", "speed.json")}
+        works = (("dec", "4g"), ("dec", "5g"), ("enc", "4g"), ("enc", "5g"), ("send", "5g"))
+        for traffic in {traffic for _, _, traffic in kinds}:
+            cells = []
+            for work, kind in works:
+                times = [results.speed(work, kind, f"{lang} same", traffic) for lang in results.LANGUAGES]
+                cells.append(" / ".join(f"{t:,.0f}" if work == "send" else f"{t:.1f}" for t in times))
+            self.assertIn(f"| {' | '.join(cells)} |", SPEED_README, traffic)
 
     def test_model_checkers(self):
         c, rust = results.checkers("c"), results.checkers("rust")
@@ -260,10 +279,18 @@ class WhatTheDocsSay(unittest.TestCase):
 
         for (size, c), (same, rust) in zip(sizes["c"], sizes["rust"], strict=True):
             self.assertEqual(size, same)
-            self.assertIn(f"  | {size} bytes | {cell(c)} | {cell(rust)} | |", BUGS_README)
+            self.assertIn(f"  | {size} bytes, no loop rule | {cell(c)} | {cell(rust)} | |", BUGS_README)
+        c, rust = (results.every_size(language) for language in ("c", "rust"))
         proof = results.rattle_proof_seconds()
         self.assertIn(
-            f"  | Any size | not reached | not reached | {proof:.0f} s to build and prove it all |", BUGS_README
+            f"  | Every size, with a loop rule | {cell(c['seconds'])} | {cell(rust['seconds'])} | "
+            f"{proof:.0f} s to build and prove it all |",
+            BUGS_README,
+        )
+        self.assertIn(
+            f"they also caught {c['found']} of {c['built']} bugs in C and {rust['found']} of the {rust['built']} that "
+            "build in Rust",
+            BUGS_README,
         )
 
     def test_libraries(self):

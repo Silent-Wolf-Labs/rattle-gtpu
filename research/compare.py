@@ -278,7 +278,8 @@ def checker_test():
                 (GREEN if safety["found"] else RED, f"Crashes only: {said(safety)} ({safety['seconds']:.0f} s)"),
                 (GREEN if spec["found"] else RED, f"With the spec: {said(spec)} ({spec['seconds']:.0f} s)"),
                 (PLAIN, ""),
-                (YELLOW, f"Packets up to {checkers.MAX} bytes"),
+                (YELLOW, f"Packets up to {checkers.MAX} bytes, or"),
+                (YELLOW, "any size with a loop rule"),
                 (YELLOW, "Run separately, if chosen"),
             ]
         )
@@ -293,7 +294,8 @@ def checker_test():
             refused,
             (GREEN, "(the proof fails)"),
             (PLAIN, ""),
-            (GREEN, "Every packet, any size"),
+            (GREEN, "Packets of any size, with"),
+            (GREEN, "a loop rule"),
             (GREEN, "Part of every build"),
         ]
     )

@@ -23,6 +23,7 @@ Everything that is only for this experiment is in this folder. It also uses the 
 | `checkers/spec.c`, `checkers/spec.rs` | `gtpu/specs/Lib.antt`'s `decode`, written again in C and Rust, rule by rule |
 | `checkers/cbmc.c` | What CBMC checks in C: safety, then the spec, for every input up to a size. Kani's checks are at the end of `checkers/spec.rs`. |
 | `checkers/checkers.py` | Gives each bug to CBMC and Kani. Writes `results/checkers.json`. |
+| `checkers/every_size.py`, `every_size.c`, `every_size.rs`, `loop_rule.h` | Give both a rule for the decoder's loop, so that they check packets of every size, and give them each bug again. Writes `results/every_size.json`. |
 | `checkers/sizes.py` | Times both on the decoders without a bug, for larger and larger packets, until one gives up. Writes `results/sizes.json`. |
 | `results/` | The recorded results. `baseline.json` is only a quick check of the set-up. |
 
@@ -62,7 +63,7 @@ python3 research/bugs/prove.py research/bugs/results/rattle.json "${pairs[@]}"
 podman stop gtpu-prove-{1..4}
 ```
 
-The model checkers, which need Kani: `research/bugs/checkers/checkers.py`, then `research/bugs/checkers/sizes.py`.
+The model checkers, which need Kani: `research/bugs/checkers/checkers.py`, then `research/bugs/checkers/sizes.py` and `research/bugs/checkers/every_size.py`.
 
 Then `research/bugs/examples.py` and `research/bugs/list.py`, to bring `BUGS.md` up to date.
 
@@ -80,18 +81,18 @@ Tests and fuzzing are what most C and Rust code gets. To be fair, we also gave C
 So with a spec and a model checker, C and Rust catch every one of these bugs too. It is the spec that finds them, and Rattle needs one as well. What differs is how:
 
 - **In Rattle, the proofs are part of the language.** A program whose proof fails doesn't build. CBMC and Kani are separate tools, with a harness and the spec written in C or Rust, and they find nothing unless someone runs them. Rattle needs its spec too, and proofs written by hand: 112 lines of spec and 109 of proofs here.
-- **Rattle's proof holds for packets of every size.** A model checker looks at packets up to a size, and its time grows fast with that size (`checkers/sizes.py`, on the decoders without a bug):
+- **All three can check packets of every size, with a rule for the loop.** Rattle's proof needs one. For CBMC and Kani it is optional, and without it their time grows fast with the size of packet (on the decoders without a bug):
 
   | Packets up to | CBMC (C) | Kani (Rust) | Rattle |
   |---|---|---|---|
-  | 24 bytes | 5 s | 37 s | |
-  | 48 bytes | 111 s | 146 s | |
-  | 96 bytes | gave up after 15 min | gave up after 15 min | |
-  | Any size | not reached | not reached | 26 s to build and prove it all |
+  | 24 bytes, no loop rule | 5 s | 37 s | |
+  | 48 bytes, no loop rule | 111 s | 146 s | |
+  | 96 bytes, no loop rule | gave up after 15 min | gave up after 15 min | |
+  | Every size, with a loop rule | 23 s | 20 s | 26 s to build and prove it all |
 
-  The decoder reads extensions in a loop, and a bigger packet can go around it more times. CBMC and Kani copy out every turn that the loop could take, and solve all the copies together, so the work grows fast with the size. In Rattle, we wrote a rule that must hold on every turn (`gtpu/proofs/Invariants.antt`), and Rattle proves that one turn, any turn, keeps it true. That covers any number of turns, so any size of packet.
+  The decoder reads extensions in a loop, and a bigger packet can go around it more times. Without a rule, CBMC and Kani copy out every turn that the loop could take, and solve all the copies together. With one, a tool proves that one turn, any turn, keeps the rule true, which covers any number of turns. The rule is the same in all three: at the start of each turn, the decoder and the spec are at the same place in the packet and know the same (`gtpu/proofs/Invariants.antt`, `checkers/loop_rule.h` and `checkers/every_size.rs`). With it, they also caught 95 of 95 bugs in C and 94 of the 94 that build in Rust.
 
-  Rattle's 26 s builds our code and proves it, using Rattle's saved proofs of its own library. Proving that library too takes a few minutes and about 9 GB of memory, once.
+  The rule is work in each: `loop_rule.h` and `every_size.c` are 90 lines and `every_size.rs` is 127, besides the spec. Rattle's 109 lines of proofs also cover the encoder and the round trip. Loop rules are still an unstable feature in Kani, and we had to lower its limit on objects in memory for the check to fit in 16 GB. If the limit were too low, the check would stop with an error.
 
-  A GTP-U packet can be up to 65,543 bytes. Each of these 95 bugs shows in packets of 24 bytes or fewer, so the limit didn't matter here, but a bug that only shows in larger packets would get past a model checker and not past Rattle.
+  The times aren't exactly like for like. Rattle's 26 s builds our code and proves the encoder too, using Rattle's saved proofs of its own library. Proving that library takes a few minutes and about 9 GB of memory, once.
 - **Rattle's proof reaches the program that runs.** Our programs are built proved, so each executable is the one that Rattle's verified backend made from the proved code. Rattle's threat model, `docs/THREAT_MODEL.md` in its source, says what that still trusts, such as the `rattle` executable itself. CBMC and Kani check the source, and the C or Rust compiler is trusted.

@@ -31,7 +31,7 @@ At the end it prints the results of the full experiment below, which aren't run 
 
 The live speed test is less exact than the recorded one: a screen recorder, heat or a laptop's power settings move it. Quote the recorded numbers, and use the live test to show that they hold on this machine now. Install clang and lld: test 7 then builds C as the recorded study did, with the same flags, and its times match the recorded ones. C (with clang) and Rust then share LLVM's code generator. Rattle has its own O3 backend. Without the same flags, C's times move by up to 1 ns, as the decoder lands elsewhere in memory. Test 7 says how it built C.
 
-The diagrams [Same bugs](../demo/diagrams/compare-1-same-bugs.png), [95 bugs](../demo/diagrams/compare-2-95-bugs.png), [Packet sizes](../demo/diagrams/compare-3-differences.png) and [Speed](../demo/diagrams/compare-4-speed.png) show who stops the bugs in tests 3 to 5, the full experiment without and with a model checker, how long each check takes as packets get bigger and why, and the recorded speed.
+The diagrams [Same bugs](../demo/diagrams/compare-1-same-bugs.png), [95 bugs](../demo/diagrams/compare-2-95-bugs.png), [Packet sizes](../demo/diagrams/compare-3-differences.png) and [Speed](../demo/diagrams/compare-4-speed.png) show who stops the bugs in tests 3 to 5, the full experiment without and with a model checker, how long each takes to check packets of every size, given a rule for the loop, and the recorded speed.
 
 ## The full experiment
 
@@ -40,9 +40,9 @@ The diagrams [Same bugs](../demo/diagrams/compare-1-same-bugs.png), [95 bugs](..
 | Bugs refused by the compiler | 5 of 95 | 3 of 95 | 95 of 95 (94 by a proof, 1 by the type check) |
 | Bugs caught with tests and 20 s of fuzzing | 85 of 95 | 85 of 95 | |
 | Bugs caught by a model checker and the spec, for packets up to 24 bytes | 95 of 95 (CBMC) | 95 of 95 (Kani, and the compiler for 1) | |
-| Time to decode a 4G / 5G packet | 1.8 / 3.6 ns | 1.4 / 3.4 ns | 2.2 / 3.6 ns |
-| Time to encode a 4G / 5G packet | 7.9 / 8.2 ns | 7.3 / 7.7 ns | 9.3 / 9.6 ns |
-| Time to encode a 5G packet and transmit it over loopback, back to this machine | 2,142 ns | 2,145 ns | 2,149 ns |
+| Time to decode a 4G / 5G packet | 1.6 / 3.6 ns | 1.4 / 3.4 ns | 2.3 / 3.6 ns |
+| Time to encode a 4G / 5G packet | 7.9 / 8.4 ns | 7.3 / 7.7 ns | 9.3 / 9.6 ns |
+| Time to encode a 5G packet and transmit it over loopback, back to this machine | 2,132 ns | 2,131 ns | 2,136 ns |
 
 The recorded results are in each experiment's `results/`. `results.py` counts them, and `compare.py`, `bugs/report.py`, `bugs/BUGS.md`, the diagrams and `tests/research.py` all use it, so no number is typed in twice. `tests/research.py` checks each number that this README and the main one state.
 
@@ -62,4 +62,4 @@ The Rattle encoder and decoder are in [`../gtpu`](../gtpu), as the programs that
 
 ## Limits
 
-It's one small decoder, and the bugs are mechanical changes, not bugs that people really wrote. The proofs show that the code matches our spec, not that the spec is right. We wrote the C and Rust versions of the spec ourselves, from Rattle's. We gave CBMC and Kani a size limit, as they are most often used. Both can also prove a decoder for every size if a person writes loop contracts, extra hints for each loop, and we didn't try that. The timings are from one machine.
+It's one small decoder, and the bugs are mechanical changes, not bugs that people really wrote. The proofs show that the code matches our spec, not that the spec is right. We wrote the C and Rust versions of the spec ourselves, from Rattle's. The table gives CBMC and Kani a size limit, as they are most often used. With a rule for the loop, which we also wrote, they check every size, as Rattle does: see [the bugs](bugs/README.md#with-a-model-checker). The timings are from one machine.

@@ -410,121 +410,28 @@ def bugs():
 
 
 def checkers_():
-    """Bars: how long C's and Rust's model checkers took to check the correct decoder, for each size of packet up to
-    which they looked, and how long Rattle took to build it and prove it for every size. Then why."""
-    k = results.checkers("c")
-    sizes, allowed, proof = results.sizes(), results.sizes_allowed(), results.rattle_proof_seconds()
+    """Bars: how long each took to check the correct decoder for packets of every size, given a rule for its loop."""
     fig, ax = canvas(
-        "Which packet sizes can each one check?",
-        "Time to check the bug-free decoder. C and Rust use separate tools, called model checkers. "
-        "Rattle uses its own proofs.",
+        "With a proper spec, all three can check every GTP-U packet size",
+        "Time to check one decoder on every 4G and 5G packet, up to the maximum of 65,543 bytes. "
+        "Rattle's includes the build.",
     )
-    base, top = 41, 64
-    scale = (top - base) / allowed
+    base, w, scale = 23, 22, 1.65
     ax.plot([8, 152], [base, base], color=MUTED, lw=1.5)
-    ax.plot([8, 152], [top, top], color=LINE, lw=1.5, ls="--", zorder=0)
-    ax.text(7.5, top, f"{allowed // 60} min", ha="right", va="center", fontsize=12, color=MUTED)
-    ax.text(7.5, base, "0", ha="right", va="center", fontsize=12, color=MUTED)
-    w, gap = 8.5, 2.5
-    tools = {"C": "CBMC model checker", "Rust": "Kani model checker", "Rattle": "built-in proofs"}
-    groups = [
+    for g, (name, tool, seconds) in enumerate(
         (
-            name,
-            [(f"{size} bytes", seconds) for size, seconds in sizes[language]]
-            + [(f"Any size over\n{sizes[language][-1][0]} bytes", "not reached")],
+            ("C", "CBMC model checker", results.every_size("c")["seconds"]),
+            ("Rust", "Kani model checker", results.every_size("rust")["seconds"]),
+            ("Rattle", "built-in proofs", results.rattle_proof_seconds()),
         )
-        for name, language in (("C", "c"), ("Rust", "rust"))
-    ]
-    groups.append(("Rattle", [("Every size,\nat once", proof)]))
-    for g, (name, bars) in enumerate(groups):
-        center = 33 + g * 50
-        main = BRAND[name]["Our 18 tests" if name != "Rattle" else "Proofs"]
-        edge = BRAND[name]["Compiler"] if name != "Rattle" else GREEN
-        lang_name(ax, name, center, 32.3)
-        ax.text(center, 28.2, tools[name], ha="center", va="center", fontsize=14, weight="bold", color=MUTED)
-        for b, (label, seconds) in enumerate(bars):
-            left = center - (len(bars) * w + (len(bars) - 1) * gap) / 2 + b * (w + gap)
-            ax.text(
-                left + w / 2, base - 3, label, ha="center", va="center", fontsize=12.5, color=MUTED, linespacing=1.15
-            )
-            if seconds == "not reached":
-                ax.text(
-                    left + w / 2,
-                    base + 2.5,
-                    "not\nreached",
-                    linespacing=1.1,
-                    ha="center",
-                    va="center",
-                    fontsize=15,
-                    weight="bold",
-                    color=RED,
-                )
-            elif seconds is None:
-                # It ran out of time: a bar to the limit, striped, with an arrow for the time it would still need.
-                ax.add_patch(plt.Rectangle((left, base), w, top - base, fc=main, ec=edge, lw=1.5, hatch="//"))
-                ax.annotate(
-                    "",
-                    (left + w / 2, top + 3.4),
-                    (left + w / 2, top + 0.4),
-                    arrowprops={"arrowstyle": "-|>", "color": RED, "lw": 2.5, "mutation_scale": 22},
-                )
-                ax.text(
-                    left + w / 2,
-                    top + 5.6,
-                    f"gave up after {allowed // 60} min",
-                    ha="center",
-                    va="center",
-                    fontsize=14,
-                    weight="bold",
-                    color=RED,
-                )
-            else:
-                ax.add_patch(plt.Rectangle((left, base), w, seconds * scale, fc=main, ec="none"))
-                ax.text(
-                    left + w / 2,
-                    base + seconds * scale + 1.8,
-                    f"{seconds:.0f} s",
-                    ha="center",
-                    va="center",
-                    fontsize=16,
-                    weight="bold",
-                    color=GREEN if name == "Rattle" else INK,
-                )
-    proofs = sum(len(x.read_text().splitlines()) for x in (HERE.parent.parent / "gtpu/proofs").glob("*.antt"))
-    for x, fill, edge, title, text in (
-        (
-            6,
-            GREY_BG,
-            LINE,
-            "Why the model checkers run out of time",
-            "They check every possible packet, up to a size we pick.\n"
-            "The decoder has a loop, and a bigger packet can go around it\n"
-            "more times. The tool copies out every turn and solves them\n"
-            "all together, so the work grows fast with the size.",
-        ),
-        (
-            81.5,
-            GREEN_BG,
-            GREEN,
-            "Why packet size doesn't matter to Rattle",
-            "We wrote a rule that must hold on every turn of the loop.\n"
-            "Rattle proves that one turn, any turn, keeps it true. So it holds\n"
-            "for any number of turns, and any size of packet.\n"
-            f"The cost: people write the rule and proofs, {proofs} lines here.",
-        ),
     ):
-        box(ax, x, 6.6, 72.5, 18.4, fill, edge)
-        ax.text(x + 2.5, 22, title, va="center", fontsize=16, weight="bold", color=INK)
-        ax.text(x + 2.5, 13.4, text, va="center", fontsize=13.5, color=INK, linespacing=1.5)
-    for y, text in (
-        (
-            4,
-            f"All {k['total']} bugs show in packets of {k['max bytes']} bytes or fewer, so all three caught them. "
-            "Model checkers can cover every size too, with extra hand-written rules. We didn't try that.",
-        ),
-        (1.6, f"Rattle's {proof:.0f} s includes the build, and reuses saved proofs of Rattle's own library."),
-    ):
-        ax.text(6, y, text, va="center", fontsize=12, color=MUTED)
+        x = 30 + g * 50
+        ax.add_patch(plt.Rectangle((x - w / 2, base), w, seconds * scale, fc=LANG[name], ec="none"))
+        ink = GREEN if name == "Rattle" else INK
+        y = base + seconds * scale + 2.6
+        ax.text(x, y, f"{seconds:.0f} s", ha="center", va="center", fontsize=24, weight="bold", color=ink)
+        lang_name(ax, name, x, 17)
+        ax.text(x, 11.5, tool, ha="center", va="center", fontsize=15, weight="bold", color=MUTED)
     save(fig, "compare-3-differences.png")
 
 
@@ -534,9 +441,9 @@ LIGHT = {"C": "#8FB8DE", "Rust": "#E3B499", "Rattle": "#8CCBA0"}
 
 
 def speed():
-    """From research/speed/results/speed.json: the median of 25 runs. Three charts, each with its own scale: decoding
-    and encoding on the mixed traffic of research/speed/traffic.py, and encoding then transmitting voice-sized packets
-    over loopback."""
+    """From research/speed/results/speed.json: the median of 25 runs. Four charts, each with its own scale: decoding
+    the mixed traffic of research/speed/traffic.py, encoding 5G packets of several kinds of traffic, the biggest kind on
+    a scale of its own, and encoding then transmitting voice-sized packets over loopback."""
     ns = results.speed
     fig, ax = canvas(
         "Is Rattle slower?",
@@ -546,43 +453,57 @@ def speed():
     def time(work, kind, lang, traffic="mixed"):
         return ns(work, kind, f"{lang.lower()} same", traffic)
 
+    # Each: title, what is under it, (label, work, kind, traffic) for each group of bars, the scale's top, how to write
+    # a number, where it starts and ends, and how wide a bar and a gap are.
     panels = [
         (
             "Decode one packet",
-            "mixed traffic",
+            "ns, mixed traffic",
             [("4G", "dec", "4g", "mixed"), ("5G", "dec", "5g", "mixed")],
             4,
             "{:.1f}",
+            (6, 36),
+            (3.9, 0.4),
         ),
         (
-            "Encode one packet",
-            "mixed traffic",
-            [("4G", "enc", "4g", "mixed"), ("5G", "enc", "5g", "mixed")],
-            11,
+            "Encode one 5G packet, by kind of traffic",
+            "ns, with the size of the data in each packet",
+            [
+                ("Acks\n40 bytes", "enc", "5g", "ack"),
+                ("Voice\n60 to 80", "enc", "5g", "voice"),
+                ("Mixed\n64 to 1,400", "enc", "5g", "mixed"),
+                ("Video\n1,400", "enc", "5g", "video"),
+            ],
+            20,
             "{:.1f}",
+            (40, 94),
+            (3.7, 0.4),
         ),
+        ("", "ns, own scale", [("Jumbo\n8,900", "enc", "5g", "jumbo")], 125, "{:.0f}", (97, 112), (3.9, 0.4)),
         (
-            "Encode, then transmit over loopback",
-            "voice-sized 5G packets",
-            [("5G", "send", "5g", "voice")],
+            "Encode, then transmit",
+            "ns, voice-sized 5G, over loopback",
+            [("Voice\n60 to 80 bytes", "send", "5g", "voice")],
             2400,
             "{:,.0f}",
+            (116, 154),
+            (7.8, 0.9),
         ),
     ]
     base, height, shares = 15, 46, []
-    for p, (title, traffic, groups, top, fmt) in enumerate(panels):
-        # One group of bars gets wider ones, so that its longer numbers fit over them.
-        w, gap = (4.6, 0.6) if len(groups) > 1 else (8.5, 1.5)
-        x0, pw = 6 + p * 51, 47
+    for title, under, groups, top, fmt, (x0, x1), (w, gap) in panels:
+        pw = x1 - x0
         ax.text(x0, 71, title, fontsize=16, weight="bold", color=INK, va="center")
-        ax.text(x0, 67.5, f"time in nanoseconds (ns), {traffic}", fontsize=12.5, color=MUTED, va="center")
+        ax.text(x0, 67.5, under, fontsize=12.5, color=MUTED, va="center")
         ax.plot([x0, x0 + pw], [base, base], color=MUTED, lw=1.5)
         ax.text(x0, base + height + 1.3, f"{top:,} ns", ha="left", va="center", fontsize=10.5, color=MUTED)
         ax.plot([x0, x0 + pw], [base + height] * 2, color=LINE, lw=1, ls="--", zorder=0)
         group = len(LANGS) * w + (len(LANGS) - 1) * gap
         for g, (label, work, kind, traffic_) in enumerate(groups):
-            gx = x0 + pw * (g + 0.5) / len(groups) - group / 2
+            gx = x0 + pw * (g + 0.5) / len(groups) - group / 2 + (3 if work == "send" else 0)
+            label, _, size = label.partition("\n")
             ax.text(gx + group / 2, base - 2.6, label, ha="center", va="center", fontsize=16, weight="bold", color=INK)
+            ax.text(gx + group / 2, base - 5.5, size, ha="center", va="center", fontsize=12, color=MUTED)
             for b, (lang, color) in enumerate(LANGS):
                 v = time(work, kind, lang, traffic_)
                 bh = v / top * height
@@ -609,15 +530,15 @@ def speed():
                     fmt.format(v),
                     ha="center",
                     va="center",
-                    fontsize=12.5,
+                    fontsize=12.5 if work == "send" else 11,
                     weight="bold",
                     color=LANG["Rattle"] if lang == "Rattle" else INK,
                 )
     ax.text(
-        131.5,
-        base - 6,
-        f"Encode slice not to scale: it is really {min(shares):.1f}% to {max(shares):.1f}% of the bar",
-        ha="center",
+        154,
+        base - 9,
+        f"Encode slice not to scale: really {min(shares):.1f}% to {max(shares):.1f}% of the bar",
+        ha="right",
         va="center",
         fontsize=11.5,
         color=MUTED,

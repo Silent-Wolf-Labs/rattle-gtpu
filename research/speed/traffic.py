@@ -1,7 +1,7 @@
 """Writes made-up user traffic for the timing programs: tunnel, direction, flow, length, data. No real subscriber is
 in it. The random stream has a fixed seed, so the traffic is the same each time.
 
-usage: traffic.py FOLDER   Writes FOLDER/voice.bin, mixed.bin, video.bin and edges.bin. Each is a run of records:
+usage: traffic.py FOLDER   Writes a file for each kind in KINDS, such as FOLDER/voice.bin. Each is a run of records:
 tunnel (4 bytes), direction (1: 0 down, 1 up), flow (1), length (2), all little-endian, then that many bytes of data.
 """
 
@@ -23,6 +23,14 @@ KINDS = {
     "video": lambda: 1400,
     # Edges: EDGE_SIZES, or now and then any size up to 3000, for tests rather than timing.
     "edges": lambda: r.choice((*EDGE_SIZES, r.randrange(3000))),
+    # The kinds below come last so that the ones above keep the same data. Acks: TCP acknowledgements, only headers.
+    "ack": lambda: 40,
+    # Sensor: small messages of many sizes.
+    "sensor": lambda: r.randint(28, 200),
+    # Any size: no size up to a full packet is more common than another.
+    "anysize": lambda: r.randint(28, 1400),
+    # Jumbo: for networks set up to carry packets of 9,000 bytes.
+    "jumbo": lambda: 8900,
 }
 
 

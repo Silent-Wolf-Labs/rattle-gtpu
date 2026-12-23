@@ -1,0 +1,1542 @@
+{
+ "cbmc": "6.11.0",
+ "kani": "0.68.0",
+ "results": [
+  {
+   "language": "c",
+   "bug": "no bug",
+   "found": false,
+   "gave up": false,
+   "how": "",
+   "seconds": 23.0
+  },
+  {
+   "language": "rust",
+   "bug": "no bug",
+   "found": false,
+   "gave up": false,
+   "how": "",
+   "seconds": 20.3
+  },
+  {
+   "language": "c",
+   "bug": "number 0: 8 to 9",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; the same data",
+   "seconds": 23.0
+  },
+  {
+   "language": "c",
+   "bug": "number 0: 8 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none",
+   "seconds": 29.4
+  },
+  {
+   "language": "c",
+   "bug": "number 1: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 1.5
+  },
+  {
+   "language": "c",
+   "bug": "number 2: 16 to 17",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; the same data",
+   "seconds": 41.7
+  },
+  {
+   "language": "c",
+   "bug": "number 2: 16 to 15",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 13.1
+  },
+  {
+   "language": "c",
+   "bug": "number 3: 3 to 4",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 26.6
+  },
+  {
+   "language": "c",
+   "bug": "number 3: 3 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 7.0
+  },
+  {
+   "language": "c",
+   "bug": "number 4: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; both are at this place; Check invariant before entry for loop extensions.0",
+   "seconds": 9.9
+  },
+  {
+   "language": "c",
+   "bug": "number 4: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 1.5
+  },
+  {
+   "language": "c",
+   "bug": "number 5: 255 to 256",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 0.8
+  },
+  {
+   "language": "c",
+   "bug": "number 5: 255 to 254",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 13.1
+  },
+  {
+   "language": "c",
+   "bug": "number 6: 8 to 9",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 11.3
+  },
+  {
+   "language": "c",
+   "bug": "number 6: 8 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 9.7
+  },
+  {
+   "language": "c",
+   "bug": "number 7: 2 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 34.6
+  },
+  {
+   "language": "c",
+   "bug": "number 7: 2 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; both are at this place; Check invariant before entry for loop extensions.0",
+   "seconds": 19.1
+  },
+  {
+   "language": "c",
+   "bug": "number 8: 3 to 4",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 17.2
+  },
+  {
+   "language": "c",
+   "bug": "number 8: 3 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 45.2
+  },
+  {
+   "language": "c",
+   "bug": "number 9: 4 to 5",
+   "found": true,
+   "gave up": false,
+   "how": "the same tunnel; Check invariant before entry for loop extensions.0",
+   "seconds": 20.0
+  },
+  {
+   "language": "c",
+   "bug": "number 9: 4 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "the same tunnel; Check invariant before entry for loop extensions.0",
+   "seconds": 19.5
+  },
+  {
+   "language": "c",
+   "bug": "number 10: 5 to 6",
+   "found": true,
+   "gave up": false,
+   "how": "the same tunnel; Check invariant before entry for loop extensions.0",
+   "seconds": 28.8
+  },
+  {
+   "language": "c",
+   "bug": "number 10: 5 to 4",
+   "found": true,
+   "gave up": false,
+   "how": "the same tunnel; Check invariant before entry for loop extensions.0",
+   "seconds": 25.4
+  },
+  {
+   "language": "c",
+   "bug": "number 11: 6 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "the same tunnel; Check invariant before entry for loop extensions.0",
+   "seconds": 28.5
+  },
+  {
+   "language": "c",
+   "bug": "number 11: 6 to 5",
+   "found": true,
+   "gave up": false,
+   "how": "the same tunnel; Check invariant before entry for loop extensions.0",
+   "seconds": 64.2
+  },
+  {
+   "language": "c",
+   "bug": "number 12: 7 to 8",
+   "found": true,
+   "gave up": false,
+   "how": "the same tunnel; dereference failure: pointer outside object bounds in input.data[(signed long int)8]; Check invariant before entry for loop extensions.0",
+   "seconds": 38.7
+  },
+  {
+   "language": "c",
+   "bug": "number 12: 7 to 6",
+   "found": true,
+   "gave up": false,
+   "how": "the same tunnel; Check invariant before entry for loop extensions.0",
+   "seconds": 29.5
+  },
+  {
+   "language": "c",
+   "bug": "number 13: 8 to 9",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 22.0
+  },
+  {
+   "language": "c",
+   "bug": "number 13: 8 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 34.8
+  },
+  {
+   "language": "c",
+   "bug": "number 14: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; the same data",
+   "seconds": 45.9
+  },
+  {
+   "language": "c",
+   "bug": "number 15: 8 to 9",
+   "found": true,
+   "gave up": false,
+   "how": "the same data; pointer arithmetic: pointer outside object bounds in s.data + (signed long int)start",
+   "seconds": 52.6
+  },
+  {
+   "language": "c",
+   "bug": "number 15: 8 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "the same data",
+   "seconds": 32.8
+  },
+  {
+   "language": "c",
+   "bug": "number 16: 12 to 13",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; the same data",
+   "seconds": 25.7
+  },
+  {
+   "language": "c",
+   "bug": "number 16: 12 to 11",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 7.4
+  },
+  {
+   "language": "c",
+   "bug": "number 17: 4 to 5",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant before entry for loop extensions.0",
+   "seconds": 28.6
+  },
+  {
+   "language": "c",
+   "bug": "number 17: 4 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant before entry for loop extensions.0",
+   "seconds": 49.2
+  },
+  {
+   "language": "c",
+   "bug": "number 18: 2 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 26.3
+  },
+  {
+   "language": "c",
+   "bug": "number 18: 2 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 0.6
+  },
+  {
+   "language": "c",
+   "bug": "number 19: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 1.2
+  },
+  {
+   "language": "c",
+   "bug": "number 19: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant before entry for loop extensions.0",
+   "seconds": 31.1
+  },
+  {
+   "language": "c",
+   "bug": "number 20: 11 to 12",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; dereference failure: pointer outside object bounds in input.data[(signed long int)12]; Check invariant before entry for loop extensions.0",
+   "seconds": 18.8
+  },
+  {
+   "language": "c",
+   "bug": "number 20: 11 to 10",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant before entry for loop extensions.0",
+   "seconds": 23.8
+  },
+  {
+   "language": "c",
+   "bug": "number 21: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; the same data; Check invariant before entry for loop extensions.0",
+   "seconds": 51.7
+  },
+  {
+   "language": "c",
+   "bug": "number 22: 12 to 13",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the same error, or none; the same tunnel; a flow if and",
+   "seconds": 6.9
+  },
+  {
+   "language": "c",
+   "bug": "number 22: 12 to 11",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same data; both are at this place; Check invariant before entry for loop extensions.0",
+   "seconds": 35.4
+  },
+  {
+   "language": "c",
+   "bug": "number 23: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 26.4
+  },
+  {
+   "language": "c",
+   "bug": "number 24: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0; dereference failure: pointer outside object bounds in rest.data[(signed long int)1]",
+   "seconds": 41.0
+  },
+  {
+   "language": "c",
+   "bug": "number 25: 4 to 5",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 42.3
+  },
+  {
+   "language": "c",
+   "bug": "number 25: 4 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; Check invariant after step for loop extensions.0",
+   "seconds": 16.3
+  },
+  {
+   "language": "c",
+   "bug": "number 26: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; Check variant decreases after step for loop extensions.0; Check invariant after step for loop extensions.0; dereference failure: pointer outside object bounds in rest.data[(signed long int)1]; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)",
+   "seconds": 22.1
+  },
+  {
+   "language": "c",
+   "bug": "number 27: 133 to 134",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 25.3
+  },
+  {
+   "language": "c",
+   "bug": "number 27: 133 to 132",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 37.9
+  },
+  {
+   "language": "c",
+   "bug": "number 28: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 24.5
+  },
+  {
+   "language": "c",
+   "bug": "number 28: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 21.9
+  },
+  {
+   "language": "c",
+   "bug": "number 29: 16 to 17",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 19.3
+  },
+  {
+   "language": "c",
+   "bug": "number 29: 16 to 15",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 90.9
+  },
+  {
+   "language": "c",
+   "bug": "number 30: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 54.1
+  },
+  {
+   "language": "c",
+   "bug": "number 31: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 36.3
+  },
+  {
+   "language": "c",
+   "bug": "number 31: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 58.8
+  },
+  {
+   "language": "c",
+   "bug": "number 32: 2 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 33.6
+  },
+  {
+   "language": "c",
+   "bug": "number 32: 2 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 47.6
+  },
+  {
+   "language": "c",
+   "bug": "number 33: 64 to 65",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 14.7
+  },
+  {
+   "language": "c",
+   "bug": "number 33: 64 to 63",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 23.4
+  },
+  {
+   "language": "c",
+   "bug": "number 34: 128 to 129",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 19.3
+  },
+  {
+   "language": "c",
+   "bug": "number 34: 128 to 127",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 56.4
+  },
+  {
+   "language": "c",
+   "bug": "number 35: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 25.9
+  },
+  {
+   "language": "c",
+   "bug": "number 35: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0; dereference failure: pointer outside object bounds in rest.data[(signed long int)(extensions$$1$$1$$size - (unsigned long int)0)]",
+   "seconds": 19.7
+  },
+  {
+   "language": "c",
+   "bug": "operator 0: < to <=",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; the same data",
+   "seconds": 23.8
+  },
+  {
+   "language": "c",
+   "bug": "operator 1: / to %",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 1.6
+  },
+  {
+   "language": "c",
+   "bug": "operator 2: != to ==",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 21.7
+  },
+  {
+   "language": "c",
+   "bug": "operator 3: != to ==",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 18.2
+  },
+  {
+   "language": "c",
+   "bug": "operator 4: - to +",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 9.0
+  },
+  {
+   "language": "c",
+   "bug": "operator 5: != to ==",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 16.9
+  },
+  {
+   "language": "c",
+   "bug": "operator 6: % to /",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; the same data",
+   "seconds": 28.1
+  },
+  {
+   "language": "c",
+   "bug": "operator 7: == to !=",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 2.2
+  },
+  {
+   "language": "c",
+   "bug": "operator 8: < to <=",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; the same data",
+   "seconds": 35.1
+  },
+  {
+   "language": "c",
+   "bug": "operator 9: / to %",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant before entry for loop extensions.0",
+   "seconds": 23.6
+  },
+  {
+   "language": "c",
+   "bug": "operator 10: % to /",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 1.6
+  },
+  {
+   "language": "c",
+   "bug": "operator 11: == to !=",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant before entry for loop extensions.0",
+   "seconds": 28.9
+  },
+  {
+   "language": "c",
+   "bug": "operator 12: != to ==",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 10.4
+  },
+  {
+   "language": "c",
+   "bug": "operator 13: * to +",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 12.8
+  },
+  {
+   "language": "c",
+   "bug": "operator 14: == to !=",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check variant decreases after step for loop extensions.0; Check invariant after step for loop extensions.0; dereference failure: pointer outs",
+   "seconds": 19.1
+  },
+  {
+   "language": "c",
+   "bug": "operator 15: < to <=",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data",
+   "seconds": 28.7
+  },
+  {
+   "language": "c",
+   "bug": "operator 16: == to !=",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 24.1
+  },
+  {
+   "language": "c",
+   "bug": "operator 17: / to %",
+   "found": true,
+   "gave up": false,
+   "how": "the spec has finished too; the same error, or none; the same tunnel; a flow if and only if the spec has one; the same direction; the same flow; the same data; Check invariant after step for loop extensions.0",
+   "seconds": 19.4
+  },
+  {
+   "language": "c",
+   "bug": "operator 18: % to /",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 37.8
+  },
+  {
+   "language": "c",
+   "bug": "operator 19: >= to >",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 14.2
+  },
+  {
+   "language": "c",
+   "bug": "operator 20: - to +",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)(extensions$$1$$1$$size + (unsigned long int)1); dereference failure: pointer outside object bounds in rest.data[(signed long int)(extensions$$1$$1$$size + (unsigned lo",
+   "seconds": 8.9
+  },
+  {
+   "language": "c",
+   "bug": "check 0 deleted: truncated",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; dereference failure: pointer outside object bounds in input.data[(signed long int)0]; pointer arithmetic: pointer outside object bounds in input.data + (signed long int)1; dereference failure: pointer outside object bounds in input.data[(signed long int)1]; pointer arithmeti",
+   "seconds": 22.8
+  },
+  {
+   "language": "c",
+   "bug": "check 1 deleted: unsupportedversion",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 19.8
+  },
+  {
+   "language": "c",
+   "bug": "check 2 deleted: notuserdata",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 12.2
+  },
+  {
+   "language": "c",
+   "bug": "check 3 deleted: wronglength",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 52.9
+  },
+  {
+   "language": "c",
+   "bug": "check 4 deleted: truncated",
+   "found": true,
+   "gave up": false,
+   "how": "pointer arithmetic: pointer outside object bounds in input + (signed long int)at; dereference failure: pointer outside object bounds in input[(signed long int)at]; pointer arithmetic: pointer outside object bounds in input + (signed long int)s; the spec has finished too; the same error, or none; the",
+   "seconds": 5.0
+  },
+  {
+   "language": "c",
+   "bug": "check 5 deleted: truncated",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; dereference failure: pointer outside object bounds in rest.data[(signed long int)0]",
+   "seconds": 25.5
+  },
+  {
+   "language": "c",
+   "bug": "check 6 deleted: emptyextension",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; Check variant decreases after step for loop extensions.0; Check invariant after step for loop extensions.0; dereference failure: pointer outside object bounds in rest.data[(signed long int)1]; pointer arithmetic: pointer outside object bounds in rest.data + (signed long int)",
+   "seconds": 16.5
+  },
+  {
+   "language": "c",
+   "bug": "check 7 deleted: truncated",
+   "found": true,
+   "gave up": false,
+   "how": "the same error, or none; Check variant decreases after step for loop extensions.0; Check invariant after step for loop extensions.0; pointer arithmetic: pointer outside object bounds in input.data + (signed long int)(input.len - rest.len); dereference failure: pointer outside object bounds in rest.d",
+   "seconds": 6.6
+  },
+  {
+   "language": "c",
+   "bug": "check 8 deleted: unsupportedextension",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 13.7
+  },
+  {
+   "language": "rust",
+   "bug": "number 0: 8 to 9",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"",
+   "seconds": 32.0
+  },
+  {
+   "language": "rust",
+   "bug": "number 0: 8 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"; attempt to subtract with overflow",
+   "seconds": 30.3
+  },
+  {
+   "language": "rust",
+   "bug": "number 1: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 21.4
+  },
+  {
+   "language": "rust",
+   "bug": "number 2: 16 to 17",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"",
+   "seconds": 31.2
+  },
+  {
+   "language": "rust",
+   "bug": "number 2: 16 to 15",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; Check invariant before entry for loop extensions.0; \"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 37.0
+  },
+  {
+   "language": "rust",
+   "bug": "number 3: 3 to 4",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 36.9
+  },
+  {
+   "language": "rust",
+   "bug": "number 3: 3 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 37.7
+  },
+  {
+   "language": "rust",
+   "bug": "number 4: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 36.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 4: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 22.6
+  },
+  {
+   "language": "rust",
+   "bug": "number 5: 255 to 256",
+   "found": null,
+   "gave up": false,
+   "how": "didn't build: te: the literal `256` does not fit into the type `u8` whose range is `0..=255`\n   = note: `#[deny(overflowing_literals)]` on by default\n\nerror: aborting due to 1 previous error; 4 warnings emitted\n\nerror: /home/jshilts-test-env/.kani/kani-0.68.0/bin/kani-compiler exited with status exit status: 101\n",
+   "seconds": 0.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 5: 255 to 254",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; attempt to subtract with overflow; Check invariant before entry for loop extensions.0",
+   "seconds": 35.6
+  },
+  {
+   "language": "rust",
+   "bug": "number 6: 8 to 9",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 37.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 6: 8 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 34.9
+  },
+  {
+   "language": "rust",
+   "bug": "number 7: 2 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 40.7
+  },
+  {
+   "language": "rust",
+   "bug": "number 7: 2 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 36.2
+  },
+  {
+   "language": "rust",
+   "bug": "number 8: 3 to 4",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 39.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 8: 3 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 41.9
+  },
+  {
+   "language": "rust",
+   "bug": "number 9: 4 to 5",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same tunnel\"; Check invariant before entry for loop extensions.0",
+   "seconds": 30.7
+  },
+  {
+   "language": "rust",
+   "bug": "number 9: 4 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same tunnel\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 10: 5 to 6",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same tunnel\"; Check invariant before entry for loop extensions.0",
+   "seconds": 30.8
+  },
+  {
+   "language": "rust",
+   "bug": "number 10: 5 to 4",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same tunnel\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.3
+  },
+  {
+   "language": "rust",
+   "bug": "number 11: 6 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same tunnel\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 11: 6 to 5",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same tunnel\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 12: 7 to 8",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same tunnel\"; Check invariant before entry for loop extensions.0; index out of bounds: the length is less than or equal to the given index",
+   "seconds": 29.9
+  },
+  {
+   "language": "rust",
+   "bug": "number 12: 7 to 6",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same tunnel\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 13: 8 to 9",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; \"the same data\"",
+   "seconds": 30.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 13: 8 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; \"the same data\"",
+   "seconds": 31.4
+  },
+  {
+   "language": "rust",
+   "bug": "number 14: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"; \"the same data\"",
+   "seconds": 30.6
+  },
+  {
+   "language": "rust",
+   "bug": "number 15: 8 to 9",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same data\"; This is a placeholder message; Kani doesn't support message formatted at runtime",
+   "seconds": 28.4
+  },
+  {
+   "language": "rust",
+   "bug": "number 15: 8 to 7",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same data\"",
+   "seconds": 28.8
+  },
+  {
+   "language": "rust",
+   "bug": "number 16: 12 to 13",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"",
+   "seconds": 29.3
+  },
+  {
+   "language": "rust",
+   "bug": "number 16: 12 to 11",
+   "found": true,
+   "gave up": false,
+   "how": "index out of bounds: the length is less than or equal to the given index; This is a placeholder message; Kani doesn't support message formatted at runtime",
+   "seconds": 28.8
+  },
+  {
+   "language": "rust",
+   "bug": "number 17: 4 to 5",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.8
+  },
+  {
+   "language": "rust",
+   "bug": "number 17: 4 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.7
+  },
+  {
+   "language": "rust",
+   "bug": "number 18: 2 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 30.0
+  },
+  {
+   "language": "rust",
+   "bug": "number 18: 2 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 10.2
+  },
+  {
+   "language": "rust",
+   "bug": "number 19: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 21.2
+  },
+  {
+   "language": "rust",
+   "bug": "number 19: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 28.5
+  },
+  {
+   "language": "rust",
+   "bug": "number 20: 11 to 12",
+   "found": true,
+   "gave up": false,
+   "how": "index out of bounds: the length is less than or equal to the given index; Check invariant before entry for loop extensions.0; \"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 31.6
+  },
+  {
+   "language": "rust",
+   "bug": "number 20: 11 to 10",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.6
+  },
+  {
+   "language": "rust",
+   "bug": "number 21: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.8
+  },
+  {
+   "language": "rust",
+   "bug": "number 22: 12 to 13",
+   "found": true,
+   "gave up": false,
+   "how": "This is a placeholder message; Kani doesn't support message formatted at runtime; \"the same data\"; attempt to subtract with overflow",
+   "seconds": 21.4
+  },
+  {
+   "language": "rust",
+   "bug": "number 22: 12 to 11",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; \"the same data\"; Check invariant before entry for loop extensions.0",
+   "seconds": 33.5
+  },
+  {
+   "language": "rust",
+   "bug": "number 23: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 31.4
+  },
+  {
+   "language": "rust",
+   "bug": "number 24: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; index out of bounds: the length is less than or equal to the given index; Check invariant after step for loop extensions.0",
+   "seconds": 33.3
+  },
+  {
+   "language": "rust",
+   "bug": "number 25: 4 to 5",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 34.2
+  },
+  {
+   "language": "rust",
+   "bug": "number 25: 4 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 31.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 26: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"; index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+   "seconds": 32.9
+  },
+  {
+   "language": "rust",
+   "bug": "number 27: 133 to 134",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 30.6
+  },
+  {
+   "language": "rust",
+   "bug": "number 27: 133 to 132",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 29.9
+  },
+  {
+   "language": "rust",
+   "bug": "number 28: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 29.4
+  },
+  {
+   "language": "rust",
+   "bug": "number 28: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 33.3
+  },
+  {
+   "language": "rust",
+   "bug": "number 29: 16 to 17",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 31.9
+  },
+  {
+   "language": "rust",
+   "bug": "number 29: 16 to 15",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 32.7
+  },
+  {
+   "language": "rust",
+   "bug": "number 30: 0 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0; \"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 31.2
+  },
+  {
+   "language": "rust",
+   "bug": "number 31: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 31.1
+  },
+  {
+   "language": "rust",
+   "bug": "number 31: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 32.3
+  },
+  {
+   "language": "rust",
+   "bug": "number 32: 2 to 3",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 28.4
+  },
+  {
+   "language": "rust",
+   "bug": "number 32: 2 to 1",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 28.0
+  },
+  {
+   "language": "rust",
+   "bug": "number 33: 64 to 65",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 29.2
+  },
+  {
+   "language": "rust",
+   "bug": "number 33: 64 to 63",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 28.8
+  },
+  {
+   "language": "rust",
+   "bug": "number 34: 128 to 129",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 29.5
+  },
+  {
+   "language": "rust",
+   "bug": "number 34: 128 to 127",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 31.0
+  },
+  {
+   "language": "rust",
+   "bug": "number 35: 1 to 2",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 29.8
+  },
+  {
+   "language": "rust",
+   "bug": "number 35: 1 to 0",
+   "found": true,
+   "gave up": false,
+   "how": "index out of bounds: the length is less than or equal to the given index; Check invariant after step for loop extensions.0",
+   "seconds": 28.4
+  },
+  {
+   "language": "rust",
+   "bug": "operator 0: < to <=",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"",
+   "seconds": 29.7
+  },
+  {
+   "language": "rust",
+   "bug": "operator 1: / to %",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 21.6
+  },
+  {
+   "language": "rust",
+   "bug": "operator 2: != to ==",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 34.0
+  },
+  {
+   "language": "rust",
+   "bug": "operator 3: != to ==",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 34.4
+  },
+  {
+   "language": "rust",
+   "bug": "operator 4: - to +",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 34.4
+  },
+  {
+   "language": "rust",
+   "bug": "operator 5: != to ==",
+   "found": true,
+   "gave up": false,
+   "how": "Offset result address must equal original pointer address plus offset; attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 54.8
+  },
+  {
+   "language": "rust",
+   "bug": "operator 6: % to /",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"; \"the same data\"",
+   "seconds": 30.0
+  },
+  {
+   "language": "rust",
+   "bug": "operator 7: == to !=",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; \"the same data\"",
+   "seconds": 22.0
+  },
+  {
+   "language": "rust",
+   "bug": "operator 8: < to <=",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"",
+   "seconds": 28.9
+  },
+  {
+   "language": "rust",
+   "bug": "operator 9: / to %",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 29.8
+  },
+  {
+   "language": "rust",
+   "bug": "operator 10: % to /",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 22.1
+  },
+  {
+   "language": "rust",
+   "bug": "operator 11: == to !=",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 28.4
+  },
+  {
+   "language": "rust",
+   "bug": "operator 12: != to ==",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 28.6
+  },
+  {
+   "language": "rust",
+   "bug": "operator 13: * to +",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 30.7
+  },
+  {
+   "language": "rust",
+   "bug": "operator 14: == to !=",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+   "seconds": 26.9
+  },
+  {
+   "language": "rust",
+   "bug": "operator 15: < to <=",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"",
+   "seconds": 30.0
+  },
+  {
+   "language": "rust",
+   "bug": "operator 16: == to !=",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 30.9
+  },
+  {
+   "language": "rust",
+   "bug": "operator 17: / to %",
+   "found": true,
+   "gave up": false,
+   "how": "\"the spec has finished too\"; \"the same error, or none\"; Check invariant after step for loop extensions.0",
+   "seconds": 30.3
+  },
+  {
+   "language": "rust",
+   "bug": "operator 18: % to /",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 29.2
+  },
+  {
+   "language": "rust",
+   "bug": "operator 19: >= to >",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 29.2
+  },
+  {
+   "language": "rust",
+   "bug": "operator 20: - to +",
+   "found": true,
+   "gave up": false,
+   "how": "index out of bounds: the length is less than or equal to the given index; Check invariant after step for loop extensions.0",
+   "seconds": 28.7
+  },
+  {
+   "language": "rust",
+   "bug": "check 0 deleted: truncated",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"; index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+   "seconds": 28.9
+  },
+  {
+   "language": "rust",
+   "bug": "check 1 deleted: unsupportedversion",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; Check invariant before entry for loop extensions.0; \"the spec has finished too\"; \"the same error, or none\"",
+   "seconds": 35.0
+  },
+  {
+   "language": "rust",
+   "bug": "check 2 deleted: notuserdata",
+   "found": true,
+   "gave up": false,
+   "how": "attempt to subtract with overflow; \"the spec has finished too\"; \"the same error, or none\"; Check invariant before entry for loop extensions.0",
+   "seconds": 33.3
+  },
+  {
+   "language": "rust",
+   "bug": "check 3 deleted: wronglength",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant before entry for loop extensions.0; \"the spec has finished too\"; \"the same error, or none\"; Offset result address must equal original pointer address plus offset; attempt to subtract with overflow",
+   "seconds": 55.3
+  },
+  {
+   "language": "rust",
+   "bug": "check 4 deleted: truncated",
+   "found": true,
+   "gave up": false,
+   "how": "This is a placeholder message; Kani doesn't support message formatted at runtime; index out of bounds: the length is less than or equal to the given index",
+   "seconds": 27.5
+  },
+  {
+   "language": "rust",
+   "bug": "check 5 deleted: truncated",
+   "found": true,
+   "gave up": false,
+   "how": "index out of bounds: the length is less than or equal to the given index",
+   "seconds": 28.8
+  },
+  {
+   "language": "rust",
+   "bug": "check 6 deleted: emptyextension",
+   "found": true,
+   "gave up": false,
+   "how": "\"the same error, or none\"; index out of bounds: the length is less than or equal to the given index; attempt to subtract with overflow",
+   "seconds": 27.5
+  },
+  {
+   "language": "rust",
+   "bug": "check 7 deleted: truncated",
+   "found": true,
+   "gave up": false,
+   "how": "index out of bounds: the length is less than or equal to the given index; \"the same error, or none\"",
+   "seconds": 26.8
+  },
+  {
+   "language": "rust",
+   "bug": "check 8 deleted: unsupportedextension",
+   "found": true,
+   "gave up": false,
+   "how": "Check invariant after step for loop extensions.0",
+   "seconds": 26.8
+  }
+ ]
+}

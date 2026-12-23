@@ -103,6 +103,20 @@ def sizes():
     return out
 
 
+def every_size(language):
+    """For CBMC ("c") or Kani ("rust") with a rule for the loop, so for packets of every size: how many bugs it was
+    given and how many of them it found, whether it passed the decoder without a bug, and how long that took."""
+    recorded = [x for x in load("bugs", "every_size.json")["results"] if x["language"] == language]
+    clean = next(x for x in recorded if x["bug"] == "no bug")
+    built = [x for x in recorded if x["bug"] != "no bug" and x["found"] is not None]
+    return {
+        "built": len(built),
+        "found": sum(x["found"] for x in built),
+        "control passed": clean["found"] is False,
+        "seconds": clean["seconds"],
+    }
+
+
 def rattle_proof_seconds():
     """How long building, and so proving, the decoder without a bug took in research/bugs/prove.py."""
     return next(x["seconds"] for x in load("bugs", "rattle.json") if x["bug"] == "no bug")

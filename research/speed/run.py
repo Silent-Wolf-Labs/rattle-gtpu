@@ -17,7 +17,7 @@ LANGUAGES = ("c", "rust", "rattle")
 SAME = [("c", "same"), ("rust", "same"), ("rattle", "same")]
 ALL = [*SAME, ("c", "real"), ("rust", "real")]
 NONE = [(language, "none") for language in LANGUAGES]
-TRAFFIC = ("voice", "mixed", "video")
+TRAFFIC = ("ack", "voice", "sensor", "mixed", "anysize", "video", "jumbo")
 
 
 def cells():
@@ -25,7 +25,7 @@ def cells():
     timed = [("enc", kind, traffic) for kind in ("4g", "5g") for traffic in TRAFFIC]
     timed += [("dec", kind, traffic) for kind in ("4g", "5g") for traffic in TRAFFIC]
     out = [(work, kind, traffic, program) for work, kind, traffic in timed for program in ALL]
-    out += [("send", "5g", traffic, program) for traffic in ("voice", "video") for program in SAME]
+    out += [("send", "5g", traffic, program) for traffic in TRAFFIC for program in SAME]
     out += [(work, "5g", "mixed", program) for work in ("enc", "dec") for program in NONE]
     return out
 
