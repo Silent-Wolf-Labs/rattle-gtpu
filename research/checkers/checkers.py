@@ -83,7 +83,7 @@ def c(name, source, only=None):
                         "--unwind",
                         str(MAX + 2),
                         f"-DMAX={MAX}",
-                        f"-I{RESEARCH / 'bugs'}",
+                        f"-I{RESEARCH / 'decoders'}",
                         flag,
                         HERE / "cbmc.c",
                         "d.c",
@@ -109,7 +109,7 @@ def sources():
     """For each language: {bug: the whole source to check}, with "no bug" for the decoder as it is."""
     spec = (HERE / "spec.rs").read_text().replace("const MAX: usize = 24;", f"const MAX: usize = {MAX};")
     spec = spec.replace("kani::unwind(27)", f"kani::unwind({MAX + 3})")
-    a, code, z = mutants.c(RESEARCH / "bugs/decoder.c")
+    a, code, z = mutants.c(RESEARCH / "decoders/decoder.c")
     c_ = {n: a + k + z for n, k in [("no bug", code), *mutants.mutants(code)]}
     head, code = mutants.rust(RESEARCH.parent / "gtpu/src/lib.rt")
     head = head.replace('#![crate_type = "staticlib"]\n', "")

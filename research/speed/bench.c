@@ -48,9 +48,9 @@ typedef struct {
 } ogs_pkbuf_t;
 #endif
 
-// The decoder is research/bugs's own, included so that it can be inlined as Rust's and Rattle's are.
+// The decoder is research/decoders' own, included so that it can be inlined as Rust's and Rattle's are.
 #define NAME unused
-#include "../bugs/decoder.c"
+#include "../decoders/decoder.c"
 #undef NAME
 
 // One packet to encode, as research/traffic.py wrote it.

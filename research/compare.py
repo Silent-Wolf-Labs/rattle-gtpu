@@ -23,6 +23,7 @@ sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 GTPU = HERE.parent
 LIB = GTPU / "gtpu/src/lib.rt"
+DECODERS = HERE / "decoders"
 os.chdir(HERE / "bugs")
 sys.path.insert(0, ".")
 sys.path.insert(0, str(HERE))
@@ -90,7 +91,7 @@ def call(*command, **more):
 def code(language, bug):
     """The whole source, with the bug if there is one."""
     before, body, *after = {
-        "c": lambda: mutants.c("decoder.c"),
+        "c": lambda: mutants.c(DECODERS / "decoder.c"),
         "rust": lambda: mutants.rust(LIB),
         "rattle": lambda: mutants.rattle(LIB),
     }[language]()
@@ -104,13 +105,15 @@ def build(language, bug, folder):
     source = folder / ("d.c" if language == "c" else "d.rs")
     source.write_text(code(language, bug))
     if language == "c":
-        made = call("gcc", "-std=c17", "-O2", "-Wall", "-Wextra", "-Werror", "-I.", "-c", source, "-o", folder / "d.a")
+        made = call(
+            "gcc", "-std=c17", "-O2", "-Wall", "-Wextra", "-Werror", f"-I{DECODERS}", "-c", source, "-o", folder / "d.a"
+        )
     else:
         made = call("rustc", "--edition=2024", "-O", "-Dwarnings", "-Cpanic=abort", source, "-o", folder / "d.a")
     if made.returncode:
         return made.stderr.decode()
     for name, main in (("one", ["one.c"]), ("tests", ["-w", "-DVECTORS", "harness.c"])):
-        linked = call("gcc", "-O2", "-I.", *main, folder / "d.a", "-o", folder / name)
+        linked = call("gcc", "-O2", f"-I{DECODERS}", *main, folder / "d.a", "-o", folder / name)
         if linked.returncode:
             sys.exit(linked.stderr.decode())
     return None
@@ -298,7 +301,7 @@ def speed_programs(folder):
         compiler = "clang and lld, as recorded"
     programs = {"c": folder / "c", "rust": folder / "rust"}
     for made in (
-        call(compiler.split()[0], *flags, "-w", "-I.", "../speed/bench.c", "-o", programs["c"]),
+        call(compiler.split()[0], *flags, "-w", "../speed/bench.c", "-o", programs["c"]),
         call(
             "rustc",
             "--edition=2024",

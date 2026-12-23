@@ -5,9 +5,9 @@
 //!
 //! With the `real` feature (as build.sh builds it), `real` times oxirush-gtp-u. Without it (as compare.py builds
 //! it), there is no `real`.
-#[path = "../../decoder.rs"]
+#[path = "../../../decoders/decoder.rs"]
 mod decoder;
-#[path = "../../encoder.rs"]
+#[path = "../../../decoders/encoder.rs"]
 mod encoder;
 use encoder::Direction;
 use std::{hint::black_box, io::Write, net::UdpSocket, time::Instant};

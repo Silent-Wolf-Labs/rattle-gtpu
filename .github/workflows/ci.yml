@@ -58,7 +58,7 @@ jobs:
         run: |
           clang --version | head -1
           rustc --version
-          SPEED_ROUNDS=5 research/compare.py
+          SPEED_ROUNDS=5 demo/3-compare.sh
       - name: Show how much memory and disk is left
         if: always()
         run: |

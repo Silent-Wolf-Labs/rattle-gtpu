@@ -1,4 +1,4 @@
-# rattle-gtpu
+# rattle-gtpu-comparison
 
 A research demo that compares [Rattle](https://github.com/anthropics/rattle), Anthropic's language with built-in proofs, with C and Rust. The example is a small encoder and decoder for GTP-U, the tunnel that carries each phone's data between the base station and the core, in both 4G and 5G.
 
@@ -45,8 +45,8 @@ hello
 You need x86-64 Linux with AVX2, and nothing else:
 
 ```sh
-curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu/releases/download/v0.1.1/rattle-gtpu-v0.1.1-linux-x86_64-avx2.tar.gz
-curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu/releases/download/v0.1.1/SHA256SUMS
+curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu-comparison/releases/download/v0.1.1/rattle-gtpu-v0.1.1-linux-x86_64-avx2.tar.gz
+curl -fLO https://github.com/Silent-Wolf-Labs/rattle-gtpu-comparison/releases/download/v0.1.1/SHA256SUMS
 sha256sum --check SHA256SUMS
 tar -xzf rattle-gtpu-v0.1.1-linux-x86_64-avx2.tar.gz
 cd rattle-gtpu-v0.1.1-linux-x86_64-avx2
@@ -61,10 +61,12 @@ Run `tests/ci.sh results` once first. It builds everything, with its own downloa
 |---|---|---|
 | `demo/1-round-trip.sh` | What the Rattle program does: data goes into a 4G packet and a 5G packet, and comes back out of each unchanged | [Background 1](demo/diagrams/background-1-what-it-does.png) |
 | `demo/2-wireshark.sh` | Wireshark, which shares no code with ours, reads the same tunnel, direction and flow. Needs `tshark`. | [Background 2](demo/diagrams/background-2-wireshark.png) |
-| `research/compare.py` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `research/compare.py 3` runs one test. Needs `clang` (or `gcc`) and `rustc`. | [Comparison 1](demo/diagrams/compare-1-same-bugs.png) |
+| `demo/3-compare.sh` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `demo/3-compare.sh 3` runs one test. Needs `gcc` and `rustc`. | [Comparison 1](demo/diagrams/compare-1-same-bugs.png) |
 | | The results of the full 95-bug experiment, recorded earlier: without a model checker, and with one | [Comparison 2](demo/diagrams/compare-2-95-bugs.png) |
-| `research/compare.py 6` | C and Rust with a model checker, which catches the bugs too, and how Rattle's proofs differ: built in, for packets of every size. Needs [Kani](https://github.com/model-checking/kani). | [Comparison 3](demo/diagrams/compare-3-differences.png) |
-| `research/compare.py 7` | How fast each one decodes, and encodes and transmits over loopback, timed now. The diagram shows the recorded study. | [Comparison 4](demo/diagrams/compare-4-speed.png) |
+| `demo/3-compare.sh 6` | C and Rust with a model checker, which catches the bugs too, and how Rattle's proofs differ: built in, for packets of every size. Needs [Kani](https://github.com/model-checking/kani). | [Comparison 3](demo/diagrams/compare-3-differences.png) |
+| `demo/3-compare.sh 7` | How fast each one decodes, and encodes and transmits over loopback, timed now. The diagram shows the recorded study. | [Comparison 4](demo/diagrams/compare-4-speed.png) |
+
+To read the three decoders next to each other, open [`gtpu/src/lib.rt`](gtpu/src/lib.rt) (Rattle), [`research/decoders/decoder.c`](research/decoders/decoder.c) and [`research/decoders/decoder.rs`](research/decoders/decoder.rs).
 
 See [research](research/README.md) for how the comparison was made, and its limits.
 
@@ -120,12 +122,12 @@ Then `bazel build //...` proves everything, and puts the programs in `build/bin/
 |---|---|
 | `tests/packets.py` | The programs on 18 packets written out by hand, and on 200 that the encoder made |
 | `tests/wireshark.py` | That Wireshark reads 400 of the encoder's packets as we meant them |
-| `tests/differential.py` | That `gtpudecode` and the C decoder in `research/bugs` agree on 3000 random packets, right and wrong |
+| `tests/differential.py` | That `gtpudecode` and the C decoder in `research/decoders` agree on 3000 random packets, right and wrong |
 | `tests/research.py` | That each language gets the same bugs and the same test packets, and that each number the READMEs state matches `research/out` |
 | `tests/ci.sh` | All of the above, and that the demos show what they say |
 | `tests/lint.sh` | The style of the Python, C and Rust, with the settings in `ruff.toml`, `.clang-format` and `rustfmt.toml`. Run it on its own: it needs ruff and clang-format, and CI doesn't run it |
 
-CI runs these for each change, checks the scripts with shellcheck, and runs `research/compare.py`.
+CI runs these for each change, checks the scripts with shellcheck, and runs `demo/3-compare.sh`.
 
 `.githooks/pre-commit` runs shellcheck on each shell script that a commit adds or changes, and stops the commit if it finds a problem. Git doesn't turn on a repository's hooks by itself, so run `git config core.hooksPath .githooks` once in each clone. `git commit --no-verify` skips it.
 

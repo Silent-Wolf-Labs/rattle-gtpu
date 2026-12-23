@@ -6,11 +6,11 @@ A research comparison: the same GTP-U decoder written in C, Rust and Rattle, giv
 
 ```sh
 tests/ci.sh results       # once, from the repository root
-research/compare.py       # all seven tests, about a minute
-research/compare.py 5     # one test
+demo/3-compare.sh         # all seven tests, about a minute
+demo/3-compare.sh 5       # one test
 ```
 
-It needs `clang` (or `gcc`), `rustc` and Bazelisk as `bazel`, and for test 6 [Kani](https://github.com/model-checking/kani) 0.68.0: `cargo install --locked kani-verifier --version 0.68.0`, then `cargo kani setup`. Without Kani, test 6 is skipped. Each test builds and runs all three decoders now:
+`demo/3-compare.sh` runs `research/compare.py`. It needs `gcc`, `rustc` and Bazelisk as `bazel`, and for test 6 [Kani](https://github.com/model-checking/kani) 0.68.0: `cargo install --locked kani-verifier --version 0.68.0`, then `cargo kani setup`. Without Kani, test 6 is skipped. Each test builds and runs all three decoders now:
 
 1. An ordinary 5G packet: all three decode it
 2. A hostile packet whose extension says its length is 0: all three refuse it
@@ -45,7 +45,8 @@ The recorded results are in `out/`. `results.py` counts them, and `compare.py`, 
 | `results.py` | Counts the recorded results in `out/` |
 | `workspace.py` | A copy of the repository's Bazel workspace in `out/compare`, for building Rattle code with a bug or a rewrite in it, or the timing program |
 | `traffic.py` | Writes made-up traffic. No real subscriber is in it. |
-| `bugs/decoder.c` | The decoder in C. The Rust one is made from `gtpu/src/lib.rt` by `bugs/mutants.py`. |
+| `decoders/decoder.c`, `decoders/decoder.h` | The decoder in C, for both the bugs and the timing |
+| `decoders/decoder.rs`, `decoders/encoder.rs` | The decoder and encoder in Rust, for the timing. For the bugs, `bugs/mutants.py` makes the Rust decoder from `gtpu/src/lib.rt`, and `bugs/head.rs` goes before it. |
 | `bugs/mutants.py` | Makes the same 95 bugs in all three, by rule: each number one up and one down, each operator swapped, each check deleted |
 | `bugs/harness.c`, `bugs/one.c`, `bugs/vectors.txt` | Run a C or Rust decoder on the 18 test packets, or on one packet. They are the packets of `tests/packets.py`. |
 | `bugs/fuzz.sh`, `bugs/try.py` | For C and Rust: does the compiler, do the tests, or does a fuzzer catch each bug? Runs in a container from `bugs/Containerfile`. Writes `out/bugs/all.json`. |
@@ -59,6 +60,55 @@ The recorded results are in `out/`. `results.py` counts them, and `compare.py`, 
 | `speed/` | The timing programs, one for each language. `build.sh`, `rattle.sh`, then `run.py` time them with the Open5GS and oxirush-gtp-u decoders too, in a container, and write `out/speed.json`. Test 7 builds them without those. |
 
 The full timings use code from Open5GS (AGPL-3.0) and oxirush-gtp-u, which isn't in this repository. `./fetch-third-party.sh` downloads them at the commits we used. `compare.py` doesn't need them.
+
+## Run the full experiment again
+
+`demo/3-compare.sh` needs none of this. It needs x86-64 Linux with AVX2, Podman, a nightly Rust toolchain from rustup, and `tests/ci.sh results` once first. These steps write over the recorded results in `out/`; `git restore research/out` brings them back. Run everything from the repository root.
+
+Build the three container images:
+
+```sh
+podman build -t gtpu-fuzz -f research/bugs/Containerfile research/bugs            # clang and libFuzzer
+podman build -t gtpu-clang -f research/speed/Containerfile research/speed         # adds lld, on top of gtpu-fuzz
+podman build -t gtpu-rattle -f research/speed/rattle.Containerfile research/speed # gcc and Bazel
+```
+
+The bugs in C and Rust, with 20 seconds for each fuzzer:
+
+```sh
+research/bugs/fuzz.sh baseline 5   # a quick check of the set-up
+research/bugs/fuzz.sh all 20
+```
+
+The bugs in Rattle, in as many containers as you have memory for, each with its own copy of the workspace:
+
+```sh
+package=$PWD/build-tools/swl-rattle-v0.1.2-linux-x86_64-avx2
+pairs=()
+for i in 1 2 3 4; do
+  work=$PWD/build-tools/prove/$i
+  mkdir -p "$work"
+  cp -r .bazelrc .bazelversion MODULE.bazel MODULE.bazel.lock gtpu "$work"
+  echo "common --override_module=rattle=/opt/rattle/rattle" > "$work/user.bazelrc"
+  podman run -d --rm --init --name "gtpu-prove-$i" -v "$work":/work -v "$package":/opt/rattle:ro -w /work gtpu-rattle sleep infinity
+  podman exec "gtpu-prove-$i" bazel run --define checked=take //gtpu:gtpu.dev   # the first build is the slow one
+  pairs+=("gtpu-prove-$i=$work")
+done
+python3 research/bugs/prove.py research/out/bugs/rattle.json "${pairs[@]}"
+podman stop gtpu-prove-{1..4}
+```
+
+The model checkers, which need Kani: `research/checkers/checkers.py`, then `research/checkers/sizes.py`.
+
+The timings, each cell 25 times. `run.py` uses processor core 8; change `CORE` in it if you have fewer:
+
+```sh
+research/fetch-third-party.sh
+research/speed/build.sh
+research/speed/rattle.sh "$PWD/build-tools/speed-home" "$PWD/build-tools/swl-rattle-v0.1.2-linux-x86_64-avx2"
+python3 research/traffic.py research/out
+(cd research/speed && python3 run.py 25)
+```
 
 ## With a model checker
 

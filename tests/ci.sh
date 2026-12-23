@@ -3,7 +3,7 @@
 #   results   takes the recorded proofs of Rattle's logic and library, and proves only this repository. Needs about 2 GB.
 #   cold      proves those too
 # It overwrites user.bazelrc. TOOLS is where the downloads go. Needs curl, gcc, Python 3, tshark and Bazelisk as `bazel`.
-# research/compare.py and tests/research.py are separate steps in CI; see .github/workflows/ci.yml.
+# demo/3-compare.sh and tests/research.py are separate steps in CI; see .github/workflows/ci.yml.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mode=${1:?results or cold} tools=${TOOLS:-$PWD/build-tools}

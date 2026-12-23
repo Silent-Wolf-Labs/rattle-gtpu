@@ -1,4 +1,4 @@
-"""Gives the same random packets to gtpudecode and to the C decoder in research/bugs, and checks that they agree on
+"""Gives the same random packets to gtpudecode and to the C decoder in research/decoders, and checks that they agree on
 each: the same tunnel, direction and flow and the same data, or the same error.
 usage: differential.py DECODER [COUNT] [SEED]   Needs gcc. COUNT is 2000 by default."""
 
@@ -8,7 +8,8 @@ import subprocess
 import sys
 import tempfile
 
-BUGS = pathlib.Path(__file__).resolve().parent.parent / "research/bugs"
+RESEARCH = pathlib.Path(__file__).resolve().parent.parent / "research"
+ONE, DECODERS = RESEARCH / "bugs/one.c", RESEARCH / "decoders"
 
 
 def packets(r, count):
@@ -72,7 +73,7 @@ def main():
     seed = int(sys.argv[3]) if len(sys.argv) > 3 else random.randrange(1 << 32)
     with tempfile.TemporaryDirectory() as folder:
         program = pathlib.Path(folder) / "one"
-        subprocess.run(["gcc", "-O2", "-I", BUGS, BUGS / "one.c", BUGS / "decoder.c", "-o", program], check=True)
+        subprocess.run(["gcc", "-O2", "-I", DECODERS, ONE, DECODERS / "decoder.c", "-o", program], check=True)
         kinds, wrong = {}, []
         for packet in packets(random.Random(seed), count):
             ours, theirs = rattle(decoder, packet), reference(program, packet)

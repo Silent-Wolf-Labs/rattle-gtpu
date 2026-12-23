@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import mutants
 
-LIB, SECONDS = "/gtpu/gtpu/src/lib.rt", int(sys.argv[2])
+LIB, DECODERS, SECONDS = "/gtpu/gtpu/src/lib.rt", "/gtpu/research/decoders", int(sys.argv[2])
 SAN = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
 # What -fsanitize=fuzzer adds to C, for Rust: libFuzzer needs it to see which branches an input reached.
 COVERAGE = [
@@ -52,14 +52,16 @@ def build_c(d, code, got):
     src = f"{d}/d.c"
     with open(src, "w") as f:
         f.write(code)
-    first = run("clang", "-std=c17", "-O1", "-Wall", "-Wextra", "-Werror", "-I.", "-c", src, "-o", f"{d}/plain.o")
+    first = run(
+        "clang", "-std=c17", "-O1", "-Wall", "-Wextra", "-Werror", f"-I{DECODERS}", "-c", src, "-o", f"{d}/plain.o"
+    )
     got["compiler"] = first.returncode != 0
     # A warning is a catch, but the bug is still built without warnings, to see what the rest would say.
-    test = run("clang", "-std=c17", "-g", "-O1", "-w", *SAN, "-I.", "-c", src, "-o", f"{d}/t.o")
+    test = run("clang", "-std=c17", "-g", "-O1", "-w", *SAN, f"-I{DECODERS}", "-c", src, "-o", f"{d}/t.o")
     if test.returncode:
         return first, SAN, False
     flags = ["-std=c17", "-g", "-O1", "-w", *SAN, "-fsanitize=fuzzer-no-link"]
-    need(run("clang", *flags, "-I.", "-c", src, "-o", f"{d}/f.o"))
+    need(run("clang", *flags, f"-I{DECODERS}", "-c", src, "-o", f"{d}/f.o"))
     return first, SAN, True
 
 
@@ -86,7 +88,7 @@ def build_rust(d, code, got):
 def fuzz(d, link, mode, key, got):
     """Builds harness.c in this mode with the decoder, and fuzzes it for SECONDS, from the test packets."""
     program = f"{d}/fuzz{mode}"
-    flags = ["-w", "-O1", *link, "-fsanitize=fuzzer", f"-DMODE={mode}", "-I."]
+    flags = ["-w", "-O1", *link, "-fsanitize=fuzzer", f"-DMODE={mode}", f"-I{DECODERS}"]
     need(run("clang", *flags, "harness.c", "/tmp/ref.o", f"{d}/f.a", "-o", program))
     corpus = f"{d}/c{mode}"
     shutil.copytree(f"{d}/seeds", corpus)
@@ -112,7 +114,7 @@ def attempt(language, name, code):
         got["message"] = first.stderr[:300]
 
     # The test packets.
-    need(run("clang", "-w", "-O1", *link, "-DVECTORS", "-I.", "harness.c", f"{d}/t.a", "-o", f"{d}/test"))
+    need(run("clang", "-w", "-O1", *link, "-DVECTORS", f"-I{DECODERS}", "harness.c", f"{d}/t.a", "-o", f"{d}/test"))
     try:
         got["tests"] = run(f"{d}/test", "vectors.txt", timeout=5).returncode != 0
     except subprocess.TimeoutExpired:
@@ -132,9 +134,21 @@ def attempt(language, name, code):
 
 def main():
     # The decoder without a bug, which MODE 3 compares with.
-    need(run("clang", "-std=c17", "-O2", "-DNAME=run_reference", "-I.", "-c", "decoder.c", "-o", "/tmp/ref.o"))
+    need(
+        run(
+            "clang",
+            "-std=c17",
+            "-O2",
+            "-DNAME=run_reference",
+            f"-I{DECODERS}",
+            "-c",
+            f"{DECODERS}/decoder.c",
+            "-o",
+            "/tmp/ref.o",
+        )
+    )
     jobs = []
-    before, code, after = mutants.c("decoder.c")
+    before, code, after = mutants.c(f"{DECODERS}/decoder.c")
     jobs += [("c", n, before + k + after) for n, k in [("no bug", code), *mutants.mutants(code)]]
     before, code = mutants.rust(LIB)
     jobs += [("rust", n, before + k) for n, k in [("no bug", code), *mutants.mutants(code)]]

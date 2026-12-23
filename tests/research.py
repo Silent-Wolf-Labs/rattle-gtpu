@@ -40,7 +40,7 @@ def constant(path, name):
 def made(language):
     """The names of the bugs that research/bugs/mutants.py makes in this language now."""
     body = {
-        "c": lambda: mutants.c(RESEARCH / "bugs/decoder.c"),
+        "c": lambda: mutants.c(RESEARCH / "decoders/decoder.c"),
         "rust": lambda: mutants.rust(LIB),
         "rattle": lambda: mutants.rattle(LIB),
     }[language]()[1]
