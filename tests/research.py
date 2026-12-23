@@ -4,6 +4,7 @@ usage: python3 tests/research.py   Needs only Python. It builds and runs nothing
 import ast
 import json
 import pathlib
+import re
 import sys
 import unittest
 
@@ -77,6 +78,14 @@ class TheSameBugs(unittest.TestCase):
         self.assertEqual(
             sorted(x["bug"] for x in json.loads((RESEARCH / "bugs/results/rattle.json").read_text())), made
         )
+
+    def test_decoder_rs_is_the_rust_that_gets_the_bugs(self):
+        # The experiment makes its Rust from decoder.rt. decoder.rs, which people read, must be the same but for layout.
+        def plain(code):
+            code = re.sub(r"//.*", "", code[code.index("pub fn decode") :])
+            return re.sub(r",(?=[})])", "", re.sub(r"\s", "", code))
+
+        self.assertEqual(plain((RESEARCH / "decoders/decoder.rs").read_text()), plain(mutants.rust(DECODER)[1]))
 
     def test_the_list_of_bugs_is_up_to_date(self):
         text = (RESEARCH / "bugs/BUGS.md").read_text()
@@ -198,6 +207,13 @@ class WhatTheDocsSay(unittest.TestCase):
             f"{ns('enc', '5g', 'c')} and {ns('enc', '5g', 'rust')} ns",
             README,
         )
+        (c, _), c_more = results.worst("c")
+        (rust, _), rust_more = results.worst("rust")
+        self.assertIn(
+            f"at most {c:.2f} times as long as in C and {rust:.2f} times as long as in Rust, which is always under "
+            f"{-(-max(c_more, rust_more) // 1):.0f} ns more",
+            README,
+        )
         for kind in ("4g", "5g"):
             self.assertEqual(
                 max(results.LANGUAGES, key=lambda lang: results.speed("enc", kind, lang + " same")),
@@ -272,9 +288,21 @@ class WhatTheDocsSay(unittest.TestCase):
         self.assertIn("00000000: 30ff 0005 1234 5678 6865 6c6c 6f", README)
         self.assertIn(("30ff0005 12345678 68656c6c6f", "tunnel=305419896", 5), packets.PACKETS)
 
-    def test_links_go_somewhere(self):
-        import re
+    def test_same_bugs_diagram_was_drawn_from_its_table(self):
+        # research/compare.py checks the table against what the decoders do. This checks the picture against the table.
+        folder = ROOT / "demo/diagrams"
+        table = json.loads((folder / "compare-1-same-bugs.json").read_text())
+        png, at, said = (folder / "compare-1-same-bugs.png").read_bytes(), 8, None
+        while at < len(png):
+            size, kind = int.from_bytes(png[at : at + 4]), png[at + 4 : at + 8]
+            if kind == b"tEXt" and png[at + 8 :].startswith(b"Description\0"):
+                said = json.loads(png[at + 8 : at + 8 + size].partition(b"\0")[2])
+            at += size + 12
+        self.assertEqual(said, table, "run demo/diagrams/draw.py")
+        for path in table["code"].values():
+            self.assertTrue((ROOT / path).is_file(), path)
 
+    def test_links_go_somewhere(self):
         for path in (*(ROOT / name for name in DOCS), RESEARCH / "bugs/BUGS.md"):
             for link in re.findall(r"\]\(([^)#]+)\)", path.read_text()):
                 if not link.startswith("http"):

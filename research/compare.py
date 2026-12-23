@@ -7,6 +7,7 @@ C, Kani for Rust. Test 7 times the three decoders now. Everything is built and r
 so. Needs gcc (or clang), rustc, Bazelisk as `bazel`, and the repository root after its `tests/ci.sh results`; test 6
 also needs Kani 0.68.0, and is skipped without it. SPEED_ROUNDS sets how many rounds test 7 times, 15 by default."""
 
+import json
 import os
 import pathlib
 import random
@@ -24,6 +25,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 GTPU = HERE.parent
 DECODER = GTPU / "gtpu/src/decoder.rt"
 DECODERS = HERE / "decoders"
+# What the same-bugs diagram says about each test that has a bug, by its number.
+DIAGRAM = {
+    test["test"]: test for test in json.loads((GTPU / "demo/diagrams/compare-1-same-bugs.json").read_text())["tests"]
+}
 os.chdir(HERE / "bugs")
 sys.path.insert(0, ".")
 sys.path.insert(0, str(HERE))
@@ -37,7 +42,7 @@ WIDTH, SECONDS = 27, 2
 CHECKERS = "Add a model checker to C and Rust: test 5's bug again"
 SPEED = "Speed: the same decoder, timed now"
 SPEED_ROUNDS = int(os.environ.get("SPEED_ROUNDS", 15))
-# What must hold, whatever C and Rust do with a bug: each correct decoder is right, and Rattle refuses each bug.
+# What must hold: each correct decoder is right, Rattle refuses each bug, and the diagram shows what happens here.
 FAILURES = []
 GREEN, RED, YELLOW, BOLD, PLAIN = (
     ("\033[32m", "\033[31m", "\033[33m", "\033[1m", "\033[0m") if sys.stdout.isatty() else [""] * 5
@@ -183,6 +188,19 @@ def rattle(test):
     if not copy.refused(log):
         raise RuntimeError(log[-2000:])
     return [(GREEN, "DOESN'T BUILD"), (GREEN, "The proof fails, so there is nothing to run")]
+
+
+def as_drawn(lines):
+    """What a column of a test with a bug says, in the words of the same-bugs diagram: a headline and a detail."""
+    said = [text for _, text in lines]
+    if "The proof fails, so there is nothing to run" in said:
+        return ["Won't build", "The proof fails"]
+    wrong = any(text.startswith(("WRONG", "HANGS", "CRASHES")) for text in said)
+    if wrong and f"Our {VECTORS} tests catch it" in said:
+        return ["Tests stop it", "It builds, then a test fails"]
+    if wrong and f"All {VECTORS} tests pass" in said:
+        return ["Nothing stops it", f"It builds, and all {VECTORS} tests pass"]
+    return said
 
 
 def table(columns):
@@ -454,7 +472,12 @@ def main():
             with ThreadPoolExecutor(3) as pool:
                 cells = [pool.submit(ordinary, language, test, place) for language, place in places.items()]
                 cells.append(pool.submit(rattle, test))
-            table([cell.result() for cell in cells])
+            columns = [cell.result() for cell in cells]
+            table(columns)
+            for name, column in zip(("C", "Rust", "Rattle"), columns, strict=True):
+                drawn = DIAGRAM[number][name] if test[4] else None
+                if drawn and as_drawn(column) != drawn:
+                    FAILURES.append(f"test {number}, {name}: got {as_drawn(column)}, but the diagram shows {drawn}")
     if not sys.argv[1:]:
         recorded()
     if FAILURES:

@@ -2,9 +2,10 @@
 """Draws the demo diagrams: two for background, four for the comparison, as PNGs. Needs matplotlib.
 usage: demo/diagrams/draw.py [FOLDER]   FOLDER is where they go, this one by default
 
-The recorded numbers come from research/results.py, so they can't drift from the recorded data. The five tests of
-comparison 1 are what research/compare.py prints."""
+The recorded numbers come from research/results.py, so they can't drift from the recorded data. What
+the same-bugs diagram says is in compare-1-same-bugs.json, and research/compare.py fails if it sees anything else."""
 
+import json
 import pathlib
 import sys
 
@@ -30,7 +31,7 @@ AMBER, AMBER_BG = "#A16207", "#FEF9C3"
 GREY_BG = "#F1F5F9"
 
 
-def canvas(title, subtitle):
+def canvas(title, subtitle=""):
     fig = plt.figure(figsize=(16, 9), dpi=150)
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 160)
@@ -68,8 +69,9 @@ def banner(ax, y, text, fill=GREEN_BG, color=GREEN):
     ax.text(80, y + 4, text, ha="center", va="center", fontsize=19, weight="bold", color=color)
 
 
-def save(fig, name):
-    fig.savefig(OUT / name, dpi=150)
+def save(fig, name, says=None):
+    """Writes the PNG. SAYS is what the picture shows, as data: it goes in the file, for tests/research.py to check."""
+    fig.savefig(OUT / name, dpi=150, metadata={"Description": json.dumps(says)} if says else None)
     plt.close(fig)
 
 
@@ -142,14 +144,11 @@ IN_OUT = [("tunnel", "305419896"), ("direction", "up"), ("flow", "9"), ("data", 
 
 
 def round_trip():
-    fig, ax = canvas(
-        "Background 1: What our Rattle program does",
-        "It puts data in a 4G or 5G tunnel packet, and takes it out again. Both programs are written in Rattle.",
-    )
+    fig, ax = canvas("Our experiment: Encoding and decoding in Rattle")
     # One lane for each: 4G above, 5G below. The packets start at the same place, so their shared fields line up.
     for name, fields, rows, base, size, note in (
-        ("4G", PACKET_4G, IN_OUT_4G, 51, 13, "the plain header, with no direction or flow"),
-        ("5G", PACKET, IN_OUT, 19, 21, "adds an extension that names the direction and flow"),
+        ("4G", PACKET_4G, IN_OUT_4G, 49, 13, "the plain header, with no direction or flow"),
+        ("5G", PACKET, IN_OUT, 13.5, 21, "adds an extension that names the direction and flow"),
     ):
         h = 8 + 4.4 * len(rows)
         mid = base + h / 2
@@ -162,117 +161,102 @@ def round_trip():
         ax.text(38.5, mid + 7.5, name, fontsize=20, weight="bold", color=BLUE, va="center")
         ax.text(45, mid + 7.5, f"packet, {size} bytes: {note}", fontsize=14, color=MUTED, va="center")
         packet(ax, 38.5, mid - 3.5, cell=3.95, h=7, fields=fields)
-    banner(ax, 4.5, "Proved for every possible input, 4G and 5G: what comes out is exactly what went in")
     save(fig, "background-1-what-it-does.png")
 
 
+# How many random packets tests/wireshark.py checks. Wireshark agrees on all of them.
+WIRESHARK = 400
+
+
+def blocks_of(ax, x, y, kind, fields):
+    """A packet as a row of coloured blocks: its kind, then each field's name and value. Gives where it ends."""
+    widths = (17, 11, 7.5)
+    colors = ("#BFDBFE", "#FDE68A", "#FBCFE8")
+    box(ax, x, y, 7, 9, INK, radius=0.8)
+    ax.text(x + 3.5, y + 4.5, kind, ha="center", va="center", fontsize=16, weight="bold", color="white")
+    x += 7.5
+    for (name, value), w, color in zip(fields, widths, colors, strict=False):
+        box(ax, x, y, w, 9, color, radius=0.8)
+        ax.text(x + w / 2, y + 6.7, name, ha="center", va="center", fontsize=11, color=MUTED)
+        ax.text(x + w / 2, y + 3.2, value, ha="center", va="center", fontsize=15, weight="bold", color=INK)
+        x += w + 0.5
+    return x
+
+
 def wireshark():
-    fig, ax = canvas(
-        "Background 2: Is the packet right? Ask Wireshark",
-        "Wireshark is written by other people, in C, and shares no code with ours. It reads the same bytes.",
+    """Our packets go in a file, and Wireshark reads the same values from it: the same colour is the same
+    field."""
+    fig, ax = canvas("Is the packet right? Ask Wireshark")
+    high, low, middle = 59, 45, 56.5
+    # Our encoder's packets.
+    ours = (("tunnel", "305419896"), ("direction", "up"), ("flow", "9"))
+    blocks_of(ax, 5, high, "4G", ours[:1])
+    blocks_of(ax, 5, low, "5G", ours)
+    arrow(ax, 52, middle, 61, middle, BLUE)
+    # The capture file: a page with a folded corner, and the two packets on it.
+    left, right, bottom, top, fold = 64, 90, 41, 73, 6
+    page = [(left, bottom), (right, bottom), (right, top - fold), (right - fold, top), (left, top)]
+    ax.add_patch(plt.Polygon(page, fc="white", ec=MUTED, lw=2.5, joinstyle="round"))
+    corner = [(right - fold, top), (right - fold, top - fold), (right, top - fold)]
+    ax.add_patch(plt.Polygon(corner, fc=GREY_BG, ec=MUTED, lw=2.5, joinstyle="round"))
+    for y, blocks in ((60, 1), (52, 3)):
+        x = left + 3
+        for w, color in zip((3.5, 7, 4.5, 3), (INK, "#BFDBFE", "#FDE68A", "#FBCFE8"), strict=True):
+            if blocks < 0:
+                break
+            box(ax, x, y, w, 4.5, color, radius=0.5)
+            x += w + 0.4
+            blocks -= 1
+    ax.text(77, 46, ".pcap", ha="center", va="center", fontsize=17, weight="bold", color=MUTED)
+    arrow(ax, 93, middle, 102, middle, BLUE)
+    # Wireshark: a screen, with the values it read, in its own names for them.
+    box(ax, 105, 41, 52, 32, "white", INK, radius=1.5)
+    ax.plot([131, 131], [41, 37.6], color=INK, lw=9, solid_capstyle="butt")
+    ax.plot([122, 140], [37.4, 37.4], color=INK, lw=5, solid_capstyle="round")
+    theirs = (("TEID", "305419896"), ("PDU Type", "UL"), ("QFI", "9"))
+    for y, kind, fields in ((high, "4G", theirs[:1]), (low, "5G", theirs)):
+        end = blocks_of(ax, 107, y, kind, fields)
+        ax.plot([end + 0.8, end + 2, end + 4.2], [y + 4.3, y + 2.6, y + 7], color=GREEN, lw=5, solid_capstyle="round")
+    for x, text in ((27, "Our encoder"), (77, "Saved in a file"), (131, "Wireshark")):
+        ax.text(x, 33.6, text, ha="center", va="center", fontsize=19, weight="bold", color=INK)
+
+    total = WIRESHARK
+    banner(
+        ax, 11, f"Proofs check our code against our spec. Wireshark checks the spec: {total} of {total} packets agree"
     )
-    spans = packet(ax, 30, 58, cell=4.8, labels=False)
-    rows = [
-        ("tunnel", "tunnel", "305419896", "TEID 0x12345678 = 305419896"),
-        ("5g", "direction", "up", "UL (uplink)"),
-        ("5g", "flow", "9", "QFI 9"),
-    ]
-    fills = {name: fill for name, _, fill, _ in PACKET}
-    for field, label in (("tunnel", "tunnel"), ("5g", "5G extension: direction and flow")):
-        a, b = spans[field]
-        ax.plot([a, b], [56.8, 56.8], color=MUTED, lw=1.5)
-        ax.text((a + b) / 2, 54.6, label, ha="center", va="top", fontsize=13, color=INK)
-    top, step = 45, 9
-    ax.text(30, top + 1, "What we told gtpuencode to write", fontsize=15, weight="bold", color=MUTED)
-    ax.text(84, top + 1, "What Wireshark reads", fontsize=15, weight="bold", color=MUTED)
-    for i, (field, name, ours, theirs) in enumerate(rows):
-        y = top - (i + 1) * step
-        box(ax, 28, y, 50, 7, fills[field])
-        ax.text(30, y + 3.5, name, va="center", color=MUTED)
-        ax.text(76, y + 3.5, ours, va="center", ha="right", weight="bold", family="DejaVu Sans Mono", color=INK)
-        ax.text(80.5, y + 3.5, "=", va="center", ha="center", fontsize=22, weight="bold", color=GREEN)
-        box(ax, 83, y, 52, 7, GREEN_BG)
-        ax.text(85, y + 3.5, theirs, va="center", weight="bold", family="DejaVu Sans Mono", color=INK)
-    banner(ax, 4, "Proofs check our code against our spec. Wireshark checks the spec: 400 of 400 packets agree")
     save(fig, "background-2-wireshark.png")
 
 
-# research/compare.py's five tests: (title, (C, Rust, Rattle)), each cell (colour, headline, detail)
-def OK(heading, detail=""):
-    """A green cell in Comparison 1's table: a result that is right."""
-    return (GREEN, heading, detail)
-
-
-def BAD(heading, detail=""):
-    """A red cell: a result that is wrong."""
-    return (RED, heading, detail)
-
-
-STOP = OK("Doesn't build", "the proof fails")
-TESTS = [
-    ("An ordinary 5G packet", "", (OK("Correct"), OK("Correct"), OK("Correct"))),
-    ("A hostile packet", "its extension says it is 0 bytes long", (OK("Refused"), OK("Refused"), OK("Refused"))),
-    (
-        "Bug: delete the check for length 0",
-        "the bug behind CVE-2023-23846",
-        (BAD("Hangs", "our tests catch it"), BAD("Crashes", "our tests catch it"), STOP),
-    ),
-    (
-        "Bug: delete the check that it fits",
-        "then send a packet that is too short",
-        (BAD("Wrong answer", "our tests catch it"), BAD("Crashes", "our tests catch it"), STOP),
-    ),
-    (
-        "Bug: change one number, 64 to 65",
-        "",
-        (BAD("Wrong answer", "all 18 tests pass"), BAD("Wrong answer", "all 18 tests pass"), STOP),
-    ),
-]
+# The same-bugs diagram's table: who stops each bug in research/compare.py's tests 3 to 5. compare.py fails if what it
+# sees isn't what this says.
+SAME_BUGS = json.loads((HERE / "compare-1-same-bugs.json").read_text())
+STOPS = {"Won't build": (GREEN, GREEN_BG), "Tests stop it": (AMBER, AMBER_BG), "Nothing stops it": (RED, RED_BG)}
 
 
 def same_bug():
-    fig, ax = canvas(
-        "Comparison 1: The same decoder in C, Rust and Rattle",
-        "The same five tests, the same bugs, built and run live by research/compare.py",
-    )
-    cols, x0, w, h, gap = ["C", "Rust", "Rattle"], 58, 31, 8.6, 1.4
+    fig, ax = canvas("We put the same bug in all three. Who stops it?")
+    cols, x0, w, h, gap = ["C", "Rust", "Rattle"], 58, 31, 14, 1.8
     for j, lang in enumerate(cols):
-        x = x0 + j * (w + gap)
-        box(ax, x, 63, w, 6.5, TINT[lang], LANG[lang], lw=2.5)
-        lang_name(ax, lang, x + w / 2, 66.25, fontsize=20, size=4.4, color=INK)
-    for i, (title, note, cells) in enumerate(TESTS):
-        y = 52.5 - i * (h + gap)
-        if i == 2:
-            ax.plot([6, 154], [y + h + gap / 2 + 0.3] * 2, color=MUTED, lw=1.5, ls=(0, (4, 3)))
-        ax.text(
-            6, y + h / 2 + (1.6 if note else 0), f"{i + 1}. {title}", va="center", fontsize=16, weight="bold", color=INK
-        )
+        x = x0 + j * (w + 1.4)
+        box(ax, x, 62.4, w, 9, TINT[lang], LANG[lang], lw=2.5)
+        lang_name(ax, lang, x + w / 2, 68.2, fontsize=20, size=4.4, color=INK)
+        path = SAME_BUGS["code"][lang]
+        ax.text(x + w / 2, 64.4, path, ha="center", va="center", fontsize=11.5, family="DejaVu Sans Mono", color=INK)
+    ax.text(6, 66.9, "The bug we added", va="center", fontsize=17, weight="bold", color=MUTED)
+    for i, test in enumerate(SAME_BUGS["tests"]):
+        y = 46 - i * (h + gap)
+        middle, note = y + h / 2, test["note"]
+        ax.text(6, middle + (1.8 if note else 0), test["title"], va="center", fontsize=17, weight="bold", color=INK)
         if note:
-            ax.text(8.6, y + h / 2 - 2.4, note, va="center", fontsize=13, color=MUTED)
-        for j, (color, head, detail) in enumerate(cells):
-            x = x0 + j * (w + gap)
-            box(ax, x, y, w, h, GREEN_BG if color == GREEN else RED_BG)
-            ax.text(
-                x + w / 2,
-                y + h / 2 + (1.7 if detail else 0),
-                head,
-                ha="center",
-                va="center",
-                fontsize=17,
-                weight="bold",
-                color=color,
-            )
-            if detail:
-                ax.text(x + w / 2, y + h / 2 - 2.3, detail, ha="center", va="center", fontsize=13, color=INK)
-    ax.text(
-        6,
-        4.5,
-        "C and Rust compile every one of these bugs with no warnings. "
-        "Rattle refuses to build all three, so there is nothing to run.",
-        fontsize=15,
-        color=INK,
-    )
-    save(fig, "compare-1-same-bugs.png")
+            ax.text(6, middle - 2.2, note, va="center", fontsize=13, color=MUTED)
+        for j, lang in enumerate(cols):
+            head, detail = test[lang]
+            color, fill = STOPS[head]
+            x = x0 + j * (w + 1.4)
+            box(ax, x, y, w, h, fill)
+            ax.text(x + w / 2, middle + 1.9, head, ha="center", va="center", fontsize=19, weight="bold", color=color)
+            ax.text(x + w / 2, middle - 2.6, detail, ha="center", va="center", fontsize=12.5, color=INK)
+    save(fig, "compare-1-same-bugs.png", SAME_BUGS)
 
 
 STAGES = [("Compiler", "#64748B"), ("Our 18 tests", "#93C5FD"), ("20 s of fuzzing", "#C4B5FD"), ("Proofs", GREEN)]
@@ -336,12 +320,7 @@ def bugs():
     """One chart: for each language, a bar of the 95 bugs for each way of looking for them, stacked by what stopped
     each bug first, the largest at the bottom, in the language's own colours."""
     total = results.rattle_bugs()["total"]
-    fig, ax = canvas(
-        f"Comparison 2: {total} small bugs. How many get through?",
-        "Each is one small change: a number one up or down, an operator swapped, a check deleted. "
-        f"The same {total} in each language.",
-    )
-    k = results.checkers("c")
+    fig, ax = canvas(f"{total} small bugs. How many get through?")
     groups = []
     for name, language, tool in (("C", "c", "CBMC"), ("Rust", "rust", "Kani")):
         b, found = results.bugs(language), len(results.checkers(language)["through found"])
@@ -358,13 +337,13 @@ def bugs():
     r = results.rattle_bugs()
     parts_ = [("Proofs", r["proofs"]), ("Type check", r["types"])]
     groups.append(("Rattle", [("Types and proofs,\nas it builds", parts_, r["total"] - r["refused"])]))
-    base, scale, w, GAP = 21, 46 / total, 13, 6
+    base, scale, w, GAP = 19, 46 / total, 13, 6
     ax.plot([8, 152], [base, base], color=MUTED, lw=1.5)
     ax.plot([8, 152], [base + total * scale] * 2, color=LINE, lw=1.5, ls="--", zorder=0)
     ax.text(7.5, base + total * scale, f"all {total}", ha="right", va="center", fontsize=12, color=MUTED)
     for g, (name, bars) in enumerate(groups):
         center = 31 + g * 50
-        lang_name(ax, name, center, 10.5)
+        lang_name(ax, name, center, 8.5)
         for b_, (label, parts, through) in enumerate(bars):
             left = center - (len(bars) * w + (len(bars) - 1) * GAP) / 2 + b_ * (w + GAP)
             # The stages that caught bugs, the largest at the bottom.
@@ -427,44 +406,27 @@ def bugs():
             ax.text(
                 left + w / 2, base - 3.4, label, ha="center", va="center", fontsize=12.5, color=MUTED, linespacing=1.15
             )
-    missed = [results.bugs(language)["through"] for language in ("c", "rust")]
-    same = "the same " if sorted(missed[0]) == sorted(missed[1]) else ""
-    h_ = results.harmless()
-    ax.text(
-        6,
-        5.2,
-        f"With tests and fuzzing, C and Rust miss {same}{len(missed[0])}, such as 64 to 65 (comparison 1, test 5). "
-        f"A model checker with the spec catches them, up to {k['max bytes']} bytes.",
-        fontsize=13,
-        color=INK,
-    )
-    ax.text(
-        6,
-        2,
-        f"Comparison 3 shows how Rattle still differs. Rattle also refused {len(h_['refused'])} of {h_['total']} "
-        "rewrites that didn't change what the code does.",
-        fontsize=13,
-        color=INK,
-    )
     save(fig, "compare-2-95-bugs.png")
 
 
 def checkers_():
     """Bars: how long C's and Rust's model checkers took to check the correct decoder, for each size of packet up to
-    which they looked, and how long Rattle took to build it and prove it for every size. Then what else differs."""
+    which they looked, and how long Rattle took to build it and prove it for every size. Then why."""
     k = results.checkers("c")
     sizes, allowed, proof = results.sizes(), results.sizes_allowed(), results.rattle_proof_seconds()
     fig, ax = canvas(
-        "Comparison 3: All three catch every bug. What's different?",
-        "Time to check the correct decoder against the spec, for every possible packet up to each size.",
+        "Which packet sizes can each one check?",
+        "Time to check the bug-free decoder. C and Rust use separate tools, called model checkers. "
+        "Rattle uses its own proofs.",
     )
-    base, top = 29, 66
+    base, top = 41, 64
     scale = (top - base) / allowed
     ax.plot([8, 152], [base, base], color=MUTED, lw=1.5)
     ax.plot([8, 152], [top, top], color=LINE, lw=1.5, ls="--", zorder=0)
     ax.text(7.5, top, f"{allowed // 60} min", ha="right", va="center", fontsize=12, color=MUTED)
     ax.text(7.5, base, "0", ha="right", va="center", fontsize=12, color=MUTED)
     w, gap = 8.5, 2.5
+    tools = {"C": "CBMC model checker", "Rust": "Kani model checker", "Rattle": "built-in proofs"}
     groups = [
         (
             name,
@@ -478,7 +440,8 @@ def checkers_():
         center = 33 + g * 50
         main = BRAND[name]["Our 18 tests" if name != "Rattle" else "Proofs"]
         edge = BRAND[name]["Compiler"] if name != "Rattle" else GREEN
-        lang_name(ax, name, center, 19.5)
+        lang_name(ax, name, center, 32.3)
+        ax.text(center, 28.2, tools[name], ha="center", va="center", fontsize=14, weight="bold", color=MUTED)
         for b, (label, seconds) in enumerate(bars):
             left = center - (len(bars) * w + (len(bars) - 1) * gap) / 2 + b * (w + gap)
             ax.text(
@@ -507,7 +470,7 @@ def checkers_():
                 )
                 ax.text(
                     left + w / 2,
-                    top + 6.3,
+                    top + 5.6,
                     f"gave up after {allowed // 60} min",
                     ha="center",
                     va="center",
@@ -527,35 +490,47 @@ def checkers_():
                     weight="bold",
                     color=GREEN if name == "Rattle" else INK,
                 )
-    lines = [
+    proofs = sum(len(x.read_text().splitlines()) for x in (HERE.parent.parent / "gtpu/proofs").glob("*.antt"))
+    for x, fill, edge, title, text in (
         (
-            "Set-up:",
-            "In Rattle, the rules and proofs are written in the language, and its compiler checks them. "
-            "C and Rust use a separate tool and a harness.",
+            6,
+            GREY_BG,
+            LINE,
+            "Why the model checkers run out of time",
+            "They check every possible packet, up to a size we pick.\n"
+            "The decoder has a loop, and a bigger packet can go around it\n"
+            "more times. The tool copies out every turn and solves them\n"
+            "all together, so the work grows fast with the size.",
         ),
         (
-            "Skipping:",
-            "The model checker runs only if someone runs it. Rattle builds no program unless every proof passes.",
+            81.5,
+            GREEN_BG,
+            GREEN,
+            "Why packet size doesn't matter to Rattle",
+            "We wrote a rule that must hold on every turn of the loop.\n"
+            "Rattle proves that one turn, any turn, keeps it true. So it holds\n"
+            "for any number of turns, and any size of packet.\n"
+            f"The cost: people write the rule and proofs, {proofs} lines here.",
         ),
+    ):
+        box(ax, x, 6.6, 72.5, 18.4, fill, edge)
+        ax.text(x + 2.5, 22, title, va="center", fontsize=16, weight="bold", color=INK)
+        ax.text(x + 2.5, 13.4, text, va="center", fontsize=13.5, color=INK, linespacing=1.5)
+    for y, text in (
         (
-            "What's checked:",
-            "CBMC and Kani check the source and trust the compiler. Rattle's proofs cover the program that ships.",
+            4,
+            f"All {k['total']} bugs show in packets of {k['max bytes']} bytes or fewer, so all three caught them. "
+            "Model checkers can cover every size too, with extra hand-written rules. We didn't try that.",
         ),
-        (
-            "Note:",
-            f"All 95 bugs show in packets of {k['max bytes']} bytes or fewer, so the limit didn't matter here. "
-            f"Rattle's {proof:.0f} s includes building it,",
-        ),
-        ("", "and uses Rattle's saved proofs of its own library: proving that too takes a few minutes."),
-    ]
-    for i, (lead, text) in enumerate(lines):
-        y = 13.6 - i * 2.95
-        ax.text(6, y, lead, fontsize=13, weight="bold", color=INK, va="center")
-        ax.text(24, y, text, fontsize=13, color=INK if i < 3 else MUTED, va="center")
+        (1.6, f"Rattle's {proof:.0f} s includes the build, and reuses saved proofs of Rattle's own library."),
+    ):
+        ax.text(6, y, text, va="center", fontsize=12, color=MUTED)
     save(fig, "compare-3-differences.png")
 
 
 LANGS = [(lang, LANG[lang]) for lang in ("C", "Rust", "Rattle")]
+# The lighter tone of each language's colour, for the part of a bar that is Linux's time.
+LIGHT = {"C": "#8FB8DE", "Rust": "#E3B499", "Rattle": "#8CCBA0"}
 
 
 def speed():
@@ -564,8 +539,8 @@ def speed():
     over loopback."""
     ns = results.speed
     fig, ax = canvas(
-        "Comparison 4: Is Rattle slower?",
-        "The same decoder in each language, on one core of a Ryzen 9 7900X. Median of 25 runs. Lower is faster.",
+        "Is Rattle slower?",
+        "The same code in each language, on one core of a Ryzen 9 7900X. Median of 25 runs. Lower is faster.",
     )
 
     def time(work, kind, lang, traffic="mixed"):
@@ -594,7 +569,7 @@ def speed():
             "{:,.0f}",
         ),
     ]
-    base, height = 32, 29
+    base, height, shares = 15, 46, []
     for p, (title, traffic, groups, top, fmt) in enumerate(panels):
         # One group of bars gets wider ones, so that its longer numbers fit over them.
         w, gap = (4.6, 0.6) if len(groups) > 1 else (8.5, 1.5)
@@ -611,7 +586,23 @@ def speed():
             for b, (lang, color) in enumerate(LANGS):
                 v = time(work, kind, lang, traffic_)
                 bh = v / top * height
-                ax.add_patch(plt.Rectangle((gx + b * (w + gap), base), w, bh, fc=color, ec="none"))
+                left = gx + b * (w + gap)
+                ax.add_patch(plt.Rectangle((left, base), w, bh, fc=LIGHT[lang] if work == "send" else color, ec="none"))
+                if work == "send":
+                    # Two tones: encoding, timed on its own for the same packets, and the rest, which is transmitting.
+                    encode, slice_ = time("enc", kind, lang, traffic_), 3.4
+                    shares.append(100 * encode / v)
+                    ax.add_patch(plt.Rectangle((left, base), w, slice_, fc=color, ec="none"))
+                    for y, text, ink in (
+                        (base + slice_ / 2, f"{encode:.1f}", "white"),
+                        (base + (slice_ + bh) / 2, fmt.format(v - encode), INK),
+                    ):
+                        ax.text(
+                            left + w / 2, y, text, ha="center", va="center", fontsize=12.5, weight="bold", color=ink
+                        )
+                        if b == 0:
+                            name = "encode" if ink == "white" else "transmit"
+                            ax.text(left - 1, y, name, ha="right", va="center", fontsize=12.5, color=INK)
                 ax.text(
                     gx + b * (w + gap) + w / 2,
                     base + bh + 1.4,
@@ -622,6 +613,15 @@ def speed():
                     weight="bold",
                     color=LANG["Rattle"] if lang == "Rattle" else INK,
                 )
+    ax.text(
+        131.5,
+        base - 6,
+        f"Encode slice not to scale: it is really {min(shares):.1f}% to {max(shares):.1f}% of the bar",
+        ha="center",
+        va="center",
+        fontsize=11.5,
+        color=MUTED,
+    )
     # The legend: each colour, then the language's logo and name.
     x = 112
     for lang, color in LANGS:
@@ -629,37 +629,6 @@ def speed():
         ax.add_patch(plt.Rectangle((x, 81.7), 2.5, 2.6, fc=color, ec="none"))
         lang_name(ax, lang, x + 3.4 + width / 2, 83, fontsize=16, size=3.4, color=INK)
         x += 3.4 + width + 3.5
-
-    # What the bars don't say, under them.
-    def r(other):
-        return time("dec", "4g", "Rattle") / time("dec", "4g", other)
-
-    sent = [time("send", "5g", lang, "voice") for lang, _ in LANGS]
-    # How far apart the three transmit times are, rounded up to a whole percent.
-    apart = -(-(max(sent) / min(sent) - 1) * 100 // 1)
-    lines = [
-        (
-            "Slowest case:",
-            f"decoding 4G, where Rattle takes {r('C'):.2f}x C's time and {r('Rust'):.2f}x Rust's, "
-            "before rounding: under 1 ns more.",
-        ),
-        ("Loopback:", "Linux's network code transmits each packet back to this machine, not out on a network."),
-        (
-            "",
-            f"That takes almost all of the third chart's time, so all three are less than {apart:.0f}% "
-            "apart. Each chart has its own scale.",
-        ),
-        (
-            "How built:",
-            "C with clang 18, -O3 and LTO, linked by lld. Rust with rustc, opt-level 3 and fat LTO. "
-            "Rattle with its own O3 backend, not LLVM.",
-        ),
-        ("", "All for x86-64 with AVX2. C's link flags move its time by up to 1 ns."),
-    ]
-    for i, (lead, text) in enumerate(lines):
-        y = 19.5 - i * 3.4
-        ax.text(6, y, lead, fontsize=13.5, weight="bold", color=INK, va="center")
-        ax.text(22, y, text, fontsize=13.5, color=INK, va="center")
     save(fig, "compare-4-speed.png")
 
 

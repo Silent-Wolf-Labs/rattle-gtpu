@@ -66,7 +66,11 @@ def main():
             agreed += 1
         else:
             print("WRONG", want[:6], got[:6], malformed)
-    print(f"{agreed} of {len(wanted)} packets agree with Wireshark")
+    five = sum(want[5] is not None for want in wanted)
+    print(
+        f"{agreed} of {len(wanted)} packets agree with Wireshark: {five} 5G and {len(wanted) - five} 4G, with up to "
+        f"{max(len(want[6]) // 2 for want in wanted)} bytes of data"
+    )
     sys.exit(agreed != len(wanted))
 
 

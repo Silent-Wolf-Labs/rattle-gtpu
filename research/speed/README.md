@@ -1,6 +1,6 @@
 # Experiment 2: is Rattle slower?
 
-We timed the same encoder and decoder in C, Rust and Rattle on the same made-up traffic. The results are in [the overview](../README.md#the-full-experiment) and [Comparison 4](../../demo/diagrams/compare-4-speed.png).
+We timed the same encoder and decoder in C, Rust and Rattle on the same made-up traffic. The results are in [the overview](../README.md#the-full-experiment) and the [speed diagram](../../demo/diagrams/compare-4-speed.png).
 
 Everything that is only for this experiment is in this folder. It also uses the code under test, which is [`../decoders`](../decoders) for C and Rust and [`../../gtpu`](../../gtpu) for Rattle, and `../rattle.Containerfile`, which both experiments share.
 
@@ -15,6 +15,16 @@ Everything that is only for this experiment is in this folder. It also uses the 
 | `results/` | The recorded results |
 
 `demo/3-compare.sh 7` builds and times the three programs now, without containers or the outside libraries.
+
+## How to read the numbers
+
+All three are built for x86-64 with AVX2:
+
+- **C:** clang 18 with `-O3` and link-time optimization (LTO), linked by lld. Its link flags alone moved its time by up to 1 ns.
+- **Rust:** rustc with opt-level 3 and fat LTO.
+- **Rattle:** its own O3 backend, not LLVM.
+
+The diagram splits "encode, then transmit" in two. We timed encoding alone, and encoding and transmitting together, on the same voice-sized 5G packets. The transmit time is the second less the first; it was not timed by itself.
 
 ## Run it again
 

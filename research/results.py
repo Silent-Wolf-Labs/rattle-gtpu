@@ -117,3 +117,14 @@ def speed(work, kind, who, traffic="mixed"):
     """The median time in ns, for work dec, enc or send, kind 4g or 5g, and who such as "rattle same" or "c real"."""
     times = {tuple(k): v for *k, v in load("speed", "speed.json")}
     return statistics.median(times[work, kind, traffic][who])
+
+
+def worst(other):
+    """Where encoding or decoding in Rattle takes the most times as long as in OTHER, "c" or "rust", over every kind of
+    packet and traffic: (how many times, (work, kind, traffic)), and the most ns longer that it takes in any."""
+    pairs = {
+        tuple(cell): [statistics.median(times[f"{language} same"]) for language in ("rattle", other)]
+        for *cell, times in load("speed", "speed.json")
+        if cell[0] != "send" and "rattle same" in times
+    }
+    return max((a / b, cell) for cell, (a, b) in pairs.items()), max(a - b for a, b in pairs.values())

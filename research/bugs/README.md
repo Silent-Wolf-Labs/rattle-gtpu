@@ -89,6 +89,8 @@ So with a spec and a model checker, C and Rust catch every one of these bugs too
   | 96 bytes | gave up after 15 min | gave up after 15 min | |
   | Any size | not reached | not reached | 26 s to build and prove it all |
 
+  The decoder reads extensions in a loop, and a bigger packet can go around it more times. CBMC and Kani copy out every turn that the loop could take, and solve all the copies together, so the work grows fast with the size. In Rattle, we wrote a rule that must hold on every turn (`gtpu/proofs/Invariants.antt`), and Rattle proves that one turn, any turn, keeps it true. That covers any number of turns, so any size of packet.
+
   Rattle's 26 s builds our code and proves it, using Rattle's saved proofs of its own library. Proving that library too takes a few minutes and about 9 GB of memory, once.
 
   A GTP-U packet can be up to 65,543 bytes. Each of these 95 bugs shows in packets of 24 bytes or fewer, so the limit didn't matter here, but a bug that only shows in larger packets would get past a model checker and not past Rattle.

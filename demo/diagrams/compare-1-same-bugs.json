@@ -1,0 +1,33 @@
+{
+ "code": {
+  "C": "research/decoders/decoder.c",
+  "Rust": "research/decoders/decoder.rs",
+  "Rattle": "gtpu/src/decoder.rt"
+ },
+ "tests": [
+  {
+   "test": 3,
+   "title": "Delete the check for length 0",
+   "note": "the bug behind CVE-2023-23846",
+   "C": ["Tests stop it", "It builds, then a test fails"],
+   "Rust": ["Tests stop it", "It builds, then a test fails"],
+   "Rattle": ["Won't build", "The proof fails"]
+  },
+  {
+   "test": 4,
+   "title": "Delete the check that it fits",
+   "note": "so an extension can be longer than the packet",
+   "C": ["Tests stop it", "It builds, then a test fails"],
+   "Rust": ["Tests stop it", "It builds, then a test fails"],
+   "Rattle": ["Won't build", "The proof fails"]
+  },
+  {
+   "test": 5,
+   "title": "Change one number, 64 to 65",
+   "note": "",
+   "C": ["Nothing stops it", "It builds, and all 18 tests pass"],
+   "Rust": ["Nothing stops it", "It builds, and all 18 tests pass"],
+   "Rattle": ["Won't build", "The proof fails"]
+  }
+ ]
+}
