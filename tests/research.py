@@ -281,10 +281,22 @@ class WhatTheDocsSay(unittest.TestCase):
             self.assertEqual(size, same)
             self.assertIn(f"  | {size} bytes, no loop rule | {cell(c)} | {cell(rust)} | |", BUGS_README)
         c, rust = (results.every_size(language) for language in ("c", "rust"))
-        proof = results.rattle_proof_seconds()
+        proof, clean = results.rattle_seconds("edit"), results.rattle_seconds("clean")
+        self.assertIn(
+            f"{results.lines_written('c')} lines for C, {results.lines_written('rust')} for Rust and "
+            f"{results.lines_written('rattle')} for Rattle",
+            BUGS_README,
+        )
+        self.assertIn(
+            f"all of our code again in {proof:.1f} s. A clean build takes {clean:.0f} s, since it first loads Rattle's "
+            "saved proofs of its own library. On every core of the same machine, those are "
+            f"{results.rattle_seconds('edit', 'every core'):.1f} s and "
+            f"{results.rattle_seconds('clean', 'every core'):.1f} s",
+            BUGS_README,
+        )
         self.assertIn(
             f"  | Every size, with a loop rule | {cell(c['seconds'])} | {cell(rust['seconds'])} | "
-            f"{proof:.0f} s to build and prove it all |",
+            f"{proof:.1f} s after an edit, {clean:.0f} s clean |",
             BUGS_README,
         )
         self.assertIn(

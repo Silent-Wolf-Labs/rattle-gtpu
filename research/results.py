@@ -117,9 +117,28 @@ def every_size(language):
     }
 
 
-def rattle_proof_seconds():
-    """How long building, and so proving, the decoder without a bug took in research/bugs/prove.py."""
-    return next(x["seconds"] for x in load("bugs", "rattle.json") if x["bug"] == "no bug")
+def rattle_seconds(start, cores="one core"):
+    """The median seconds that Rattle took to build and prove the decoder and encoder without a bug, from START, "clean"
+    or after an "edit", on "one core" or "every core": research/bugs/prove_time.py."""
+    return statistics.median(load("bugs", "prove_time.json")[cores][start])
+
+
+def lines_written(language):
+    """How many lines people wrote, comments too, to check the decoder for packets of every size: the spec, and the
+    rules, harness or proofs. LANGUAGE is "c", "rust" or "rattle", whose lines cover the encoder too."""
+    root = pathlib.Path(__file__).resolve().parent
+    checkers = root / "bugs/checkers"
+    files = {
+        "c": [checkers / name for name in ("spec.c", "loop_rule.h", "every_size.c")],
+        "rust": [checkers / name for name in ("spec.rs", "every_size.rs")],
+        "rattle": [root.parent / "gtpu/specs/Lib.antt", *(root.parent / "gtpu/proofs").glob("*.antt")],
+    }
+    texts = [file.read_text() for file in files[language]]
+    if language == "rust":
+        # What follows in spec.rs is for packets of up to 24 bytes.
+        texts[0], rest = texts[0].split("const MAX: usize", 1)
+        assert rest
+    return sum(len(text.splitlines()) for text in texts)
 
 
 def sizes_allowed():

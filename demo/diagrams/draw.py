@@ -410,28 +410,44 @@ def bugs():
 
 
 def checkers_():
-    """Bars: how long each took to check the correct decoder for packets of every size, given a rule for its loop."""
-    fig, ax = canvas(
-        "With a proper spec, all three can check every GTP-U packet size",
-        "Time to check one decoder on every 4G and 5G packet, up to the maximum of 65,543 bytes. "
-        "Rattle's includes the build.",
-    )
-    base, w, scale = 23, 22, 1.65
-    ax.plot([8, 152], [base, base], color=MUTED, lw=1.5)
-    for g, (name, tool, seconds) in enumerate(
+    """A table: what checking the decoder for packets of every size takes in each language, and what a failed check
+    does."""
+    fig, ax = canvas("All three can verify every 4G and 5G packet")
+    seconds = [
+        results.every_size("c")["seconds"],
+        results.every_size("rust")["seconds"],
+        results.rattle_seconds("edit"),
+    ]
+    rows = [
+        ("Checks every 4G and 5G packet,\nup to the largest: 65,543 bytes", ["Yes", "Yes", "Yes"]),
+        ("What does the checking", ["CBMC,\na separate tool", "Kani,\na separate tool", "Rattle's own\nbuild"]),
         (
-            ("C", "CBMC model checker", results.every_size("c")["seconds"]),
-            ("Rust", "Kani model checker", results.every_size("rust")["seconds"]),
-            ("Rattle", "built-in proofs", results.rattle_proof_seconds()),
-        )
-    ):
-        x = 30 + g * 50
-        ax.add_patch(plt.Rectangle((x - w / 2, base), w, seconds * scale, fc=LANG[name], ec="none"))
-        ink = GREEN if name == "Rattle" else INK
-        y = base + seconds * scale + 2.6
-        ax.text(x, y, f"{seconds:.0f} s", ha="center", va="center", fontsize=24, weight="bold", color=ink)
-        lang_name(ax, name, x, 17)
-        ax.text(x, 11.5, tool, ha="center", va="center", fontsize=15, weight="bold", color=MUTED)
+            "What people write for it:\nspec, rules and proofs",
+            [f"about {round(results.lines_written(x), -1)} lines" for x in ("c", "rust", "rattle")],
+        ),
+        ("Time to recheck\nafter an edit", [f"{s:.0f} s" if s >= 10 else f"{s:.1f} s" for s in seconds]),
+        (
+            "If the check fails",
+            ["Still builds,\nunless you block it", "Still builds,\nunless you block it", "Doesn't build"],
+        ),
+    ]
+    centers, w, top, h = (74, 106, 138), 30, 65, 11
+    box(ax, centers[2] - w / 2, top - len(rows) * h, w, len(rows) * h + 11, GREEN_BG, GREEN)
+    for x, name in zip(centers, ("C", "Rust", "Rattle"), strict=True):
+        lang_name(ax, name, x, top + 5.5)
+    for r, (label, cells) in enumerate(rows):
+        y, last = top - (r + 0.5) * h, r == len(rows) - 1
+        ax.plot([6, 153], [y + h / 2] * 2, color=LINE, lw=1.5)
+        ax.text(6, y, label, va="center", fontsize=20 if last else 16, weight="bold", color=INK, linespacing=1.4)
+        for x, cell, name in zip(centers, cells, ("C", "Rust", "Rattle"), strict=True):
+            color = INK if not last else GREEN if name == "Rattle" else RED
+            weight = "bold" if last or r == 0 else "normal"
+            size = (17 if "\n" in cell else 21) if last else 17
+            ax.text(x, y, cell, ha="center", va="center", fontsize=size, weight=weight, color=color, linespacing=1.35)
+    clean = results.rattle_seconds("clean")
+    note = f"Times are on one core. A clean build takes Rattle {clean:.0f} s, as it loads the saved proofs of its "
+    note += "library. Making those takes a few minutes, once."
+    ax.text(6, 4.5, note, va="center", fontsize=12, color=MUTED)
     save(fig, "compare-3-differences.png")
 
 

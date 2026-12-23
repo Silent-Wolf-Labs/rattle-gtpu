@@ -20,6 +20,7 @@ select = [
 "research/compare.py" = ["E402"]
 "research/bugs/examples.py" = ["E402"]
 "research/bugs/harmless.py" = ["E402"]
+"research/bugs/prove_time.py" = ["E402"]
 "research/bugs/list.py" = ["E402"]
 "research/bugs/report.py" = ["E402"]
 "research/bugs/checkers/checkers.py" = ["E402"]

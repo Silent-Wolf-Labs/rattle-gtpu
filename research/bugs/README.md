@@ -18,6 +18,7 @@ Everything that is only for this experiment is in this folder. It also uses the 
 | `harness.c`, `one.c`, `vectors.txt` | Run a C or Rust decoder on the 18 test packets, or on one packet. They are the packets of `tests/packets.py`. |
 | `fuzz.sh`, `try.py` | For C and Rust: does the compiler, do the tests, or does a fuzzer catch each bug? Runs in a container from `Containerfile`. Writes `results/all.json`. |
 | `prove.py` | For Rattle: does each bug build? Writes `results/rattle.json`. |
+| `prove_time.py` | Times the full build in Rattle, from a clean start and after an edit. Writes `results/prove_time.json`. The times in `results/rattle.json` are of the quick build, with other builds running, and only show how the study went. |
 | `harmless.py` | 10 rewrites that don't change what the decoder does. Rattle refused 2 of them. Writes `results/harmless.json`. |
 | `report.py` | Sums up the bug results, stage by stage |
 | `checkers/spec.c`, `checkers/spec.rs` | `gtpu/specs/Lib.antt`'s `decode`, written again in C and Rust, rule by rule |
@@ -63,7 +64,7 @@ python3 research/bugs/prove.py research/bugs/results/rattle.json "${pairs[@]}"
 podman stop gtpu-prove-{1..4}
 ```
 
-The model checkers, which need Kani: `research/bugs/checkers/checkers.py`, then `research/bugs/checkers/sizes.py` and `research/bugs/checkers/every_size.py`.
+The model checkers, which need Kani: `research/bugs/checkers/checkers.py`, then `research/bugs/checkers/sizes.py` and `research/bugs/checkers/every_size.py`. Then, with nothing else running, `research/bugs/prove_time.py`.
 
 Then `research/bugs/examples.py` and `research/bugs/list.py`, to bring `BUGS.md` up to date.
 
@@ -88,11 +89,11 @@ So with a spec and a model checker, C and Rust catch every one of these bugs too
   | 24 bytes, no loop rule | 5 s | 37 s | |
   | 48 bytes, no loop rule | 111 s | 146 s | |
   | 96 bytes, no loop rule | gave up after 15 min | gave up after 15 min | |
-  | Every size, with a loop rule | 23 s | 20 s | 26 s to build and prove it all |
+  | Every size, with a loop rule | 23 s | 20 s | 4.5 s after an edit, 37 s clean |
 
   The decoder reads extensions in a loop, and a bigger packet can go around it more times. Without a rule, CBMC and Kani copy out every turn that the loop could take, and solve all the copies together. With one, a tool proves that one turn, any turn, keeps the rule true, which covers any number of turns. The rule is the same in all three: at the start of each turn, the decoder and the spec are at the same place in the packet and know the same (`gtpu/proofs/Invariants.antt`, `checkers/loop_rule.h` and `checkers/every_size.rs`). With it, they also caught 95 of 95 bugs in C and 94 of the 94 that build in Rust.
 
-  The rule is work in each: `loop_rule.h` and `every_size.c` are 90 lines and `every_size.rs` is 127, besides the spec. Rattle's 109 lines of proofs also cover the encoder and the round trip. Loop rules are still an unstable feature in Kani, and we had to lower its limit on objects in memory for the check to fit in 16 GB. If the limit were too low, the check would stop with an error.
+  The rule is work in each: `loop_rule.h` and `every_size.c` are 90 lines and `every_size.rs` is 123, besides the spec. With the spec, that is 218 lines for C, 214 for Rust and 221 for Rattle, comments too. C and Rust also share a script that runs the tools, `every_size.py`. Rattle's 109 lines of proofs also cover the encoder and the round trip. Loop rules are still an unstable feature in Kani, and we had to lower its limit on objects in memory for the check to fit in 16 GB. If the limit were too low, the check would stop with an error.
 
-  The times aren't exactly like for like. Rattle's 26 s builds our code and proves the encoder too, using Rattle's saved proofs of its own library. Proving that library takes a few minutes and about 9 GB of memory, once.
+  Rattle's times are for the whole build, compiling too, on one core, as CBMC and Kani solve on one (`prove_time.py`). After an edit, it proves all of our code again in 4.5 s. A clean build takes 37 s, since it first loads Rattle's saved proofs of its own library. On every core of the same machine, those are 2.1 s and 8.3 s. CBMC and Kani start afresh each time, so an edit makes no difference to them. The times aren't exactly like for like. Rattle's covers the encoder and the round trip too, but the saved proofs of Rattle's library take a few minutes and about 9 GB of memory to make, once. It also starts from proofs that a person wrote, where a model checker searches for itself between the rule and the spec. So this is no measure of which tool is faster in general.
 - **Rattle's proof reaches the program that runs.** Our programs are built proved, so each executable is the one that Rattle's verified backend made from the proved code. Rattle's threat model, `docs/THREAT_MODEL.md` in its source, says what that still trusts, such as the `rattle` executable itself. CBMC and Kani check the source, and the C or Rust compiler is trusted.
