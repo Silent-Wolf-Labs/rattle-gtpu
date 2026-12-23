@@ -2,8 +2,9 @@
 from Prim.Native.Nat use suc, zero
 from Rattle.core.specs.bits use big_endian
 from Rattle.gtpu.types use
-    DecodeError, Direction, Downlink, EmptyExtension, EncodeError, InvalidFlow, NotUserData, Packet, TooLong, Truncated,
-    UnsupportedExtension, UnsupportedVersion, Uplink, WrongLength
+    Direction, Downlink, EmptyExtension, InvalidFlow, NotUserData, TooLong, Truncated, UnsupportedExtension,
+    UnsupportedVersion, Uplink, WrongLength, decoder-DecodeError as DecodeError, decoder-Packet as Packet,
+    encoder-EncodeError as EncodeError
 from RattleGenerated.Prelude use
     Err, List, None, Ok, Option, Result, Some, [], cond, drop, eqb, length, ltb, ℕ, ⊤, ◌%◌, ◌*◌, ◌+◌, ◌++◌, ◌-◌, ◌/◌, ◌∷◌
 from native.List use get_or

@@ -10,14 +10,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORK = ROOT / "research/out/compare"
 
 
-def prepare(lib):
-    """Copies the workspace, with LIB as the text of gtpu/src/lib.rt."""
+def prepare(decoder):
+    """Copies the workspace, with DECODER as the text of gtpu/src/decoder.rt."""
     shutil.rmtree(WORK / "gtpu", ignore_errors=True)
     WORK.mkdir(parents=True, exist_ok=True)
     for name in (".bazelrc", ".bazelversion", "MODULE.bazel", "MODULE.bazel.lock", "user.bazelrc"):
         shutil.copy(ROOT / name, WORK / name)
     shutil.copytree(ROOT / "gtpu", WORK / "gtpu")
-    (WORK / "gtpu/src/lib.rt").write_text(lib)
+    (WORK / "gtpu/src/decoder.rt").write_text(decoder)
     return WORK
 
 

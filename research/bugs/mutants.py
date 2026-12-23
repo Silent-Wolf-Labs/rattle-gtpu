@@ -1,9 +1,10 @@
 """Makes the same bugs in all three decoders, by rule: each number one up and one down, each operator swapped, and each
 check deleted.
 
-The C decoder (decoder.c, between BEGIN and END) and the Rust one (made here from gtpu/src/lib.rt) are written line for
-line like the Rattle one, so the same rules make the same bugs, with the same names, in each. tests/research.py checks
-that they do. Any change to the text of those decoders changes the bugs, so the recorded results must be made again.
+The C decoder (decoder.c, between BEGIN and END) and the Rust one (made here from gtpu/src/decoder.rt) are written line
+for line like the Rattle one, so the same rules make the same bugs, with the same names, in each. tests/research.py
+checks that they do. Any change to the text of those decoders changes the bugs, so the recorded results must be made
+again.
 """
 
 import os
@@ -33,14 +34,14 @@ def read(path):
 
 
 def rattle(path):
-    """The text of lib.rt before the decoder, and the decoder."""
+    """The text of decoder.rt before the decoder, and the decoder."""
     text = read(path)
     at = text.index("/// Reads one whole packet.")
     return text[:at], text[at:]
 
 
 def rust(path):
-    """The Rust decoder: head.rs, then lib.rt's decoder without its comments, contracts and loop label. Rattle's
+    """The Rust decoder: head.rs, then decoder.rt's functions without its comments, contracts and loop label. Rattle's
     syntax is otherwise Rust's."""
     code = re.sub(r"^ *(///.*|ensures .*)\n", "", rattle(path)[1], flags=re.M).replace("'chain: ", "")
     return read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "head.rs")), code

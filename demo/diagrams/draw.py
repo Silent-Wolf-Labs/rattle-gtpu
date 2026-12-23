@@ -2,7 +2,7 @@
 """Draws the demo diagrams: two for background, four for the comparison, as PNGs. Needs matplotlib.
 usage: demo/diagrams/draw.py [FOLDER]   FOLDER is where they go, this one by default
 
-The recorded numbers come from research/results.py, so they can't drift from research/out. The five tests of
+The recorded numbers come from research/results.py, so they can't drift from the recorded data. The five tests of
 comparison 1 are what research/compare.py prints."""
 
 import pathlib
@@ -293,7 +293,7 @@ BRAND = {
         "20 s of fuzzing": "#EBC2A6",
         "Model checker + spec": "#7A3B1E",
     },
-    "Rattle": {"Proofs": GREEN},
+    "Rattle": {"Proofs": GREEN, "Type check": "#14532D"},
 }
 LOGOS = {"C": HERE / "logos" / "c.png", "Rust": HERE / "logos" / "rust.png"}
 
@@ -356,7 +356,8 @@ def bugs():
             )
         )
     r = results.rattle_bugs()
-    groups.append(("Rattle", [("Its proofs,\nas it builds", [("Proofs", r["refused"])], r["total"] - r["refused"])]))
+    parts_ = [("Proofs", r["proofs"]), ("Type check", r["types"])]
+    groups.append(("Rattle", [("Types and proofs,\nas it builds", parts_, r["total"] - r["refused"])]))
     base, scale, w, GAP = 21, 46 / total, 13, 6
     ax.plot([8, 152], [base, base], color=MUTED, lw=1.5)
     ax.plot([8, 152], [base + total * scale] * 2, color=LINE, lw=1.5, ls="--", zorder=0)
@@ -397,9 +398,10 @@ def bugs():
                 y += n * scale
             # Numbers too small to fit go beside the bar, on the outer side of its group.
             # Spread apart, so that labels of neighbouring thin segments don't overlap.
-            out, last = b_ == 0, None
+            # The first stays under the dashed line at the top.
+            out, last = b_ == 0, base + total * scale + 1
             for at, text in sorted(side, reverse=True):
-                at = at if last is None else min(at, last - 2.3)
+                at = min(at, last - 2.3)
                 last = at
                 ax.text(
                     left - 0.8 if out else left + w + 0.8,
@@ -557,9 +559,9 @@ LANGS = [(lang, LANG[lang]) for lang in ("C", "Rust", "Rattle")]
 
 
 def speed():
-    """From research/out/speed.json: the median of 25 runs. Three charts, each with its own scale: decoding and
-    encoding on the mixed traffic of research/traffic.py, and encoding then transmitting voice-sized packets over
-    loopback."""
+    """From research/speed/results/speed.json: the median of 25 runs. Three charts, each with its own scale: decoding
+    and encoding on the mixed traffic of research/speed/traffic.py, and encoding then transmitting voice-sized packets
+    over loopback."""
     ns = results.speed
     fig, ax = canvas(
         "Comparison 4: Is Rattle slower?",

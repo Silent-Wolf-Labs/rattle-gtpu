@@ -1,4 +1,4 @@
-// The GTP-U decoder in C, written to follow gtpu/src/lib.rt line by line, so that a bug made by rule in one is the
+// The GTP-U decoder in C, written to follow gtpu/src/decoder.rt line by line, so that a bug made by rule in one is the
 // same bug in the other. It reads only user data packets (G-PDU), and gives an error for anything it can't accept.
 #include "decoder.h"
 

@@ -1,25 +1,53 @@
+//! Times the Rattle decoder and encoder. It takes the same arguments as research/speed/bench.c, which explains them,
+//! and does the same work. It differs in two ways: there is no `real`, and it prints whole picoseconds, not ns.
+//!
 //! usage: speed TRAFFIC same|none 4g|5g enc|dec|send time|dump IN_SHIFT OUT_PAD
+
 // Only this driver is unproved. What it calls from `gtpu` is proved.
 #![allow(unproved)]
+
 use gtpu::Direction;
 use std::hint::black_box;
 use std::io::{self, Read, Write};
 use std::net::UdpSocket;
 use std::time::Instant;
+
+/// One packet to encode, as research/speed/traffic.py wrote it.
 #[derive(Clone, Copy)]
-struct Item<'a> { tunnel: u32, direction: Direction, flow: u8, data: &'a [u8] }
+struct Item<'a> {
+    tunnel: u32,
+    direction: Direction,
+    flow: u8,
+    data: &'a [u8],
+}
+
+// The timed functions are never inlined, so that each language's loop around them is the same.
 
 #[inline(never)]
 #[unconfined]
 fn enc_same(it: &Item, five: bool, out: &mut Vec<u8>) -> bool {
-    if five { gtpu::encode_5g(it.tunnel, it.direction, it.flow, it.data, out).is_ok() } else { gtpu::encode_4g(it.tunnel, it.data, out).is_ok() }
+    if five {
+        gtpu::encode_5g(it.tunnel, it.direction, it.flow, it.data, out).is_ok()
+    } else {
+        gtpu::encode_4g(it.tunnel, it.data, out).is_ok()
+    }
 }
+
 #[inline(never)]
 #[unconfined]
-fn enc_none(it: &Item, _five: bool, out: &mut Vec<u8>) -> bool { black_box(it); black_box(out); true }
+fn enc_none(it: &Item, _five: bool, out: &mut Vec<u8>) -> bool {
+    black_box(it);
+    black_box(out);
+    true
+}
+
+/// One number made of all that a decoder read, so that no language's way to return a struct is timed. 0 is an error.
 #[inline]
 #[unconfined]
-fn digest(tunnel: u32, has: u64, up: u64, flow: u8, len: usize) -> u64 { 1 + tunnel as u64 + (has << 32) + (up << 33) + ((flow as u64) << 34) + ((len as u64) << 40) }
+fn digest(tunnel: u32, has: u64, up: u64, flow: u8, len: usize) -> u64 {
+    1 + tunnel as u64 + (has << 32) + (up << 33) + ((flow as u64) << 34) + ((len as u64) << 40)
+}
+
 #[inline(never)]
 #[unconfined]
 fn dec_same(input: &[u8]) -> u64 {
@@ -32,41 +60,70 @@ fn dec_same(input: &[u8]) -> u64 {
         },
     }
 }
+
 #[inline(never)]
 #[unconfined]
-fn dec_none(input: &[u8]) -> u64 { black_box(input); 1 + input.len() as u64 }
+fn dec_none(input: &[u8]) -> u64 {
+    black_box(input);
+    1 + input.len() as u64
+}
 
 #[unconfined]
 fn main() -> u8 {
+    // Exit codes: 3 a packet that the code refused, 4 a failed send. Bad arguments panic.
     let a: Vec<String> = std::env::args().collect();
+    let none = a[2] == "none";
+    let five = a[3] == "5g";
+    let dec = a[4] == "dec";
+    let send = a[4] == "send";
+    let dump = a[5] == "dump";
     let shift: usize = a[6].parse().unwrap();
     let pad: usize = a[7].parse().unwrap();
+
+    // Reads the whole traffic file, IN_SHIFT bytes into a buffer. Each record: tunnel (4 bytes), direction (1),
+    // flow (1), length (2), all little-endian, then the data.
     let mut all: Vec<u8> = Vec::zeroed(shift);
     std::fs::File::open(&a[1]).unwrap().read_to_end(&mut all).unwrap();
     let mut items: Vec<Item> = Vec::new();
     let mut rest: &[u8] = &all[shift..];
     while rest.len() >= 8 {
         let n = u16::from_le_bytes([rest[6], rest[7]]) as usize;
-        let direction = if rest[4] == 1 { Direction::Uplink } else { Direction::Downlink };
-        items.push(Item { tunnel: u32::from_le_bytes([rest[0], rest[1], rest[2], rest[3]]), direction, flow: rest[5], data: &rest[8..8 + n] });
+        items.push(Item {
+            tunnel: u32::from_le_bytes([rest[0], rest[1], rest[2], rest[3]]),
+            direction: if rest[4] == 1 { Direction::Uplink } else { Direction::Downlink },
+            flow: rest[5],
+            data: &rest[8..8 + n],
+        });
         rest = &rest[8 + n..];
     }
-    let none = a[2] == "none";
-    let five = a[3] == "5g";
-    let dec = a[4] == "dec";
-    let dump = a[5] == "dump";
+
+    // Encodes every packet once, untimed, for the decoder to read.
     let mut wire: Vec<u8> = Vec::zeroed(shift);
     let mut ends: Vec<usize> = Vec::new();
-    for it in &items { enc_same(it, five, &mut wire); ends.push(wire.len()); }
+    for it in &items {
+        enc_same(it, five, &mut wire);
+        ends.push(wire.len());
+    }
     let mut packets: Vec<&[u8]> = Vec::new();
     let mut at = shift;
-    for end in &ends { packets.push(&wire[at..*end]); at = *end; }
+    for end in &ends {
+        packets.push(&wire[at..*end]);
+        at = *end;
+    }
+
+    // Where encoded packets go, OUT_PAD bytes in.
     let mut out: Vec<u8> = Vec::with_capacity(131072);
-    for _ in 0..pad { out.push(0); }
+    for _ in 0..pad {
+        out.push(0);
+    }
+
+    // For send: a socket bound on loopback to receive, and one connected to it to send from.
     let sink = UdpSocket::bind("127.0.0.1:0").unwrap();
     let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
     socket.connect(sink.local_addr().unwrap()).unwrap();
-    let send = a[4] == "send";
+
+    // First doubles the number of rounds until one timed pass takes at least 4 ms, then times 5 passes.
+    // With dump, it makes one pass and prints instead.
     let mut total: u64 = 0;
     let mut rounds: u64 = 1;
     let mut sample = if dump { 5 } else { 0 };
@@ -76,25 +133,40 @@ fn main() -> u8 {
             if dec {
                 for p in &packets {
                     let got = if none { dec_none(*p) } else { dec_same(*p) };
-                    if got == 0 { return 3; }
+                    if got == 0 {
+                        return 3;
+                    }
                     total = total.wrapping_add(got);
-                    if dump { println!("{got}"); }
+                    if dump {
+                        println!("{got}");
+                    }
                 }
             } else {
                 for it in &items {
                     out.truncate(pad);
-                    let ok = if none { enc_none(it, five, &mut out) } else { enc_same(it, five, &mut out) };
-                    if !ok { return 3; }
+                    let encoded = if none { enc_none(it, five, &mut out) } else { enc_same(it, five, &mut out) };
+                    if !encoded {
+                        return 3;
+                    }
                     let bytes = black_box(&out[pad..]);
-                    if send && socket.send(bytes).ok() != Some(bytes.len()) { return 4; }
-                    if dump { io::stdout().write_all(bytes).unwrap(); }
+                    if send && socket.send(bytes).ok() != Some(bytes.len()) {
+                        return 4;
+                    }
+                    if dump {
+                        io::stdout().write_all(bytes).unwrap();
+                    }
                 }
             }
         }
         black_box(total);
         let took = start.elapsed().as_nanos() as u64;
-        if sample == 0 && took < 4_000_000 { rounds *= 2; continue; }
-        if sample > 0 && !dump { println!("{}", took * 1000 / rounds / items.len() as u64); }
+        if sample == 0 && took < 4_000_000 {
+            rounds *= 2;
+            continue;
+        }
+        if sample > 0 && !dump {
+            println!("{}", took * 1000 / rounds / items.len() as u64);
+        }
         sample += 1;
     }
     0

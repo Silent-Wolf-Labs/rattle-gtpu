@@ -22,12 +22,12 @@ from concurrent.futures import ThreadPoolExecutor
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 GTPU = HERE.parent
-LIB = GTPU / "gtpu/src/lib.rt"
+DECODER = GTPU / "gtpu/src/decoder.rt"
 DECODERS = HERE / "decoders"
 os.chdir(HERE / "bugs")
 sys.path.insert(0, ".")
 sys.path.insert(0, str(HERE))
-sys.path.insert(0, str(HERE / "checkers"))
+sys.path.insert(0, str(HERE / "bugs/checkers"))
 import checkers
 import mutants
 import results
@@ -92,8 +92,8 @@ def code(language, bug):
     """The whole source, with the bug if there is one."""
     before, body, *after = {
         "c": lambda: mutants.c(DECODERS / "decoder.c"),
-        "rust": lambda: mutants.rust(LIB),
-        "rattle": lambda: mutants.rattle(LIB),
+        "rust": lambda: mutants.rust(DECODER),
+        "rattle": lambda: mutants.rattle(DECODER),
     }[language]()
     if bug:
         body = dict(mutants.mutants(body))[bug]
@@ -221,12 +221,17 @@ def recorded():
                 ),
             ]
         )
-    cells.append([(GREEN, f"Proofs: {rattle_['refused']} of {rattle_['total']}")])
+    cells.append(
+        [
+            (GREEN, f"Won't build: {rattle_['refused']} of {rattle_['total']}"),
+            (PLAIN, f"{rattle_['proofs']} by a proof, {rattle_['types']} by the type check"),
+        ]
+    )
     table(cells)
 
 
 def checker_test():
-    """Test 6: gives test 5's bug to research/checkers' model checkers, and to Rattle's proofs, side by side."""
+    """Test 6: gives test 5's bug to research/bugs/checkers' model checkers, and to Rattle's proofs, side by side."""
     bug = TESTS[4][4]
     print(
         f"\n{BOLD}6. {CHECKERS}{PLAIN}\n"
@@ -349,7 +354,7 @@ def speed():
     with tempfile.TemporaryDirectory() as folder:
         folder = pathlib.Path(folder)
         programs, compiler = speed_programs(folder)
-        call(sys.executable, "-I", HERE / "traffic.py", folder, check=True)
+        call(sys.executable, "-I", HERE / "speed/traffic.py", folder, check=True)
         # Before timing them: the three must decode, and encode, the same traffic the same way.
         for work, kind in (("dec", "4g"), ("dec", "5g"), ("enc", "4g"), ("enc", "5g")):
             said = {

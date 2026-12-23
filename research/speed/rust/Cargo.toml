@@ -3,7 +3,7 @@ name = "speed"
 version = "0.0.0"
 edition = "2024"
 [dependencies]
-oxirush-gtp-u = { path = "../../third_party/oxirush-gtp-u", default-features = false, optional = true }
+oxirush-gtp-u = { path = "../third_party/oxirush-gtp-u", default-features = false, optional = true }
 [features]
 real = ["dep:oxirush-gtp-u"]
 [profile.release]

@@ -1,5 +1,5 @@
-// The decoder that the Rust timing program times: gtpu/src/lib.rt's, written in Rust, without its contracts.
-// It is kept as lib.rt writes it, so that the three languages run the same steps.
+// The decoder that the Rust timing program times: gtpu/src/decoder.rt's, written in Rust, without its contracts.
+// It is kept as decoder.rt writes it, so that the three languages run the same steps.
 #![allow(clippy::manual_is_multiple_of)]
 
 #[derive(Clone, Copy)]

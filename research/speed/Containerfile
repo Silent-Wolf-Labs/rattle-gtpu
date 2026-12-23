@@ -1,2 +1,4 @@
-FROM localhost/gtpu-fuzz
+# gtpu-clang: builds the C timing program with Open5GS. It has the clang of ../bugs/Containerfile, and what Open5GS needs.
+FROM docker.io/library/ubuntu:24.04
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends clang libclang-rt-18-dev libstdc++-13-dev libc6-dev python3 >/dev/null
 RUN apt-get install -y -qq --no-install-recommends libtalloc-dev libyaml-dev llvm lld >/dev/null

@@ -1,0 +1,72 @@
+[
+ {
+  "bug": "number 2: 16 to 15",
+  "packet": "2eff0009 12345678 00000000 68656c6c6f",
+  "why": "Not version 1 of GTP, but GTP'",
+  "right": "error: unsupported version",
+  "wrong": "tunnel=305419896 length=5"
+ },
+ {
+  "bug": "number 16: 12 to 13",
+  "packet": "32ff0004 12345678 00000000",
+  "why": "A sequence number, and no data: exactly 12 bytes",
+  "right": "tunnel=305419896 length=0",
+  "wrong": "error: truncated"
+ },
+ {
+  "bug": "operator 8: < to <=",
+  "packet": "32ff0004 12345678 00000000",
+  "why": "The same packet of exactly 12 bytes",
+  "right": "tunnel=305419896 length=0",
+  "wrong": "error: truncated"
+ },
+ {
+  "bug": "number 17: 4 to 3",
+  "packet": "36ff000d 12345678 00000085 01100900 68656c6c6f",
+  "why": "A sequence number and an extension",
+  "right": "tunnel=305419896 up flow=9 length=5",
+  "wrong": "tunnel=305419896 length=9"
+ },
+ {
+  "bug": "number 18: 2 to 3",
+  "packet": "3cff000d 12345678 00000085 01100900 68656c6c6f",
+  "why": "The spare flag is on",
+  "right": "tunnel=305419896 up flow=9 length=5",
+  "wrong": "tunnel=305419896 length=9"
+ },
+ {
+  "bug": "number 29: 16 to 15",
+  "packet": "34ff000d 12345678 00000085 010f0900 68656c6c6f",
+  "why": "Downlink, with the spare bits on",
+  "right": "tunnel=305419896 down flow=9 length=5",
+  "wrong": "tunnel=305419896 up flow=9 length=5"
+ },
+ {
+  "bug": "number 33: 64 to 65",
+  "packet": "34ff000d 12345678 00000085 01004900 68656c6c6f",
+  "why": "Flow 9, with the flag next to it on",
+  "right": "tunnel=305419896 down flow=9 length=5",
+  "wrong": "tunnel=305419896 down flow=8 length=5"
+ },
+ {
+  "bug": "number 34: 128 to 129",
+  "packet": "34ff000d 12345678 00000080 01000000 68656c6c6f",
+  "why": "An extension of type 128: must be known",
+  "right": "error: unsupported extension",
+  "wrong": "tunnel=305419896 length=5"
+ },
+ {
+  "bug": "number 34: 128 to 127",
+  "packet": "34ff000d 12345678 0000007f 01000000 68656c6c6f",
+  "why": "An extension of type 127: may be skipped",
+  "right": "tunnel=305419896 length=5",
+  "wrong": "error: unsupported extension"
+ },
+ {
+  "bug": "operator 19: >= to >",
+  "packet": "34ff000d 12345678 00000080 01000000 68656c6c6f",
+  "why": "An extension of type 128: must be known",
+  "right": "error: unsupported extension",
+  "wrong": "tunnel=305419896 length=5"
+ }
+]

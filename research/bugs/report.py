@@ -1,4 +1,4 @@
-"""Sums up the recorded bug results in out/bugs, stage by stage, and names the bugs that got through."""
+"""Sums up the recorded bug results in results/, stage by stage, and names the bugs that got through."""
 
 import pathlib
 import sys
@@ -16,7 +16,8 @@ for language in ("c", "rust"):
     )
     print("  through: " + "; ".join(b["through"]))
 r = results.rattle_bugs()
-print(f"== rattle: refused {r['refused']} of {r['total']}, and built the decoder without a bug: {r['control built']}")
+print(f"== rattle: refused {r['refused']} of {r['total']}, {r['proofs']} by a proof and {r['types']} by the type check")
+print(f"  built the decoder without a bug: {r['control built']}")
 for language, tool in (("c", "CBMC"), ("rust", "Kani")):
     k = results.checkers(language)
     print(

@@ -1,4 +1,4 @@
-// The encoder that the Rust timing program times: gtpu/src/lib.rt's, written in Rust, without its contracts.
+// The encoder that the Rust timing program times: gtpu/src/encoder.rt's, written in Rust, without its contracts.
 
 /// Why a packet couldn't be encoded.
 pub enum EncodeError {

@@ -1,7 +1,7 @@
 // Times the C decoder and encoder. The Rust and Rattle timing programs take the same arguments and do the same work.
 //
 // usage: bench TRAFFIC same|real|none 4g|5g enc|dec|send time|dump IN_SHIFT OUT_PAD
-//   TRAFFIC    a file that research/traffic.py wrote
+//   TRAFFIC    a file that research/speed/traffic.py wrote
 //   same       times our decoder or encoder, the same code as Rust's and Rattle's
 //   real       times Open5GS instead. Only when built with -DOPEN5GS, by build.sh; compare.py builds it without
 //   none       times an empty function, to measure the loop around the work
@@ -48,74 +48,18 @@ typedef struct {
 } ogs_pkbuf_t;
 #endif
 
-// The decoder is research/decoders' own, included so that it can be inlined as Rust's and Rattle's are.
+// The decoder and encoder are research/decoders' own, included so that they can be inlined as Rust's and Rattle's are.
 #define NAME unused
 #include "../decoders/decoder.c"
 #undef NAME
+#include "../decoders/encoder.c"
 
-// One packet to encode, as research/traffic.py wrote it.
+// One packet to encode, as research/speed/traffic.py wrote it.
 typedef struct {
     uint32_t tunnel;
     uint8_t up, flow;
     slice data;
 } item;
-
-// A growable byte buffer, like Rust's Vec<u8>.
-typedef struct {
-    uint8_t *bytes;
-    size_t len, capacity;
-} buffer;
-
-// The same steps as `Vec` in Rust and Rattle: one `reserve`, then two appends that each check the room.
-static __attribute__((noinline, cold)) int grow(buffer *out, size_t more)
-{
-    size_t capacity = out->capacity * 2 > out->len + more ? out->capacity * 2 : out->len + more;
-    uint8_t *bytes = realloc(out->bytes, capacity);
-    if (!bytes)
-        return -1;
-    out->bytes = bytes;
-    out->capacity = capacity;
-    return 0;
-}
-
-static inline int reserve(buffer *out, size_t more)
-{
-    return out->capacity - out->len >= more ? 0 : grow(out, more);
-}
-
-static inline int append(buffer *out, const uint8_t *data, size_t len)
-{
-    if (reserve(out, len))
-        return -1;
-    memcpy(out->bytes + out->len, data, len);
-    out->len += len;
-    return 0;
-}
-
-// A 4G packet: the 8-byte header, then the data. Returns 0, or a negative number if the packet can't be encoded.
-static int encode_4g(uint32_t t, slice d, buffer *out)
-{
-    if (d.len > 65535)
-        return -1;
-    if (reserve(out, 8 + d.len))
-        return -2;
-    uint8_t h[8] = {0x30, 0xff, d.len >> 8, d.len, t >> 24, t >> 16, t >> 8, t};
-    return append(out, h, 8) || append(out, d.data, d.len);
-}
-
-// A 5G packet: a 16-byte header, with the extension that names the direction and flow, then the data.
-static int encode_5g(uint32_t t, int up, uint8_t flow, slice d, buffer *out)
-{
-    if (flow > 63)
-        return -3;
-    if (d.len > 65527)
-        return -1;
-    if (reserve(out, 16 + d.len))
-        return -2;
-    size_t n = d.len + 8;
-    uint8_t h[16] = {0x34, 0xff, n >> 8, n, t >> 24, t >> 16, t >> 8, t, 0, 0, 0, 0x85, 1, up ? 0x10 : 0, flow, 0};
-    return append(out, h, 16) || append(out, d.data, d.len);
-}
 
 // Makes the compiler forget what it knows of p, so it can't leave out work whose result is never used.
 #define OPAQUE(p) __asm__ volatile("" : : "r"(p) : "memory")
@@ -123,7 +67,9 @@ static int encode_5g(uint32_t t, int up, uint8_t flow, slice d, buffer *out)
 // The timed functions are noinline, so that each language's loop around them is the same.
 __attribute__((noinline)) int enc_same(const item *it, int five, buffer *out)
 {
-    return five ? encode_5g(it->tunnel, it->up, it->flow, it->data, out) : encode_4g(it->tunnel, it->data, out);
+    slice d = it->data;
+    return five ? encode_5g(it->tunnel, it->up, it->flow, d.data, d.len, out)
+                : encode_4g(it->tunnel, d.data, d.len, out);
 }
 
 __attribute__((noinline)) int enc_none(const item *it, int five, buffer *out)

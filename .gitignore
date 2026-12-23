@@ -3,9 +3,8 @@
 /user.bazelrc
 /.idea/
 /build-tools/
-/research/third_party/
-/research/out/compare/
-/research/out/*.bin
+/research/out/
+/research/speed/third_party/
 /research/speed/bin/
 /research/speed/rattle/MODULE.bazel.lock
 target/

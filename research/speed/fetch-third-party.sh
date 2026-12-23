@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Downloads the outside decoders that the recorded speed results were measured against,
-# at the exact commits used, into research/third_party (not part of this repository).
+# at the exact commits used, into research/speed/third_party (not part of this repository).
 # compare.py doesn't need them.
 set -euo pipefail
 cd "$(dirname "$0")"

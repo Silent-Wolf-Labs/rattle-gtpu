@@ -1,6 +1,6 @@
 """Changes that keep the decoder right. A proof that only fits one spelling of the code refuses some of these.
 
-usage: harmless.py   Builds each in research/out/compare, as compare.py does, and writes out/bugs/harmless.json.
+usage: harmless.py   Builds each in research/out/compare, as compare.py does, and writes results/harmless.json.
 """
 
 import json
@@ -15,8 +15,8 @@ sys.path.insert(0, str(HERE.parent))
 import mutants
 import workspace
 
-HEAD, CODE = mutants.rattle(HERE / "../../gtpu/src/lib.rt")
-# (name, the text in lib.rt, what takes its place). Each means the same as what it replaces.
+HEAD, CODE = mutants.rattle(HERE / "../../gtpu/src/decoder.rt")
+# (name, the text in decoder.rt, what takes its place). Each means the same as what it replaces.
 REWRITES = [
     ("133 for 0x85", "next == 0x85", "next == 133"),
     ("shift for division", "flags / 16 != 3", "flags >> 4 != 3"),
@@ -32,9 +32,9 @@ REWRITES = [
 
 
 def rewrite(old, new):
-    """lib.rt's decoder with one rewrite. A renamed variable is renamed everywhere; anything else, once or more."""
+    """decoder.rt's decoder with one rewrite. A renamed variable is renamed everywhere; anything else, once or more."""
     text = re.sub(r"\bsize\b", new, CODE) if old == "size" else CODE.replace(old, new)
-    assert text != CODE, f"{old!r} isn't in lib.rt"
+    assert text != CODE, f"{old!r} isn't in decoder.rt"
     return text
 
 
@@ -50,7 +50,7 @@ def main():
         why = next((line[:160] for line in log.splitlines() if line.startswith("error")), "")
         got.append({"rewrite": name, "refused": built.returncode != 0, "why": why})
         print("REFUSED " if built.returncode else "accepted", name, why)
-    with open(HERE / "../out/bugs/harmless.json", "w") as f:
+    with open(HERE / "results/harmless.json", "w") as f:
         json.dump(got, f, indent=1)
 
 

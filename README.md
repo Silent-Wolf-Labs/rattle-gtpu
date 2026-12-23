@@ -7,7 +7,7 @@ We wrote the encoder and decoder from scratch in Rattle, with proofs, and then m
 - [Would tests have been enough?](#would-tests-have-been-enough) We put the same 95 small bugs in the decoder in each language, and counted how many were caught.
 - [Is it slower?](#is-it-slower) We timed all three.
 
-[Demos](#demos) shows how to run it yourself, and [research](research/README.md) has the code, the results and their limits.
+[Demos](#demos) shows how to run it yourself, and [research](research/README.md) has the code, the results and their limits. [Every bug](research/bugs/BUGS.md) is listed with its code in each language and what caught it.
 
 This project is experimental and unofficial. It is not made or endorsed by Anthropic, and it isn't for production use.
 
@@ -66,7 +66,7 @@ Run `tests/ci.sh results` once first. It builds everything, with its own downloa
 | `demo/3-compare.sh 6` | C and Rust with a model checker, which catches the bugs too, and how Rattle's proofs differ: built in, for packets of every size. Needs [Kani](https://github.com/model-checking/kani). | [Comparison 3](demo/diagrams/compare-3-differences.png) |
 | `demo/3-compare.sh 7` | How fast each one decodes, and encodes and transmits over loopback, timed now. The diagram shows the recorded study. | [Comparison 4](demo/diagrams/compare-4-speed.png) |
 
-To read the three decoders next to each other, open [`gtpu/src/lib.rt`](gtpu/src/lib.rt) (Rattle), [`research/decoders/decoder.c`](research/decoders/decoder.c) and [`research/decoders/decoder.rs`](research/decoders/decoder.rs).
+To read the three decoders next to each other, open [`gtpu/src/decoder.rt`](gtpu/src/decoder.rt) (Rattle), [`research/decoders/decoder.c`](research/decoders/decoder.c) and [`research/decoders/decoder.rs`](research/decoders/decoder.rs). The encoders are [`gtpu/src/encoder.rt`](gtpu/src/encoder.rt), [`research/decoders/encoder.c`](research/decoders/encoder.c) and [`research/decoders/encoder.rs`](research/decoders/encoder.rs). Apart from its contracts, the `ensures` lines, the Rattle reads much like the Rust.
 
 See [research](research/README.md) for how the comparison was made, and its limits.
 
@@ -86,7 +86,7 @@ We put the same 95 small bugs, one at a time, in this decoder and in versions of
 
 | | Bugs caught, of 95 |
 |---|---|
-| Rattle's proofs | 95 |
+| Rattle, as it builds: 94 by a proof, 1 by the type check | 95 |
 | C: compiler, tests and fuzzing together | 85 |
 | Rust: compiler, tests and fuzzing together | 85 |
 | C with the CBMC model checker and the spec, for packets up to 24 bytes | 95 |
@@ -123,7 +123,7 @@ Then `bazel build //...` proves everything, and puts the programs in `build/bin/
 | `tests/packets.py` | The programs on 18 packets written out by hand, and on 200 that the encoder made |
 | `tests/wireshark.py` | That Wireshark reads 400 of the encoder's packets as we meant them |
 | `tests/differential.py` | That `gtpudecode` and the C decoder in `research/decoders` agree on 3000 random packets, right and wrong |
-| `tests/research.py` | That each language gets the same bugs and the same test packets, and that each number the READMEs state matches `research/out` |
+| `tests/research.py` | That each language gets the same bugs and the same test packets, and that each number the READMEs state matches the recorded results |
 | `tests/ci.sh` | All of the above, and that the demos show what they say |
 | `tests/lint.sh` | The style of the Python, C and Rust, with the settings in `ruff.toml`, `.clang-format` and `rustfmt.toml`. Run it on its own: it needs ruff and clang-format, and CI doesn't run it |
 

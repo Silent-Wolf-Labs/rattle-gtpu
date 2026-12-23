@@ -46,8 +46,8 @@ jobs:
           tshark --version | head -1
       - name: Check the scripts, and that the docs match the recorded results
         run: |
-          shellcheck -x tests/*.sh demo/*.sh research/*.sh research/bugs/*.sh research/speed/*.sh
-          python3 -m py_compile tests/*.py research/*.py research/bugs/*.py research/checkers/*.py research/speed/*.py demo/diagrams/draw.py
+          shellcheck -x tests/*.sh demo/*.sh research/bugs/*.sh research/speed/*.sh
+          python3 -m py_compile tests/*.py research/*.py research/bugs/*.py research/bugs/checkers/*.py research/speed/*.py demo/diagrams/draw.py
           python3 tests/research.py
       - name: Build, prove and test
         run: TOOLS="$RUNNER_TEMP/tools" tests/ci.sh "$MODE"

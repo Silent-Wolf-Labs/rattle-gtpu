@@ -1,8 +1,8 @@
 """Times every program with the same random alignments, in a random order, on one core. Each ratio is within one
 alignment.
 
-usage: run.py REPEATS   Run from research/speed, after build.sh, with the traffic in research/out. Writes
-research/out/speed.json: for each kind of work, the median ns per packet of each program in each repeat.
+usage: run.py REPEATS   Run from research/speed, after build.sh, with the traffic in bin. Writes
+research/speed/results/speed.json: for each kind of work, the median ns per packet of each program in each repeat.
 """
 
 import json
@@ -38,7 +38,7 @@ def time_all(r):
     for shift, pad in places:
         r.shuffle(every)
         for work, kind, traffic, (language, which) in every:
-            command = [f"bin/{language}", f"../out/{traffic}.bin", which, kind, work, "time", str(shift), str(pad)]
+            command = [f"bin/{language}", f"bin/{traffic}.bin", which, kind, work, "time", str(shift), str(pad)]
             done = subprocess.run(["taskset", "-c", CORE, *command], capture_output=True, text=True, check=True)
             # Rattle's program prints picoseconds, the others nanoseconds.
             ns = [float(x) / (1000 if language == "rattle" else 1) for x in done.stdout.split()]
@@ -73,7 +73,7 @@ def main():
     # One random stream, in this order, for the alignments, the shuffles and the bootstrap: the study can be repeated.
     r = random.Random(7)
     got = time_all(r)
-    with open("../out/speed.json", "w") as f:
+    with open("results/speed.json", "w") as f:
         json.dump([[*cell, times] for cell, times in got.items()], f)
     report(r, got)
 

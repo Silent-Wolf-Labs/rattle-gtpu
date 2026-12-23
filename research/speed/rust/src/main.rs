@@ -15,7 +15,7 @@ use std::{hint::black_box, io::Write, net::UdpSocket, time::Instant};
 #[cfg(feature = "real")]
 type Real<'a> = oxirush_gtp_u::Packet<&'a [u8]>;
 
-/// One packet to encode, as research/traffic.py wrote it.
+/// One packet to encode, as research/speed/traffic.py wrote it.
 struct Item<'a> {
     tunnel: u32,
     up: bool,

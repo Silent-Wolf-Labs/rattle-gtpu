@@ -20,7 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import mutants
 
-LIB, DECODERS, SECONDS = "/gtpu/gtpu/src/lib.rt", "/gtpu/research/decoders", int(sys.argv[2])
+DECODER, DECODERS, SECONDS = "/gtpu/gtpu/src/decoder.rt", "/gtpu/research/decoders", int(sys.argv[2])
 SAN = ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
 # What -fsanitize=fuzzer adds to C, for Rust: libFuzzer needs it to see which branches an input reached.
 COVERAGE = [
@@ -150,7 +150,7 @@ def main():
     jobs = []
     before, code, after = mutants.c(f"{DECODERS}/decoder.c")
     jobs += [("c", n, before + k + after) for n, k in [("no bug", code), *mutants.mutants(code)]]
-    before, code = mutants.rust(LIB)
+    before, code = mutants.rust(DECODER)
     jobs += [("rust", n, before + k) for n, k in [("no bug", code), *mutants.mutants(code)]]
     if sys.argv[1] == "baseline":
         jobs = [j for j in jobs if j[1] == "no bug" or "deleted: emptyext" in j[1]]

@@ -16,8 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import mutants
 
-LIB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../gtpu/src/lib.rt")
-HEAD, CODE = mutants.rattle(LIB)
+DECODER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../gtpu/src/decoder.rt")
+HEAD, CODE = mutants.rattle(DECODER)
 # The containers that aren't building anything now, each with its workspace.
 FREE = queue.Queue()
 for pair in sys.argv[2:]:
@@ -36,7 +36,7 @@ def attempt(job):
     name, text = job
     box, work = FREE.get()
     try:
-        with open(f"{work}/gtpu/src/lib.rt", "w") as f:
+        with open(f"{work}/gtpu/src/decoder.rt", "w") as f:
             f.write(HEAD + text)
         start = time.time()
         status, log = bazel(box, "run", "//gtpu:gtpu.dev")

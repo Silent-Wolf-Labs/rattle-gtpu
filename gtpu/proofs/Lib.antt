@@ -6,7 +6,7 @@ pub mod RoundTrip
 
 from Prim.Native.Nat use suc, zero
 from Rattle.core.specs.Lemmas.Auto use with_elements, with_exact_clones, with_lists
-from Rattle.gtpu.crate.needs use extensions-chain-preserved-goal
+from Rattle.gtpu.crate.needs use decoder-extensions-chain-preserved-goal
 from Rattle.gtpu.specs use byte, extension, extensions, size, up_to
 from Rattle.gtpu.types use Direction
 from RattleGenerated.Prelude use List, Ok, Option, Some, [], drop, length, refl, ℕ, ◌-◌, ◌<◌, ◌≡◌, ◌≤◌, ◌∷◌
@@ -42,8 +42,8 @@ byte_at [] i value is = grind
 byte_at (first ∷ rest) zero value is = grind
 byte_at (first ∷ rest) (suc i) value is = grind (byte_at rest i value is)
 
-pub extensions-chain-preserved {𝓁} : extensions-chain-preserved-goal {𝓁}
-extensions-chain-preserved known =
+pub decoder-extensions-chain-preserved {𝓁} : decoder-extensions-chain-preserved-goal {𝓁}
+decoder-extensions-chain-preserved known =
     let type = known.chain.next in
     let rest = known.chain.rest.now in
     let after = known.if-next-eq133.flow in

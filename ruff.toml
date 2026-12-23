@@ -18,7 +18,9 @@ select = [
 [lint.per-file-ignores]
 # These put their own folders on sys.path before they import from them.
 "research/compare.py" = ["E402"]
+"research/bugs/examples.py" = ["E402"]
 "research/bugs/harmless.py" = ["E402"]
+"research/bugs/list.py" = ["E402"]
 "research/bugs/report.py" = ["E402"]
-"research/checkers/checkers.py" = ["E402"]
+"research/bugs/checkers/checkers.py" = ["E402"]
 "tests/research.py" = ["E402"]

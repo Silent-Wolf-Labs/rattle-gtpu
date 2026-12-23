@@ -1,8 +1,8 @@
 #![crate_type = "staticlib"]
 // What comes before the Rust decoder in the bug experiment. research/bugs/mutants.py writes the decoder itself from
-// gtpu/src/lib.rt, less its contracts, and makes the bugs in that. This adds its types, and links it to decoder.h.
+// gtpu/src/decoder.rt, less its contracts, and makes the bugs in that. This adds its types, and links it to decoder.h.
 //
-// lib.rt writes `flags % 8 == 0`, and `%` is one of the places where bugs are made, so it stays as it is.
+// decoder.rt writes `flags % 8 == 0`, and `%` is one of the places where bugs are made, so it stays as it is.
 #![allow(clippy::manual_is_multiple_of)]
 
 #[derive(Clone, Copy)]

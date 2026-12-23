@@ -11,13 +11,22 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESEARCH = ROOT / "research"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(RESEARCH), str(RESEARCH / "bugs"), str(ROOT / "tests")]
+import list as bug_list
 import mutants
 import packets
 import results
 
-LIB = ROOT / "gtpu/src/lib.rt"
+DECODER = ROOT / "gtpu/src/decoder.rt"
 README = (ROOT / "README.md").read_text()
 RESEARCH_README = (RESEARCH / "README.md").read_text()
+BUGS_README = (RESEARCH / "bugs/README.md").read_text()
+SPEED_README = (RESEARCH / "speed/README.md").read_text()
+DOCS = {
+    "README.md": README,
+    "research/README.md": RESEARCH_README,
+    "research/bugs/README.md": BUGS_README,
+    "research/speed/README.md": SPEED_README,
+}
 ERRORS = [
     "",
     "truncated",
@@ -41,8 +50,8 @@ def made(language):
     """The names of the bugs that research/bugs/mutants.py makes in this language now."""
     body = {
         "c": lambda: mutants.c(RESEARCH / "decoders/decoder.c"),
-        "rust": lambda: mutants.rust(LIB),
-        "rattle": lambda: mutants.rattle(LIB),
+        "rust": lambda: mutants.rust(DECODER),
+        "rattle": lambda: mutants.rattle(DECODER),
     }[language]()[1]
     return [name for name, _ in mutants.mutants(body)]
 
@@ -60,12 +69,23 @@ class TheSameBugs(unittest.TestCase):
         self.assertEqual(c, self.bugs("rattle"))
 
     def test_the_recorded_results_are_for_these_bugs(self):
-        # If gtpu/src/lib.rt or decoder.c changes, the bugs change, and the experiment must be run again.
+        # If gtpu/src/decoder.rt or decoder.c changes, the bugs change, and the experiment must be run again.
         made = sorted([*self.bugs("c"), "no bug"])
-        every = json.loads((RESEARCH / "out/bugs/all.json").read_text())
+        every = json.loads((RESEARCH / "bugs/results/all.json").read_text())
         for language in ("c", "rust"):
             self.assertEqual(sorted(x["bug"] for x in every if x["language"] == language), made, language)
-        self.assertEqual(sorted(x["bug"] for x in json.loads((RESEARCH / "out/bugs/rattle.json").read_text())), made)
+        self.assertEqual(
+            sorted(x["bug"] for x in json.loads((RESEARCH / "bugs/results/rattle.json").read_text())), made
+        )
+
+    def test_the_list_of_bugs_is_up_to_date(self):
+        text = (RESEARCH / "bugs/BUGS.md").read_text()
+        self.assertTrue(text == bug_list.write(), "run research/bugs/list.py")
+
+    def test_there_is_a_packet_for_each_bug_that_got_through(self):
+        shown = sorted(x["bug"] for x in results.load("bugs", "examples.json"))
+        for language in ("c", "rust"):
+            self.assertEqual(shown, sorted(results.bugs(language)["through"]), language)
 
     def test_the_decoders_without_a_bug_pass_everything(self):
         self.assertTrue(results.control("c"))
@@ -74,10 +94,10 @@ class TheSameBugs(unittest.TestCase):
 
 
 class TheModelCheckers(unittest.TestCase):
-    """research/checkers gave CBMC and Kani the same bugs, and they agree with the decoders without a bug."""
+    """research/bugs/checkers gave CBMC and Kani the same bugs, and they agree with the decoders without a bug."""
 
     def test_the_same_bugs(self):
-        recorded = json.loads((RESEARCH / "out/bugs/checkers.json").read_text())["results"]
+        recorded = json.loads((RESEARCH / "bugs/results/checkers.json").read_text())["results"]
         for language in ("c", "rust"):
             names = sorted(x["bug"] for x in recorded if x["language"] == language)
             self.assertEqual(names, sorted(["no bug", *made(language)]), language)
@@ -116,23 +136,23 @@ class TheSameTests(unittest.TestCase):
 
 
 class WhatTheDocsSay(unittest.TestCase):
-    """Each number that the READMEs and diagrams state, against research/out."""
+    """Each number that the READMEs and diagrams state, against the recorded results."""
 
     # Names only the missing words, not the whole README. (unittest's own name, hence the camel case.)
     def assertIn(self, text, doc, msg=None):
-        name = "README.md" if doc is README else "research/README.md" if doc is RESEARCH_README else None
+        name = next((name for name, text_ in DOCS.items() if doc is text_), None)
         if name is None:
             return super().assertIn(text, doc, msg)
         self.assertTrue(text in doc, msg or f"{name} should say: {text}")
 
     def test_bug_counts(self):
         c, rust, rattle, harmless = results.bugs("c"), results.bugs("rust"), results.rattle_bugs(), results.harmless()
-        total = rattle["total"]
+        total, how = rattle["total"], f"{rattle['proofs']} by a proof, {rattle['types']} by the type check"
         self.assertEqual(
             sorted(c["through"]), sorted(rust["through"]), "the README says C and Rust missed the same bugs"
         )
         for text in (
-            f"| Rattle's proofs | {rattle['refused']} |",
+            f"| Rattle, as it builds: {how} | {rattle['refused']} |",
             f"| C: compiler, tests and fuzzing together | {c['caught']} |",
             f"| Rust: compiler, tests and fuzzing together | {rust['caught']} |",
             f"We put the same {total} small bugs",
@@ -142,11 +162,13 @@ class WhatTheDocsSay(unittest.TestCase):
             self.assertIn(text, README)
         for text in (
             f"| Bugs refused by the compiler | {c['compiler']} of {total} | {rust['compiler']} of {total} | "
-            f"{rattle['refused']} of {total} (proofs) |",
+            f"{rattle['refused']} of {total} ({how}) |",
             f"| Bugs caught with tests and 20 s of fuzzing | {c['caught']} of {total} | {rust['caught']} of {total} |",
-            f"Rattle refused {len(harmless['refused'])} of them",
         ):
             self.assertIn(text, RESEARCH_README)
+        self.assertIn(f"Rattle refused {len(harmless['refused'])} of them", BUGS_README)
+        said = f"refused all {total}: {rattle['proofs']} by a proof, and {rattle['types']} by the type check"
+        self.assertIn(said, BUGS_README)
 
     def test_speed(self):
         def ns(work, kind, language):
@@ -189,21 +211,21 @@ class WhatTheDocsSay(unittest.TestCase):
         self.assertIn(
             f"| Bugs found by the safety check alone | {c['safety']} of {c['total']} | {rust['safety']} of "
             f"{rust['built']} that build |",
-            RESEARCH_README,
+            BUGS_README,
         )
         self.assertIn(
             f"| Bugs found with the spec | {c['spec']} of {c['built']} | {rust['spec']} of {rust['built']} that "
             "build |",
-            RESEARCH_README,
+            BUGS_README,
         )
         self.assertEqual(len(c["through found"]), 10)
         self.assertEqual(len(rust["through found"]), 10)
-        self.assertIn("| Of the 10 that got past tests and fuzzing | all 10 | all 10 |", RESEARCH_README)
+        self.assertIn("| Of the 10 that got past tests and fuzzing | all 10 | all 10 |", BUGS_README)
 
         def took(k):
             return f"{k['median seconds']:.2g} s at the median, {k['most seconds']:.2g} s at most"
 
-        self.assertIn(f"| Time for one check | {took(c)} | {took(rust)} |", RESEARCH_README)
+        self.assertIn(f"| Time for one check | {took(c)} | {took(rust)} |", BUGS_README)
         both = f"for packets up to {c['max bytes']} bytes |"
         self.assertIn(f"| C with the CBMC model checker and the spec, {both} {c['spec']} |", README)
         self.assertIn(f"| Rust with the Kani model checker and the spec, {both} {rust['spec'] + compiled} |", README)
@@ -222,10 +244,10 @@ class WhatTheDocsSay(unittest.TestCase):
 
         for (size, c), (same, rust) in zip(sizes["c"], sizes["rust"], strict=True):
             self.assertEqual(size, same)
-            self.assertIn(f"  | {size} bytes | {cell(c)} | {cell(rust)} | |", RESEARCH_README)
+            self.assertIn(f"  | {size} bytes | {cell(c)} | {cell(rust)} | |", BUGS_README)
         proof = results.rattle_proof_seconds()
         self.assertIn(
-            f"  | Any size | not reached | not reached | {proof:.0f} s to build and prove it all |", RESEARCH_README
+            f"  | Any size | not reached | not reached | {proof:.0f} s to build and prove it all |", BUGS_README
         )
 
     def test_libraries(self):
@@ -234,7 +256,7 @@ class WhatTheDocsSay(unittest.TestCase):
 
         for work, verb in (("dec", "decode"), ("enc", "encode")):
             cells = " | ".join(f"{ns(work, '4g', who)} / {ns(work, '5g', who)} ns" for who in ("c", "rust"))
-            self.assertIn(f"| Time to {verb} a 4G / 5G packet | {cells} |", RESEARCH_README)
+            self.assertIn(f"| Time to {verb} a 4G / 5G packet | {cells} |", SPEED_README)
 
     def test_the_packet_in_the_diagrams_is_the_one_in_the_readme(self):
         drawn = "".join(hexes for _, hexes, _, _ in constant(ROOT / "demo/diagrams/draw.py", "PACKET")).replace(" ", "")
@@ -253,10 +275,10 @@ class WhatTheDocsSay(unittest.TestCase):
     def test_links_go_somewhere(self):
         import re
 
-        for path in (ROOT / "README.md", RESEARCH / "README.md"):
+        for path in (*(ROOT / name for name in DOCS), RESEARCH / "bugs/BUGS.md"):
             for link in re.findall(r"\]\(([^)#]+)\)", path.read_text()):
                 if not link.startswith("http"):
-                    self.assertTrue((path.parent / link).exists(), f"{path.name} links to {link}")
+                    self.assertTrue((path.parent / link).exists(), f"{path.relative_to(ROOT)} links to {link}")
 
 
 if __name__ == "__main__":

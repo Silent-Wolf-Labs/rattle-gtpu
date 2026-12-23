@@ -2,8 +2,8 @@
 """Gives each of the 95 bugs to a model checker: CBMC for the C decoder, Kani for the Rust one. Each is asked twice:
 whether the decoder is safe (no out-of-bounds read, overflow, panic or endless loop), and whether it also gives what
 the spec says (spec.c, spec.rs). Both look at every input of up to MAX bytes, but none longer.
-usage: research/checkers/checkers.py [JOBS]   Needs Kani 0.68.0, which brings CBMC 6.11.0.
-Writes out/bugs/checkers.json."""
+usage: research/bugs/checkers/checkers.py [JOBS]   Needs Kani 0.68.0, which brings CBMC 6.11.0.
+Writes research/bugs/results/checkers.json."""
 
 import json
 import os
@@ -18,8 +18,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = pathlib.Path(__file__).resolve().parent
-RESEARCH = HERE.parent
-sys.path.insert(0, str(RESEARCH / "bugs"))
+BUGS = HERE.parent
+RESEARCH = BUGS.parent
+sys.path.insert(0, str(BUGS))
 import mutants
 
 MAX = 24
@@ -111,7 +112,7 @@ def sources():
     spec = spec.replace("kani::unwind(27)", f"kani::unwind({MAX + 3})")
     a, code, z = mutants.c(RESEARCH / "decoders/decoder.c")
     c_ = {n: a + k + z for n, k in [("no bug", code), *mutants.mutants(code)]}
-    head, code = mutants.rust(RESEARCH.parent / "gtpu/src/lib.rt")
+    head, code = mutants.rust(RESEARCH.parent / "gtpu/src/decoder.rt")
     head = head.replace('#![crate_type = "staticlib"]\n', "")
     rust_ = {n: head + k + "\n" + spec for n, k in [("no bug", code), *mutants.mutants(code)]}
     return {"c": c_, "rust": rust_}
@@ -135,7 +136,7 @@ def main():
                 f"spec {got['spec']['found']}",
                 flush=True,
             )
-    out = RESEARCH / "out/bugs/checkers.json"
+    out = BUGS / "results/checkers.json"
     out.write_text(json.dumps({"max bytes": MAX, "cbmc": "6.11.0", "kani": "0.68.0", "results": done}, indent=1) + "\n")
     print("wrote", out.relative_to(RESEARCH.parent))
 

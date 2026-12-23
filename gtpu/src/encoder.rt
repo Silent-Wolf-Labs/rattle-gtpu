@@ -1,0 +1,60 @@
+//! Wraps user data in a GTP-U packet. research/decoders has the same encoder in C and Rust.
+//!
+//! The one thing that those don't have is the `ensures` line of each function: its contract, which the build proves.
+//! There, `result` is what the function returns, `payload.now` is the bytes of `payload`, and `out.old` and `out.new`
+//! are what `out` holds before and after the call. `specs/Lib.antt` defines `encoded_4g` and `encoded_5g`.
+
+use crate::Direction;
+
+/// Why a packet couldn't be encoded.
+#[derive(Clone, Copy)]
+pub enum EncodeError {
+    /// The packet's 16-bit length field can't hold the length.
+    TooLong,
+    /// A QoS flow identifier has 6 bits.
+    InvalidFlow,
+}
+
+/// Appends a 4G packet to `out`: the 8-byte header, then the payload. After an error, `out` is as it was.
+pub fn encode_4g(tunnel: u32, payload: &[u8], out: &mut Vec<u8>) -> Result<(), EncodeError>
+    ensures { (result , out.new) ≡ specs.encoded_4g tunnel payload.now out.old }
+{
+    if payload.len() > 65535 {
+        return Err(EncodeError::TooLong);
+    }
+    let n = (payload.len() as u16).to_be_bytes();
+    let t = tunnel.to_be_bytes();
+    out.reserve(8 + payload.len());
+    out.extend_from_slice(&[0x30, 0xff, n[0], n[1], t[0], t[1], t[2], t[3]]);
+    out.extend_from_slice(payload);
+    Ok(())
+}
+
+/// Appends a 5G packet to `out`: a 16-byte header, with the extension that names the direction and flow,
+/// then the payload. After an error, `out` is as it was.
+pub fn encode_5g(
+    tunnel: u32,
+    direction: Direction,
+    flow: u8,
+    payload: &[u8],
+    out: &mut Vec<u8>,
+) -> Result<(), EncodeError>
+    ensures { (result , out.new) ≡ specs.encoded_5g tunnel direction flow payload.now out.old }
+{
+    if flow > 63 {
+        return Err(EncodeError::InvalidFlow);
+    }
+    if payload.len() > 65527 {
+        return Err(EncodeError::TooLong);
+    }
+    let n = (payload.len() as u16 + 8).to_be_bytes();
+    let t = tunnel.to_be_bytes();
+    let kind = match direction {
+        Direction::Downlink => 0x00,
+        Direction::Uplink => 0x10,
+    };
+    out.reserve(16 + payload.len());
+    out.extend_from_slice(&[0x34, 0xff, n[0], n[1], t[0], t[1], t[2], t[3], 0, 0, 0, 0x85, 1, kind, flow, 0]);
+    out.extend_from_slice(payload);
+    Ok(())
+}

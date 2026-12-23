@@ -1,0 +1,110 @@
+//! Unwraps the user data in a GTP-U packet. research/decoders has the same decoder in C and Rust.
+//!
+//! Beyond Rust, each function has an `ensures` line: its contract, which the build proves. There, `result` is what the
+//! function returns, and `input.now` is the bytes of `input`. `specs/Lib.antt` defines `specs.decode`.
+//! The proofs, in `proofs/`, call the loop by its label, `'chain`.
+//!
+//! research/bugs/mutants.py makes the experiment's bugs from the text of `decode` and `extensions`. A change to their
+//! code changes the bugs, and the experiment must then be run again.
+
+use crate::Direction;
+
+/// A decoded packet.
+#[derive(Clone, Copy)]
+pub struct Packet<'a> {
+    pub tunnel: u32,
+    /// The direction and the QoS flow, if the packet names them, as on 5G's N3.
+    pub flow: Option<(Direction, u8)>,
+    /// These are the packet's own bytes, and not a copy.
+    pub payload: &'a [u8],
+}
+
+/// Why a packet was refused.
+#[derive(Clone, Copy)]
+pub enum DecodeError {
+    /// There are fewer than 8 bytes, or the optional fields or an extension don't fit.
+    Truncated,
+    /// This isn't version 1 of GTP, or it is GTP'.
+    UnsupportedVersion,
+    /// The message is of another type, such as an echo request.
+    NotUserData,
+    /// The length field doesn't say how many bytes follow the first 8.
+    WrongLength,
+    /// An extension says that its length is 0.
+    EmptyExtension,
+    /// An extension that the receiver has to know isn't the one that this reads, or is of a kind that it can't read.
+    UnsupportedExtension,
+}
+
+/// Reads one whole packet.
+/// First comes the 8-byte header, then for 5G the 4 optional bytes and the extensions.
+pub fn decode(input: &[u8]) -> Result<Packet<'_>, DecodeError>
+    ensures { result ≡ specs.decode input.now }
+{
+    if input.len() < 8 {
+        return Err(DecodeError::Truncated);
+    }
+    let flags = input[0];
+    if flags / 16 != 3 {
+        return Err(DecodeError::UnsupportedVersion);
+    }
+    if input[1] != 255 {
+        return Err(DecodeError::NotUserData);
+    }
+    if input.len() - 8 != u16::from_be_bytes([input[2], input[3]]) as usize {
+        return Err(DecodeError::WrongLength);
+    }
+    let tunnel = u32::from_be_bytes([input[4], input[5], input[6], input[7]]);
+    if flags % 8 == 0 {
+        return Ok(Packet {
+            tunnel,
+            flow: None,
+            payload: &input[8..],
+        });
+    }
+    if input.len() < 12 {
+        return Err(DecodeError::Truncated);
+    }
+    let first = if flags / 4 % 2 == 1 { input[11] } else { 0 };
+    extensions(tunnel, first, &input[12..])
+}
+
+/// Reads the chain of extensions. What follows the last is the payload.
+/// Each starts with its size in 4-byte units and ends with the next one's type.
+/// Type 0x85 is the PDU Session Container, which names the direction and flow.
+fn extensions(tunnel: u32, first: u8, input: &[u8]) -> Result<Packet<'_>, DecodeError>
+    ensures { result ≡ specs.extensions tunnel first None input.now }
+{
+    let mut next = first;
+    let mut flow = None;
+    let mut rest = input;
+    'chain: while next != 0 {
+        if rest.is_empty() {
+            return Err(DecodeError::Truncated);
+        }
+        let size = rest[0] as usize * 4;
+        if size == 0 {
+            return Err(DecodeError::EmptyExtension);
+        }
+        if rest.len() < size {
+            return Err(DecodeError::Truncated);
+        }
+        if next == 0x85 {
+            let direction = match rest[1] / 16 {
+                0 => Direction::Downlink,
+                1 => Direction::Uplink,
+                _ => return Err(DecodeError::UnsupportedExtension),
+            };
+            flow = Some((direction, rest[2] % 64));
+        } else if next >= 128 {
+            return Err(DecodeError::UnsupportedExtension);
+        }
+        next = rest[size - 1];
+        rest = &rest[size..];
+    }
+    Ok(Packet {
+        tunnel,
+        flow,
+        payload: rest,
+    })
+}
