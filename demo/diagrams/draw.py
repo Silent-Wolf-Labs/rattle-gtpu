@@ -410,9 +410,9 @@ def bugs():
 
 
 def checkers_():
-    """A table: what checking the decoder for packets of every size takes in each language, and what a failed check
+    """A table: what checking the decoder for packets of every size takes with each checker, and what a failed check
     does."""
-    fig, ax = canvas("All three can verify every 4G and 5G packet")
+    fig, ax = canvas("All three checkers can verify every 4G and 5G packet")
     seconds = [
         results.every_size("c")["seconds"],
         results.every_size("rust")["seconds"],
@@ -420,21 +420,28 @@ def checkers_():
     ]
     rows = [
         ("Checks every 4G and 5G packet,\nup to the largest: 65,543 bytes", ["Yes", "Yes", "Yes"]),
-        ("What does the checking", ["CBMC,\na separate tool", "Kani,\na separate tool", "Rattle's own\nbuild"]),
         (
             "What people write for it:\nspec, rules and proofs",
             [f"about {round(results.lines_written(x), -1)} lines" for x in ("c", "rust", "rattle")],
         ),
         ("Time to recheck\nafter an edit", [f"{s:.0f} s" if s >= 10 else f"{s:.1f} s" for s in seconds]),
         (
-            "If the check fails",
-            ["Still builds,\nunless you block it", "Still builds,\nunless you block it", "Doesn't build"],
+            "If the check fails,\nthe program...",
+            ["still builds,\nunless you block it", "still builds,\nunless you block it", "doesn't build"],
         ),
     ]
-    centers, w, top, h = (74, 106, 138), 30, 65, 11
+    centers, w, top, h = (74, 106, 138), 30, 65, 13.5
     box(ax, centers[2] - w / 2, top - len(rows) * h, w, len(rows) * h + 11, GREEN_BG, GREEN)
-    for x, name in zip(centers, ("C", "Rust", "Rattle"), strict=True):
-        lang_name(ax, name, x, top + 5.5)
+    heads = (
+        ("CBMC", "C", "for C code"),
+        ("Kani", "Rust", "for Rust code"),
+        ("Rattle", "Rattle", "its built-in proofs"),
+    )
+    for x, (name, lang, what) in zip(centers, heads, strict=True):
+        ax.text(x, top + 7.6, name, ha="center", va="center", fontsize=24, weight="bold", color=LANG[lang])
+        if lang in LOGOS:
+            logo(ax, LOGOS[lang], x - (6.5 if lang == "C" else 8.2), top + 2.9, 3.4)
+        ax.text(x + (1.5 if lang in LOGOS else 0), top + 2.9, what, ha="center", va="center", fontsize=15, color=MUTED)
     for r, (label, cells) in enumerate(rows):
         y, last = top - (r + 0.5) * h, r == len(rows) - 1
         ax.plot([6, 153], [y + h / 2] * 2, color=LINE, lw=1.5)
