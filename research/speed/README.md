@@ -1,6 +1,6 @@
 # Experiment 2: is Rattle slower?
 
-We timed the same encoder and decoder in C, Rust and Rattle on the same made-up traffic. The results are in [the overview](../README.md#the-full-experiment) and the [speed diagram](../../demo/diagrams/compare-4-speed.png).
+We timed the same encoder and decoder in C, Rust and Rattle on the same made-up traffic. The results are in [the overview](../README.md#the-full-experiment) and the diagrams [Decoding](../../demo/diagrams/compare-4-decoding.png), [Encoding](../../demo/diagrams/compare-5-encoding.png) and [Transmitting](../../demo/diagrams/compare-6-transmitting.png).
 
 Everything that is only for this experiment is in this folder. It also uses the code under test, which is [`../decoders`](../decoders) for C and Rust and [`../../gtpu`](../../gtpu) for Rattle, and `../rattle.Containerfile`, which both experiments share.
 
@@ -24,11 +24,11 @@ All three are built for x86-64 with AVX2:
 - **Rust:** rustc with opt-level 3 and fat LTO.
 - **Rattle:** its own O3 backend, not LLVM.
 
-The diagram splits "encode, then transmit" in two. We timed encoding alone, and encoding and transmitting together, on the same voice-sized 5G packets. The transmit time is the second less the first; it was not timed by itself.
+The Transmitting diagram splits each time in two. We timed encoding alone, and encoding and transmitting together, on the same voice-sized 5G packets. The transmit time is the second less the first; it was not timed by itself.
 
 ## Every kind of traffic
 
-Time per packet in ns, as C / Rust / Rattle:
+Time per packet in ns, as C / Rust / Rattle.
 
 | Traffic, and bytes of data in a packet | Decode 4G | Decode 5G | Encode 4G | Encode 5G | Encode 5G and transmit |
 |---|---|---|---|---|---|

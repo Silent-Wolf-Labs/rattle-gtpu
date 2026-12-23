@@ -855,7 +855,7 @@
    "bug": "number 5: 255 to 256",
    "found": null,
    "gave up": false,
-   "how": "didn't build: te: the literal `256` does not fit into the type `u8` whose range is `0..=255`\n   = note: `#[deny(overflowing_literals)]` on by default\n\nerror: aborting due to 1 previous error; 4 warnings emitted\n\nerror: /home/jshilts-test-env/.kani/kani-0.68.0/bin/kani-compiler exited with status exit status: 101\n",
+   "how": "didn't build: te: the literal `256` does not fit into the type `u8` whose range is `0..=255`\n   = note: `#[deny(overflowing_literals)]` on by default\n\nerror: aborting due to 1 previous error; 4 warnings emitted\n\nerror: ~/.kani/kani-0.68.0/bin/kani-compiler exited with status exit status: 101\n",
    "seconds": 0.1
   },
   {

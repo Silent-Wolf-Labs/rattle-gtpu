@@ -31,7 +31,7 @@ At the end it prints the results of the full experiment below, which aren't run 
 
 The live speed test is less exact than the recorded one: a screen recorder, heat or a laptop's power settings move it. Quote the recorded numbers, and use the live test to show that they hold on this machine now. Install clang and lld: test 7 then builds C as the recorded study did, with the same flags, and its times match the recorded ones. C (with clang) and Rust then share LLVM's code generator. Rattle has its own O3 backend. Without the same flags, C's times move by up to 1 ns, as the decoder lands elsewhere in memory. Test 7 says how it built C.
 
-The diagrams [Same bugs](../demo/diagrams/compare-1-same-bugs.png), [95 bugs](../demo/diagrams/compare-2-95-bugs.png), [Packet sizes](../demo/diagrams/compare-3-differences.png) and [Speed](../demo/diagrams/compare-4-speed.png) show who stops the bugs in tests 3 to 5, the full experiment without and with a model checker, how long each takes to check packets of every size, given a rule for the loop, and the recorded speed.
+The diagrams [Same bugs](../demo/diagrams/compare-1-same-bugs.png), [95 bugs](../demo/diagrams/compare-2-95-bugs.png), [Packet sizes](../demo/diagrams/compare-3-differences.png), [Decoding](../demo/diagrams/compare-4-decoding.png), [Encoding](../demo/diagrams/compare-5-encoding.png) and [Transmitting](../demo/diagrams/compare-6-transmitting.png) show who stops the bugs in tests 3 to 5, the full experiment without and with a model checker, how long each takes to check packets of every size, given a rule for the loop, and the recorded speed.
 
 ## The full experiment
 

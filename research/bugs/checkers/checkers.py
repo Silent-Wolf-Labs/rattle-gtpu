@@ -61,6 +61,8 @@ def run(command, folder):
         checker.communicate()
         return {"found": False, "gave up": True, "how": f"gave up after {SECONDS} s", "seconds": SECONDS}
     seconds = round(time.monotonic() - began, 1)
+    # What it said is recorded, so leave out whose computer this is.
+    said = said.replace(str(pathlib.Path.home()), "~")
     if re.search(r"^VERIFICATION(:-)? SUCCESSFUL", said, re.M):
         return {"found": False, "gave up": False, "how": "", "seconds": seconds}
     failed = re.findall(r"^\[[^\]]+\] (?:line \d+ )?(.*): FAILURE$", said, re.M) + re.findall(

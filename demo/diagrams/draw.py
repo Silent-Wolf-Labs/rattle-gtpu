@@ -440,117 +440,90 @@ LANGS = [(lang, LANG[lang]) for lang in ("C", "Rust", "Rattle")]
 LIGHT = {"C": "#8FB8DE", "Rust": "#E3B499", "Rattle": "#8CCBA0"}
 
 
-def speed():
-    """From research/speed/results/speed.json: the median of 25 runs. Four charts, each with its own scale: decoding
-    the mixed traffic of research/speed/traffic.py, encoding 5G packets of several kinds of traffic, the biggest kind on
-    a scale of its own, and encoding then transmitting voice-sized packets over loopback."""
-    ns = results.speed
-    fig, ax = canvas(
-        "Is Rattle slower?",
-        "The same code in each language, on one core of a Ryzen 9 7900X. Median of 25 runs. Lower is faster.",
-    )
-
-    def time(work, kind, lang, traffic="mixed"):
-        return ns(work, kind, f"{lang.lower()} same", traffic)
-
-    # Each: title, what is under it, (label, work, kind, traffic) for each group of bars, the scale's top, how to write
-    # a number, where it starts and ends, and how wide a bar and a gap are.
-    panels = [
-        (
-            "Decode one packet",
-            "ns, mixed traffic",
-            [("4G", "dec", "4g", "mixed"), ("5G", "dec", "5g", "mixed")],
-            4,
-            "{:.1f}",
-            (6, 36),
-            (3.9, 0.4),
-        ),
-        (
-            "Encode one 5G packet, by kind of traffic",
-            "ns, with the size of the data in each packet",
-            [
-                ("Acks\n40 bytes", "enc", "5g", "ack"),
-                ("Voice\n60 to 80", "enc", "5g", "voice"),
-                ("Mixed\n64 to 1,400", "enc", "5g", "mixed"),
-                ("Video\n1,400", "enc", "5g", "video"),
-            ],
-            20,
-            "{:.1f}",
-            (40, 94),
-            (3.7, 0.4),
-        ),
-        ("", "ns, own scale", [("Jumbo\n8,900", "enc", "5g", "jumbo")], 125, "{:.0f}", (97, 112), (3.9, 0.4)),
-        (
-            "Encode, then transmit",
-            "ns, voice-sized 5G, over loopback",
-            [("Voice\n60 to 80 bytes", "send", "5g", "voice")],
-            2400,
-            "{:,.0f}",
-            (116, 154),
-            (7.8, 0.9),
-        ),
-    ]
-    base, height, shares = 15, 46, []
-    for title, under, groups, top, fmt, (x0, x1), (w, gap) in panels:
-        pw = x1 - x0
-        ax.text(x0, 71, title, fontsize=16, weight="bold", color=INK, va="center")
-        ax.text(x0, 67.5, under, fontsize=12.5, color=MUTED, va="center")
-        ax.plot([x0, x0 + pw], [base, base], color=MUTED, lw=1.5)
-        ax.text(x0, base + height + 1.3, f"{top:,} ns", ha="left", va="center", fontsize=10.5, color=MUTED)
-        ax.plot([x0, x0 + pw], [base + height] * 2, color=LINE, lw=1, ls="--", zorder=0)
-        group = len(LANGS) * w + (len(LANGS) - 1) * gap
-        for g, (label, work, kind, traffic_) in enumerate(groups):
-            gx = x0 + pw * (g + 0.5) / len(groups) - group / 2 + (3 if work == "send" else 0)
-            label, _, size = label.partition("\n")
-            ax.text(gx + group / 2, base - 2.6, label, ha="center", va="center", fontsize=16, weight="bold", color=INK)
-            ax.text(gx + group / 2, base - 5.5, size, ha="center", va="center", fontsize=12, color=MUTED)
-            for b, (lang, color) in enumerate(LANGS):
-                v = time(work, kind, lang, traffic_)
-                bh = v / top * height
-                left = gx + b * (w + gap)
-                ax.add_patch(plt.Rectangle((left, base), w, bh, fc=LIGHT[lang] if work == "send" else color, ec="none"))
-                if work == "send":
-                    # Two tones: encoding, timed on its own for the same packets, and the rest, which is transmitting.
-                    encode, slice_ = time("enc", kind, lang, traffic_), 3.4
-                    shares.append(100 * encode / v)
-                    ax.add_patch(plt.Rectangle((left, base), w, slice_, fc=color, ec="none"))
-                    for y, text, ink in (
-                        (base + slice_ / 2, f"{encode:.1f}", "white"),
-                        (base + (slice_ + bh) / 2, fmt.format(v - encode), INK),
-                    ):
-                        ax.text(
-                            left + w / 2, y, text, ha="center", va="center", fontsize=12.5, weight="bold", color=ink
-                        )
-                        if b == 0:
-                            name = "encode" if ink == "white" else "transmit"
-                            ax.text(left - 1, y, name, ha="right", va="center", fontsize=12.5, color=INK)
-                ax.text(
-                    gx + b * (w + gap) + w / 2,
-                    base + bh + 1.4,
-                    fmt.format(v),
-                    ha="center",
-                    va="center",
-                    fontsize=12.5 if work == "send" else 11,
-                    weight="bold",
-                    color=LANG["Rattle"] if lang == "Rattle" else INK,
-                )
-    ax.text(
-        154,
-        base - 9,
-        f"Encode slice not to scale: really {min(shares):.1f}% to {max(shares):.1f}% of the bar",
-        ha="right",
-        va="center",
-        fontsize=11.5,
-        color=MUTED,
-    )
-    # The legend: each colour, then the language's logo and name.
+def legend(ax):
+    """Top right: each language's colour, then its logo and name."""
     x = 112
     for lang, color in LANGS:
         width = len(lang) * 1.39 + (3.4 * 1.25 if lang in LOGOS else 0)
         ax.add_patch(plt.Rectangle((x, 81.7), 2.5, 2.6, fc=color, ec="none"))
         lang_name(ax, lang, x + 3.4 + width / 2, 83, fontsize=16, size=3.4, color=INK)
         x += 3.4 + width + 3.5
-    save(fig, "compare-4-speed.png")
+
+
+def transmitting():
+    """Bars in two tones: the time to encode a voice-sized 5G packet, and then to transmit it over loopback."""
+    fig, ax = canvas(
+        "C vs Rust vs Rattle: Transmitting",
+        "Nanoseconds to encode a voice-sized 5G packet and send it through Linux, back to the same machine.",
+    )
+    base, w, slice_, shares = 17, 24, 5, []
+    ax.plot([8, 152], [base, base], color=MUTED, lw=1.5)
+    for g, (lang, color) in enumerate(LANGS):
+        x = 34 + g * 48
+        total, encode = (results.speed(work, "5g", f"{lang.lower()} same", "voice") for work in ("send", "enc"))
+        shares.append(100 * encode / total)
+        bar = total / 2400 * 56
+        ax.add_patch(plt.Rectangle((x - w / 2, base), w, bar, fc=LIGHT[lang], ec="none"))
+        ax.add_patch(plt.Rectangle((x - w / 2, base), w, slice_, fc=color, ec="none"))
+        ink = GREEN if lang == "Rattle" else INK
+        for y, said, size, shade in (
+            (base + bar + 2.4, f"{total:,.0f}", 24, ink),
+            (base + (slice_ + bar) / 2, f"transmit {total - encode:,.0f}", 18, INK),
+            (base + slice_ / 2, f"encode {encode:.1f}", 18, "white"),
+        ):
+            ax.text(x, y, said, ha="center", va="center", fontsize=size, weight="bold", color=shade)
+        lang_name(ax, lang, x, 11.5)
+    note = f"Encode slice not to scale: really {min(shares):.1f}% to {max(shares):.1f}% of the bar. "
+    ax.text(6, 4, note + "Median of 25 runs on one core of a Ryzen 9 7900X.", va="center", fontsize=12, color=MUTED)
+    save(fig, "compare-6-transmitting.png")
+
+
+# (name, bytes of data in a packet, its name in research/speed/traffic.py).
+TRAFFIC = [
+    ("Acks", "40 bytes", "ack"),
+    ("Voice", "60 to 80", "voice"),
+    ("Sensors", "28 to 200", "sensor"),
+    ("Mixed", "64 to 1,400", "mixed"),
+    ("Any size", "28 to 1,400", "anysize"),
+    ("Video", "1,400", "video"),
+    ("Jumbo", "8,900", "jumbo"),
+]
+
+
+def every_kind(work, title, tops, file):
+    """Bars for one kind of work, "dec" or "enc", for every kind of traffic: 4G in the top row, and 5G below it. TOPS
+    is the top of the scale, for jumbo packets and for the rest: where they differ, jumbo packets are set apart."""
+    fig, ax = canvas(
+        title, "Nanoseconds per packet, on one core of a Ryzen 9 7900X. Median of 25 runs. Lower is faster."
+    )
+    legend(ax)
+    apart = 3 if tops[0] != tops[1] else 0
+    w, gap, step, height = 5.2, 0.4, 20, 21
+    # A dashed line between each kind of traffic and the next, through both rows and the names.
+    for g in range(1, len(TRAFFIC)):
+        x = 14.5 + g * step + (apart / 2 if g == len(TRAFFIC) - 1 else 0)
+        ax.plot([x, x], [5, 69], color="#94A3B8", lw=1.5, ls=(0, (5, 4)), zorder=0)
+    for kind, base in (("4g", 44), ("5g", 14)):
+        ax.text(8.6, base + height / 2, kind.upper(), ha="center", va="center", fontsize=26, weight="bold", color=INK)
+        header = "8-byte\nheader" if kind == "4g" else "16-byte\nheader"
+        ax.text(8.6, base + height / 2 - 4.8, header, ha="center", va="center", fontsize=12, color=MUTED)
+        for g, (name, size, traffic) in enumerate(TRAFFIC):
+            jumbo = traffic == "jumbo"
+            middle = 24.5 + g * step + (apart if jumbo else 0)
+            ax.plot([middle - step / 2, middle + step / 2], [base, base], color=MUTED, lw=1.5)
+            for b, (lang, color) in enumerate(LANGS):
+                v = results.speed(work, kind, f"{lang.lower()} same", traffic)
+                x, bar = middle + (b - 1) * (w + gap), v / tops[0 if jumbo else 1] * height
+                ax.add_patch(plt.Rectangle((x - w / 2, base), w, bar, fc=color, ec="none"))
+                said = f"{v:.0f}" if v >= 100 or (jumbo and apart) else f"{v:.1f}"
+                ink = GREEN if lang == "Rattle" else INK
+                ax.text(x, base + bar + 1.4, said, ha="center", va="center", fontsize=13, weight="bold", color=ink)
+            if kind == "5g":
+                ax.text(middle, base - 3, name, ha="center", va="center", fontsize=16, weight="bold", color=INK)
+                ax.text(middle, base - 6, size, ha="center", va="center", fontsize=12, color=MUTED)
+                if jumbo and apart:
+                    ax.text(middle, base - 8.6, "own scale", ha="center", va="center", fontsize=12, color=MUTED)
+    save(fig, file)
 
 
 if __name__ == "__main__":
@@ -559,4 +532,6 @@ if __name__ == "__main__":
     same_bug()
     bugs()
     checkers_()
-    speed()
+    every_kind("dec", "C vs Rust vs Rattle: Decoding", (4, 4), "compare-4-decoding.png")
+    every_kind("enc", "C vs Rust vs Rattle: Encoding", (120, 20), "compare-5-encoding.png")
+    transmitting()

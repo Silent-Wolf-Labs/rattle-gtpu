@@ -40,13 +40,9 @@ fn parts(flow: &Option<(Direction, u8)>) -> (bool, i32, u8) {
 fn answer(got: &Result<Packet<'_>, DecodeError>) -> Answer {
     match got {
         Err(error) => Answer { error: *error as i32, tunnel: 0, flow: (false, 0, 0), at: NOWHERE, len: 0 },
-        Ok(p) => Answer {
-            error: 0,
-            tunnel: p.tunnel,
-            flow: parts(&p.flow),
-            at: p.payload.as_ptr(),
-            len: p.payload.len(),
-        },
+        Ok(p) => {
+            Answer { error: 0, tunnel: p.tunnel, flow: parts(&p.flow), at: p.payload.as_ptr(), len: p.payload.len() }
+        }
     }
 }
 
