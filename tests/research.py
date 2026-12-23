@@ -12,18 +12,20 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 RESEARCH = ROOT / "research"
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(RESEARCH), str(RESEARCH / "bugs"), str(ROOT / "tests")]
-import list as bug_list
 import mutants
 import packets
 import results
+import write_bugs_page
 
 DECODER = ROOT / "gtpu/src/decoder.rt"
 README = (ROOT / "README.md").read_text()
 RESEARCH_README = (RESEARCH / "README.md").read_text()
+CONTRIBUTING = (ROOT / "CONTRIBUTING.md").read_text()
 BUGS_README = (RESEARCH / "bugs/README.md").read_text()
 SPEED_README = (RESEARCH / "speed/README.md").read_text()
 DOCS = {
     "README.md": README,
+    "CONTRIBUTING.md": CONTRIBUTING,
     "research/README.md": RESEARCH_README,
     "research/bugs/README.md": BUGS_README,
     "research/speed/README.md": SPEED_README,
@@ -89,7 +91,7 @@ class TheSameBugs(unittest.TestCase):
 
     def test_the_list_of_bugs_is_up_to_date(self):
         text = (RESEARCH / "bugs/BUGS.md").read_text()
-        self.assertTrue(text == bug_list.write(), "run research/bugs/list.py")
+        self.assertTrue(text == write_bugs_page.write(), "run research/bugs/write_bugs_page.py")
 
     def test_there_is_a_packet_for_each_bug_that_got_through(self):
         shown = sorted(x["bug"] for x in results.load("bugs", "examples.json"))
@@ -169,11 +171,13 @@ class WhatTheDocsSay(unittest.TestCase):
         self.assertEqual(
             sorted(c["through"]), sorted(rust["through"]), "the README says C and Rust missed the same bugs"
         )
+        self.assertEqual(c["caught"], rust["caught"])
         for text in (
             f"| Rattle, as it builds: {how} | {rattle['refused']} |",
             f"| C: compiler, tests and fuzzing together | {c['caught']} |",
             f"| Rust: compiler, tests and fuzzing together | {rust['caught']} |",
             f"We put the same {total} small bugs",
+            f"Tests and fuzzing caught {c['caught']} of them in C and in Rust. Rattle refused all {rattle['refused']}.",
             f"C and Rust missed the same {len(c['through'])}.",
             f"Rattle also refused {len(harmless['refused'])} of {harmless['total']} rewrites",
         ):
@@ -260,14 +264,23 @@ class WhatTheDocsSay(unittest.TestCase):
         def took(k):
             return f"{k['median seconds']:.2g} s at the median, {k['most seconds']:.2g} s at most"
 
-        self.assertIn(f"| Time for one check | {took(c)} | {took(rust)} |", BUGS_README)
-        both = f"for packets up to {c['max bytes']} bytes |"
-        self.assertIn(f"| C with the CBMC model checker and the spec, {both} {c['spec']} |", README)
-        self.assertIn(f"| Rust with the Kani model checker and the spec, {both} {rust['spec'] + compiled} |", README)
+        self.assertIn(f"| Time for one check, up to {c['max bytes']} bytes | {took(c)} | {took(rust)} |", BUGS_README)
+        c_all, rust_all = results.every_size("c"), results.every_size("rust")
         self.assertIn(
-            f"| Bugs caught by a model checker and the spec, for packets up to {c['max bytes']} bytes | "
-            f"{c['spec']} of {c['total']} (CBMC) | {rust['spec'] + compiled} of {rust['total']} (Kani, and the "
-            f"compiler for {compiled}) | |",
+            f"| Bugs found with the spec and a loop rule, for packets of every size | {c_all['found']} of "
+            f"{c_all['built']} | {rust_all['found']} of {rust_all['built']} that build |",
+            BUGS_README,
+        )
+        self.assertEqual((c_all["built"], rust_all["built"]), (c["built"], rust["built"]))
+        self.assertEqual((len(c_all["through found"]), len(rust_all["through found"])), (10, 10))
+        both = "for packets of every size |"
+        self.assertIn(f"| C with the CBMC model checker and the spec, {both} {c_all['found']} |", README)
+        self.assertIn(
+            f"| Rust with the Kani model checker and the spec, {both} {rust_all['found'] + compiled} |", README
+        )
+        self.assertIn(
+            f"| Bugs caught by a model checker and the spec, {both} {c_all['found']} of {c['total']} (CBMC) | "
+            f"{rust_all['found'] + compiled} of {rust['total']} (Kani, and the compiler for {compiled}) | |",
             RESEARCH_README,
         )
 

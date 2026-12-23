@@ -1,7 +1,8 @@
 """Tries each bug in C and Rust: do the compiler, the tests, or a fuzzer catch it? Runs in the container.
 
-usage: try.py NAME SECONDS   Writes /out/NAME.json. Each fuzzer runs for SECONDS. With NAME `baseline`, it tries only
-the decoders without a bug and the one bug that deletes the empty-extension check, as a quick check of the set-up.
+usage: test_and_fuzz.py NAME SECONDS   Writes /out/NAME.json. Each fuzzer runs for SECONDS. With NAME `baseline`, it
+tries only the decoders without a bug and the one bug that deletes the empty-extension check, as a quick check of the
+set-up.
 
 For each bug it records, in this order, whether:
   compiler     the compiler refuses it, or warns, with warnings as errors

@@ -117,7 +117,7 @@ def build(language, bug, folder):
         made = call("rustc", "--edition=2024", "-O", "-Dwarnings", "-Cpanic=abort", source, "-o", folder / "d.a")
     if made.returncode:
         return made.stderr.decode()
-    for name, main in (("one", ["one.c"]), ("tests", ["-w", "-DVECTORS", "harness.c"])):
+    for name, main in (("one", ["decode_one_packet.c"]), ("tests", ["-w", "-DVECTORS", "harness.c"])):
         linked = call("gcc", "-O2", f"-I{DECODERS}", *main, folder / "d.a", "-o", folder / name)
         if linked.returncode:
             sys.exit(linked.stderr.decode())
@@ -135,7 +135,7 @@ def answer(command, packet):
         return "CRASHES: " + re.search(r"panicked at [^\n]*\n([^:\n]*)", said)[1], False
     if done.returncode < 0:
         return f"CRASHES: signal {-done.returncode}", False
-    if command[0] == GTPU / "build/bin/decode/gtpudecode":
+    if command[0] == GTPU / "build/bin/programs/decode/gtpudecode":
         return said.strip() + ("" if done.returncode else f" length={len(done.stdout)}"), True
     got = done.stdout.decode().strip()
     length = re.search(r"length=(\d+)", got)
@@ -174,7 +174,7 @@ def rattle(test):
     """Runs one test in Rattle. Without a bug, it decodes the packet. With one, it says whether the build refused it."""
     _, _, packet, right, bug = test
     if not bug:
-        got, _ = answer([GTPU / "build/bin/decode/gtpudecode"], packet)
+        got, _ = answer([GTPU / "build/bin/programs/decode/gtpudecode"], packet)
         if got != right:
             FAILURES.append(f"rattle said {got!r}, not {right!r}")
         return [(GREEN if got == right else RED, got)]
@@ -227,7 +227,7 @@ def recorded():
     cells = []
     for language in ("c", "rust"):
         b = results.bugs(language)
-        k = results.checkers(language)
+        k = results.every_size(language)
         cells.append(
             [
                 (PLAIN, f"Compiler alone: {b['compiler']} of {b['total']}"),
@@ -235,7 +235,7 @@ def recorded():
                 (
                     GREEN,
                     f"With {'CBMC' if language == 'c' else 'Kani'} and the spec: "
-                    f"{k['spec'] + b['total'] - k['built']} of {b['total']}, up to {k['max bytes']} bytes",
+                    f"{k['found'] + b['total'] - k['built']} of {b['total']}, any size",
                 ),
             ]
         )
@@ -452,7 +452,7 @@ def main():
     for tool in ("gcc", "rustc", "bazel"):
         if not shutil.which(tool):
             sys.exit(f"{tool} is missing")
-    if not (GTPU / "build/bin/decode/gtpudecode").is_file() or not (GTPU / "user.bazelrc").is_file():
+    if not (GTPU / "build/bin/programs/decode/gtpudecode").is_file() or not (GTPU / "user.bazelrc").is_file():
         sys.exit(f"run tests/ci.sh results in {GTPU} first")
     if any(not x.isdigit() or not 1 <= int(x) <= len(TESTS) + 2 for x in sys.argv[1:]):
         sys.exit(__doc__)

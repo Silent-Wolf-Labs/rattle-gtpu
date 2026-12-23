@@ -2,7 +2,7 @@
 # What the demos share. Source this; do not run it.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-export PATH=$PWD/build/bin/encode:$PWD/build/bin/decode:$PATH
+export PATH=$PWD/build/bin/programs/encode:$PWD/build/bin/programs/decode:$PATH
 work=build-tools/demo
 mkdir -p "$work"
 

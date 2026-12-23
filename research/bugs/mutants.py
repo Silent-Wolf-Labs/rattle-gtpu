@@ -41,10 +41,10 @@ def rattle(path):
 
 
 def rust(path):
-    """The Rust decoder: head.rs, then decoder.rt's functions without its comments, contracts and loop label. Rattle's
-    syntax is otherwise Rust's."""
+    """The Rust decoder: decoder_types.rs, then decoder.rt's functions without its comments, contracts and loop
+    label. Rattle's syntax is otherwise Rust's."""
     code = re.sub(r"^ *(///.*|ensures .*)\n", "", rattle(path)[1], flags=re.M).replace("'chain: ", "")
-    return read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "head.rs")), code
+    return read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "decoder_types.rs")), code
 
 
 def c(path):

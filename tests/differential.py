@@ -9,7 +9,7 @@ import sys
 import tempfile
 
 RESEARCH = pathlib.Path(__file__).resolve().parent.parent / "research"
-ONE, DECODERS = RESEARCH / "bugs/one.c", RESEARCH / "decoders"
+ONE, DECODERS = RESEARCH / "bugs/decode_one_packet.c", RESEARCH / "decoders"
 
 
 def packets(r, count):

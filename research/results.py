@@ -1,6 +1,6 @@
 """The recorded results of both experiments, in bugs/results and speed/results, counted in one place. compare.py,
-report.py, list.py, the diagrams and the tests use this, so that a number in the README or a diagram can't drift from
-the data behind it."""
+report.py, write_bugs_page.py, the diagrams and the tests use this, so that a number in the README or a diagram can't
+drift from the data behind it."""
 
 import json
 import pathlib
@@ -105,13 +105,15 @@ def sizes():
 
 def every_size(language):
     """For CBMC ("c") or Kani ("rust") with a rule for the loop, so for packets of every size: how many bugs it was
-    given and how many of them it found, whether it passed the decoder without a bug, and how long that took."""
+    given and how many of them it found, which it found of those that got past the compiler, tests and fuzzing, whether
+    it passed the decoder without a bug, and how long that took."""
     recorded = [x for x in load("bugs", "every_size.json")["results"] if x["language"] == language]
     clean = next(x for x in recorded if x["bug"] == "no bug")
     built = [x for x in recorded if x["bug"] != "no bug" and x["found"] is not None]
     return {
         "built": len(built),
         "found": sum(x["found"] for x in built),
+        "through found": sorted(x["bug"] for x in built if x["found"] and x["bug"] in bugs(language)["through"]),
         "control passed": clean["found"] is False,
         "seconds": clean["seconds"],
     }

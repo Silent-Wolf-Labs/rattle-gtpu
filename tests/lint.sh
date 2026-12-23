@@ -25,7 +25,7 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 # The timing program, which brings in decoder.rs and encoder.rs.
 clippy-driver --edition=2024 -Cpanic=abort -Dwarnings research/speed/rust/src/main.rs -o "$out/speed"
-# The bug experiment's Rust decoder: head.rs, then the decoder that research/bugs/mutants.py makes from decoder.rt.
+# The bug experiment's Rust decoder: decoder_types.rs, then the decoder that research/bugs/mutants.py makes from decoder.rt.
 python3 -I -c '
 import sys
 sys.dont_write_bytecode = True

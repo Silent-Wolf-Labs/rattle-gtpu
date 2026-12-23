@@ -259,9 +259,6 @@ def same_bug():
     save(fig, "compare-1-same-bugs.png", SAME_BUGS)
 
 
-STAGES = [("Compiler", "#64748B"), ("Our 18 tests", "#93C5FD"), ("20 s of fuzzing", "#C4B5FD"), ("Proofs", GREEN)]
-
-
 SHORT = {"20 s of fuzzing": "Fuzzing", "Our 18 tests": "Tests"}
 # Each language's colours, from its logo: one shade for each stage. The model checker's band is striped.
 BRAND = {
@@ -323,7 +320,7 @@ def bugs():
     fig, ax = canvas(f"{total} small bugs. How many get through?")
     groups = []
     for name, language, tool in (("C", "c", "CBMC"), ("Rust", "rust", "Kani")):
-        b, found = results.bugs(language), len(results.checkers(language)["through found"])
+        b, found = results.bugs(language), len(results.every_size(language)["through found"])
         first = [("Compiler", b["compiler"]), ("Our 18 tests", b["tests"]), ("20 s of fuzzing", b["fuzz"])]
         groups.append(
             (
@@ -455,7 +452,7 @@ def checkers_():
     note = f"Times are on one core. A clean build takes Rattle {clean:.0f} s, as it loads the saved proofs of its "
     note += "library. Making those takes a few minutes, once."
     ax.text(6, 4.5, note, va="center", fontsize=12, color=MUTED)
-    save(fig, "compare-3-differences.png")
+    save(fig, "compare-3-packet-sizes.png")
 
 
 LANGS = [(lang, LANG[lang]) for lang in ("C", "Rust", "Rattle")]

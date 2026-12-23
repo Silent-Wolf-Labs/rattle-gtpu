@@ -1,4 +1,5 @@
-// Tests one decoder, in C or in Rust: both are linked in through decoder.h. try.py and compare.py build it two ways.
+// Tests one decoder, in C or in Rust: both are linked in through decoder.h. test_and_fuzz.py and
+// compare.py build it two ways.
 //
 //   -DVECTORS   A program that checks the decoder on each test packet in vectors.txt, and exits 1 if any is wrong.
 //   -DMODE=N    A libFuzzer target, which stops with "FOUND ..." when it finds something:

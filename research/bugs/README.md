@@ -12,11 +12,11 @@ Everything that is only for this experiment is in this folder. It also uses the 
 
 | Path | What it does |
 |---|---|
-| `BUGS.md`, `list.py` | Every bug and what caught it, and the script that writes that page from the recorded results |
+| `BUGS.md`, `write_bugs_page.py` | Every bug and what caught it, and the script that writes that page from the recorded results |
 | `examples.py` | Runs a packet that shows each bug that C and Rust missed. Writes `results/examples.json`. |
 | `mutants.py` | Makes the same 95 bugs in all three, by rule: each number one up and one down, each operator swapped, each check deleted |
-| `harness.c`, `one.c`, `vectors.txt` | Run a C or Rust decoder on the 18 test packets, or on one packet. They are the packets of `tests/packets.py`. |
-| `fuzz.sh`, `try.py` | For C and Rust: does the compiler, do the tests, or does a fuzzer catch each bug? Runs in a container from `Containerfile`. Writes `results/all.json`. |
+| `harness.c`, `decode_one_packet.c`, `vectors.txt` | Run a C or Rust decoder on the 18 test packets, or on one packet. They are the packets of `tests/packets.py`. |
+| `fuzz.sh`, `test_and_fuzz.py` | For C and Rust: does the compiler, do the tests, or does a fuzzer catch each bug? Runs in a container from `Containerfile`. Writes `results/all.json`. |
 | `prove.py` | For Rattle: does each bug build? Writes `results/rattle.json`. |
 | `prove_time.py` | Times the full build in Rattle, from a clean start and after an edit. Writes `results/prove_time.json`. The times in `results/rattle.json` are of the quick build, with other builds running, and only show how the study went. |
 | `harmless.py` | 10 rewrites that don't change what the decoder does. Rattle refused 2 of them. Writes `results/harmless.json`. |
@@ -26,7 +26,7 @@ Everything that is only for this experiment is in this folder. It also uses the 
 | `checkers/checkers.py` | Gives each bug to CBMC and Kani. Writes `results/checkers.json`. |
 | `checkers/every_size.py`, `every_size.c`, `every_size.rs`, `loop_rule.h` | Give both a rule for the decoder's loop, so that they check packets of every size, and give them each bug again. Writes `results/every_size.json`. |
 | `checkers/sizes.py` | Times both on the decoders without a bug, for larger and larger packets, until one gives up. Writes `results/sizes.json`. |
-| `results/` | The recorded results. `baseline.json` is only a quick check of the set-up. |
+| `results/` | The recorded results. |
 
 ## Run it again
 
@@ -42,7 +42,7 @@ podman build -t gtpu-rattle -f research/rattle.Containerfile research      # gcc
 The bugs in C and Rust, with 20 seconds for each fuzzer:
 
 ```sh
-research/bugs/fuzz.sh baseline 5   # a quick check of the set-up
+research/bugs/fuzz.sh baseline 5   # a quick check of the set-up: writes results/baseline.json, not committed
 research/bugs/fuzz.sh all 20
 ```
 
@@ -66,18 +66,19 @@ podman stop gtpu-prove-{1..4}
 
 The model checkers, which need Kani: `research/bugs/checkers/checkers.py`, then `research/bugs/checkers/sizes.py` and `research/bugs/checkers/every_size.py`. Then, with nothing else running, `research/bugs/prove_time.py`.
 
-Then `research/bugs/examples.py` and `research/bugs/list.py`, to bring `BUGS.md` up to date.
+Then `research/bugs/examples.py` and `research/bugs/write_bugs_page.py`, to bring `BUGS.md` up to date.
 
 ## With a model checker
 
-Tests and fuzzing are what most C and Rust code gets. To be fair, we also gave C and Rust the tools that come closest to Rattle's proofs: a model checker, [CBMC](https://github.com/diffblue/cbmc) 6.11.0 for C and [Kani](https://github.com/model-checking/kani) 0.68.0 for Rust. Both are free. Each tries every input up to a size that we choose, here 24 bytes, and is asked two things: whether the decoder is safe, with no out-of-bounds read, overflow, panic or endless loop, and whether it also gives what the spec says. For that, we wrote `gtpu/specs/Lib.antt` again in C and in Rust, rule by rule. The decoders without a bug pass both.
+Tests and fuzzing are what most C and Rust code gets. To be fair, we also gave C and Rust the tools that come closest to Rattle's proofs: a model checker, [CBMC](https://github.com/diffblue/cbmc) 6.11.0 for C and [Kani](https://github.com/model-checking/kani) 0.68.0 for Rust. Both are free. Each tries every input up to a size that we choose, at first 24 bytes, and is asked two things: whether the decoder is safe, with no out-of-bounds read, overflow, panic or endless loop, and whether it also gives what the spec says. For that, we wrote `gtpu/specs/Lib.antt` again in C and in Rust, rule by rule. The decoders without a bug pass both. Then we gave each a rule for the decoder's loop too, and it checked packets of every size against the spec.
 
 | | C with CBMC | Rust with Kani |
 |---|---|---|
 | Bugs found by the safety check alone | 10 of 95 | 17 of 94 that build |
 | Bugs found with the spec | 95 of 95 | 94 of 94 that build |
+| Bugs found with the spec and a loop rule, for packets of every size | 95 of 95 | 94 of 94 that build |
 | Of the 10 that got past tests and fuzzing | all 10 | all 10 |
-| Time for one check | 2.3 s at the median, 9.9 s at most | 25 s at the median, 82 s at most |
+| Time for one check, up to 24 bytes | 2.3 s at the median, 9.9 s at most | 25 s at the median, 82 s at most |
 
 So with a spec and a model checker, C and Rust catch every one of these bugs too. It is the spec that finds them, and Rattle needs one as well. What differs is how:
 

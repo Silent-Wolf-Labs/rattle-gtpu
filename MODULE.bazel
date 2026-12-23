@@ -2,5 +2,5 @@
 
 module(name = "rattle_gtpu")
 
-# user.bazelrc says where Rattle is. See README.md.
+# user.bazelrc says where Rattle is. See CONTRIBUTING.md.
 bazel_dep(name = "rattle")

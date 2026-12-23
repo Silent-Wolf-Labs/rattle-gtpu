@@ -29,3 +29,8 @@ for language, tool in (("c", "CBMC"), ("rust", "Kani")):
         f"of those that got through, it finds {len(k['through found'])}; "
         f"a check takes {k['median seconds']} s at the median, {k['most seconds']} s at most"
     )
+    k = results.every_size(language)
+    print(
+        f"  with a rule for the loop, every size: the decoder without a bug passes: {k['control passed']}; "
+        f"with the spec {k['found']} of {k['built']}; of those that got through, it finds {len(k['through found'])}"
+    )

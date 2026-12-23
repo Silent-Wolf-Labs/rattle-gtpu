@@ -4,6 +4,7 @@
 /.idea/
 /build-tools/
 /research/out/
+/research/bugs/results/baseline.json
 /research/speed/third_party/
 /research/speed/bin/
 /research/speed/rattle/MODULE.bazel.lock

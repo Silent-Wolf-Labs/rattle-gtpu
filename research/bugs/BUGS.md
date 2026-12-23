@@ -1,13 +1,13 @@
 # The 95 bugs
 
-Each bug is one small change to the decoder, made by rule in `mutants.py`: a number one up or one down, an operator swapped for another, or a check deleted. The same rule makes the same bug in C, Rust and Rattle. This page lists every one, with the code that it changes and what caught it. `list.py` writes it from the code and the recorded results, and `tests/research.py` checks that it is up to date.
+Each bug is one small change to the decoder, made by rule in `mutants.py`: a number one up or one down, an operator swapped for another, or a check deleted. The same rule makes the same bug in C, Rust and Rattle. This page lists every one, with the code that it changes and what caught it. `write_bugs_page.py` writes it from the code and the recorded results, and `tests/research.py` checks that it is up to date.
 
 ## How to read it
 
 The bugs are grouped by the line of the decoder that they change. The Rust decoder in this experiment is made from the Rattle one, by taking out its contracts, so the two have the same code.
 
 - **C** and **Rust** say what caught the bug first: the *compiler*, with warnings as errors; our 18 *test* packets; or 20 seconds of *fuzzing*. Where it says **missed**, the bug got past all three.
-- **CBMC** and **Kani** are the model checkers for C and Rust, which tried every packet of up to 24 bytes. *Safety* means that they found it with no spec, as a crash, a bad read or an endless loop. *Spec* means that they found it only by checking the answer against the spec.
+- **CBMC** and **Kani** are the model checkers for C and Rust. Given the spec and a rule for the decoder's loop, they checked packets of every size. *Spec* means that they found the bug that way. *Safety* means that they found it even with no spec, as a crash, a bad read or an endless loop, in a check of every packet of up to 24 bytes.
 - **Rattle** says which function's proof failed, so that the program didn't build. *Type check* means that the compiler refused it before any proof.
 
 ## Totals
@@ -18,7 +18,7 @@ The bugs are grouped by the line of the decoder that they change. The Rust decod
 | Then by the tests | 78 | 80 | |
 | Then by fuzzing | 2 | 2 | |
 | **Missed by all three** | **10** | **10** | **0** |
-| Caught by a model checker and the spec | 95 | 94, and the compiler caught the other | |
+| Caught by a model checker and the spec, for packets of every size | 95 | 94, and the compiler caught the other | |
 
 Of Rattle's 95, 94 failed a proof, and 1 failed the type check. The decoder without a bug passed every check in all three languages.
 

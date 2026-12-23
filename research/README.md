@@ -31,7 +31,7 @@ At the end it prints the results of the full experiment below, which aren't run 
 
 The live speed test is less exact than the recorded one: a screen recorder, heat or a laptop's power settings move it. Quote the recorded numbers, and use the live test to show that they hold on this machine now. Install clang and lld: test 7 then builds C as the recorded study did, with the same flags, and its times match the recorded ones. C (with clang) and Rust then share LLVM's code generator. Rattle has its own O3 backend. Without the same flags, C's times move by up to 1 ns, as the decoder lands elsewhere in memory. Test 7 says how it built C.
 
-The diagrams [Same bugs](../demo/diagrams/compare-1-same-bugs.png), [95 bugs](../demo/diagrams/compare-2-95-bugs.png), [Packet sizes](../demo/diagrams/compare-3-differences.png), [Decoding](../demo/diagrams/compare-4-decoding.png), [Encoding](../demo/diagrams/compare-5-encoding.png) and [Transmitting](../demo/diagrams/compare-6-transmitting.png) show who stops the bugs in tests 3 to 5, the full experiment without and with a model checker, what checking packets of every size takes in each language, and the recorded speed.
+The diagrams [Same bugs](../demo/diagrams/compare-1-same-bugs.png), [95 bugs](../demo/diagrams/compare-2-95-bugs.png), [Packet sizes](../demo/diagrams/compare-3-packet-sizes.png), [Decoding](../demo/diagrams/compare-4-decoding.png), [Encoding](../demo/diagrams/compare-5-encoding.png) and [Transmitting](../demo/diagrams/compare-6-transmitting.png) show who stops the bugs in tests 3 to 5, the full experiment without and with a model checker, what checking packets of every size takes in each language, and the recorded speed.
 
 ## The full experiment
 
@@ -39,7 +39,7 @@ The diagrams [Same bugs](../demo/diagrams/compare-1-same-bugs.png), [95 bugs](..
 |---|---|---|---|
 | Bugs refused by the compiler | 5 of 95 | 3 of 95 | 95 of 95 (94 by a proof, 1 by the type check) |
 | Bugs caught with tests and 20 s of fuzzing | 85 of 95 | 85 of 95 | |
-| Bugs caught by a model checker and the spec, for packets up to 24 bytes | 95 of 95 (CBMC) | 95 of 95 (Kani, and the compiler for 1) | |
+| Bugs caught by a model checker and the spec, for packets of every size | 95 of 95 (CBMC) | 95 of 95 (Kani, and the compiler for 1) | |
 | Time to decode a 4G / 5G packet | 1.6 / 3.6 ns | 1.4 / 3.4 ns | 2.3 / 3.6 ns |
 | Time to encode a 4G / 5G packet | 7.9 / 8.4 ns | 7.3 / 7.7 ns | 9.3 / 9.6 ns |
 | Time to encode a 5G packet and transmit it over loopback, back to this machine | 2,132 ns | 2,131 ns | 2,136 ns |
@@ -56,10 +56,10 @@ Both experiments share these:
 | `rattle.Containerfile` | The container that builds the Rattle in the full experiments |
 | `decoders/decoder.c`, `decoders/decoder.h` | The decoder in C, for both the bugs and the timing |
 | `decoders/encoder.c` | The encoder in C, for the timing |
-| `decoders/decoder.rs`, `decoders/encoder.rs` | The decoder and encoder in Rust, for the timing. For the bugs, `bugs/mutants.py` makes the Rust decoder from `gtpu/src/decoder.rt`, and `bugs/head.rs` goes before it. |
+| `decoders/decoder.rs`, `decoders/encoder.rs` | The decoder and encoder in Rust, for the timing. For the bugs, `bugs/mutants.py` makes the Rust decoder from `gtpu/src/decoder.rt`, and `bugs/decoder_types.rs` goes before it. |
 
 The Rattle encoder and decoder are in [`../gtpu`](../gtpu), as the programs that we release are built from them.
 
 ## Limits
 
-It's one small decoder, and the bugs are mechanical changes, not bugs that people really wrote. The proofs show that the code matches our spec, not that the spec is right. We wrote the C and Rust versions of the spec ourselves, from Rattle's. The table gives CBMC and Kani a size limit, as they are most often used. With a rule for the loop, which we also wrote, they check every size, as Rattle does: see [the bugs](bugs/README.md#with-a-model-checker). The timings are from one machine.
+It's one small decoder, and the bugs are mechanical changes, not bugs that people really wrote. The proofs show that the code matches our spec, not that the spec is right. We wrote the C and Rust versions of the spec ourselves, from Rattle's. To check packets of every size, CBMC and Kani also need a rule for the loop, which we wrote, as Rattle's proof does. They are more often used with a size limit: see [the bugs](bugs/README.md#with-a-model-checker). The timings are from one machine.

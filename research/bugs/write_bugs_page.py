@@ -1,7 +1,7 @@
 """Writes BUGS.md: each bug, what it changes in C, Rust and Rattle, and what caught it, from the recorded results.
 tests/research.py fails if BUGS.md isn't what this would write.
 
-usage: research/bugs/list.py   Needs only Python. It builds and runs nothing.
+usage: research/bugs/write_bugs_page.py   Needs only Python. It builds and runs nothing.
 """
 
 import pathlib
@@ -18,8 +18,8 @@ INTRO = """# The {total} bugs
 
 Each bug is one small change to the decoder, made by rule in `mutants.py`: a number one up or one down, an operator \
 swapped for another, or a check deleted. The same rule makes the same bug in C, Rust and Rattle. This page lists every \
-one, with the code that it changes and what caught it. `list.py` writes it from the code and the recorded results, and \
-`tests/research.py` checks that it is up to date.
+one, with the code that it changes and what caught it. `write_bugs_page.py` writes it from the code and the \
+recorded results, and `tests/research.py` checks that it is up to date.
 
 ## How to read it
 
@@ -28,9 +28,9 @@ Rattle one, by taking out its contracts, so the two have the same code.
 
 - **C** and **Rust** say what caught the bug first: the *compiler*, with warnings as errors; our 18 *test* packets; or \
 20 seconds of *fuzzing*. Where it says **missed**, the bug got past all three.
-- **CBMC** and **Kani** are the model checkers for C and Rust, which tried every packet of up to {most} bytes. \
-*Safety* means that they found it with no spec, as a crash, a bad read or an endless loop. *Spec* means that they \
-found it only by checking the answer against the spec.
+- **CBMC** and **Kani** are the model checkers for C and Rust. Given the spec and a rule for the decoder's loop, they \
+checked packets of every size. *Spec* means that they found the bug that way. *Safety* means that they found it even \
+with no spec, as a crash, a bad read or an endless loop, in a check of every packet of up to {most} bytes.
 - **Rattle** says which function's proof failed, so that the program didn't build. *Type check* means that the \
 compiler refused it before any proof.
 
@@ -42,7 +42,7 @@ compiler refused it before any proof.
 | Then by the tests | {c[tests]} | {rust[tests]} | |
 | Then by fuzzing | {c[fuzz]} | {rust[fuzz]} | |
 | **Missed by all three** | **{c_missed}** | **{rust_missed}** | **{rattle_missed}** |
-| Caught by a model checker and the spec | {cbmc} | {kani} | |
+| Caught by a model checker and the spec, for packets of every size | {cbmc} | {kani} | |
 
 Of Rattle's {rattle}, {proofs} failed a proof, and {types} failed the type check. The decoder without a bug passed \
 every check in all three languages.
@@ -50,7 +50,7 @@ every check in all three languages.
 
 
 def recorded(name):
-    """{(language, bug): what was recorded} for all.json or checkers.json."""
+    """{(language, bug): what was recorded} for all.json, checkers.json or every_size.json."""
     every = results.load("bugs", name)
     return {(x["language"], x["bug"]): x for x in (every["results"] if isinstance(every, dict) else every)}
 
@@ -64,11 +64,13 @@ def caught(x):
     return "fuzzing" if x["fuzz"] or x["round trip"] else "**missed**"
 
 
-def checked(x):
-    """Which of a model checker's two checks found this bug."""
-    if x["safety"]["found"] is None:
+def checked(small, every):
+    """How a model checker found this bug: SMALL is what it said of small packets, EVERY of packets of every size."""
+    if every["found"] is None:
         return "doesn't build"
-    return "safety" if x["safety"]["found"] else "spec" if x["spec"]["found"] else "**missed**"
+    if not every["found"]:
+        return "**missed**"
+    return "safety" if small["safety"]["found"] else "spec"
 
 
 def refused(x):
@@ -107,7 +109,7 @@ def write():
     lines = {language: code.splitlines() for language, (_, code) in sources.items()}
     first = {language: before.count("\n") + 1 for language, (before, _) in sources.items()}
     made = {language: dict(mutants.mutants(code)) for language, (_, code) in sources.items()}
-    tried, checkers = recorded("all.json"), recorded("checkers.json")
+    tried, small, every = (recorded(f"{name}.json") for name in ("all", "checkers", "every_size"))
     rattle = {x["bug"]: x for x in results.load("bugs", "rattle.json")}
 
     numbers = {name: i for i, name in enumerate(made["rattle"], 1)}
@@ -135,8 +137,8 @@ def write():
             rattle_missed=r["total"] - r["refused"],
             proofs=r["proofs"],
             types=r["types"],
-            cbmc=results.checkers("c")["spec"],
-            kani=f"{results.checkers('rust')['spec']}, and the compiler caught the other",
+            cbmc=results.every_size("c")["found"],
+            kani=f"{results.every_size('rust')['found']}, and the compiler caught the other",
         )
     ]
 
@@ -181,9 +183,9 @@ def write():
                 after("c", name, where["c"]),
                 after("rattle", name, at),
                 caught(tried["c", name]),
-                checked(checkers["c", name]),
+                checked(small["c", name], every["c", name]),
                 caught(tried["rust", name]),
-                checked(checkers["rust", name]),
+                checked(small["rust", name], every["rust", name]),
                 refused(rattle[name]),
             ]
             out.append(f"| {' | '.join(cells)} |")

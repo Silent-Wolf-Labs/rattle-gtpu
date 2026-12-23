@@ -58,7 +58,7 @@ def answer(language, code, packet):
         else:
             command = ["rustc", "--edition=2024", "-O", "-Cpanic=abort", source, "-o", built]
         subprocess.run(command, check=True)
-        subprocess.run(["gcc", "-O2", f"-I{DECODERS}", HERE / "one.c", built, "-o", program], check=True)
+        subprocess.run(["gcc", "-O2", f"-I{DECODERS}", HERE / "decode_one_packet.c", built, "-o", program], check=True)
         return said(program, packet)
 
 
@@ -72,7 +72,7 @@ def main():
     def attempt(example):
         name, text, why = example
         packet = bytes.fromhex(text)
-        right, wrong = {said(ROOT / "build/bin/decode/gtpudecode", packet)}, set()
+        right, wrong = {said(ROOT / "build/bin/programs/decode/gtpudecode", packet)}, set()
         for language, (before, code, *after) in sources.items():
             end = "".join(after)
             right.add(answer(language, before + code + end, packet))
