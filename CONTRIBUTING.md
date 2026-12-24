@@ -19,7 +19,7 @@ Then `bazel build //...` proves everything, and puts the programs in `build/bin/
 | Test | What it checks |
 |---|---|
 | `tests/packets.py` | The programs on 18 packets written out by hand, and on 200 that the encoder made |
-| `tests/wireshark.py` | That Wireshark reads 400 of the encoder's packets as we meant them |
+| `tests/wireshark.py` | That Wireshark reads 400 packets from each encoder, in C, Rust and Rattle, as we meant them |
 | `tests/differential.py` | That `gtpudecode` and the C decoder in `research/decoders` agree on 3000 random packets, right and wrong |
 | `tests/research.py` | That each language gets the same bugs and the same test packets, and that each number the READMEs state matches the recorded results. Also that the same-bugs picture shows the table that `demo/3-compare.sh` checks |
 | `tests/ci.sh` | The first three above, and the first two demos, which check the C, Rust and Rattle programs |

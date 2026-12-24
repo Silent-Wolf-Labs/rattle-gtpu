@@ -39,4 +39,6 @@ python3 tests/differential.py build/bin/programs/decode/gtpudecode 3000
 # The demos check C, Rust and Rattle themselves, and fail if anything is wrong.
 demo/1-round-trip.sh
 demo/2-wireshark.sh
+# The demos built the C and Rust encoders. The Wireshark diagram counts these packets too.
+for language in c rust; do python3 tests/wireshark.py "build-tools/demo/bin/gtpuencode-$language"; done
 echo "PASS $mode"

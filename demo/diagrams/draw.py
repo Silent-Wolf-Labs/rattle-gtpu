@@ -77,14 +77,14 @@ def save(fig, name, says=None):
 
 # The 13-byte 4G packet from the README: field name, bytes, colour, what it means
 PACKET_4G = [
-    ("header", "30 ff 00 05", "#E2E8F0", "GTP-U header,\nlength 5"),
+    ("header", "30 ff 00 05", "#E2E8F0", "type, and length:\n5 bytes follow"),
     ("tunnel", "12 34 56 78", "#BFDBFE", "tunnel\n305419896"),
     ("data", "68 65 6c 6c 6f", "#BBF7D0", "the data:\nhello"),
 ]
 
 # The 21-byte 5G packet from the README
 PACKET = [
-    ("header", "34 ff 00 0d", "#E2E8F0", "GTP-U header,\nlength 13"),
+    ("header", "34 ff 00 0d", "#E2E8F0", "type, and length:\n13 bytes follow"),
     ("tunnel", "12 34 56 78", "#BFDBFE", "tunnel\n305419896"),
     ("next", "00 00 00 85", "#E2E8F0", "unused, and\n5G extension next"),
     ("5g", "01 10 09 00", "#FDE68A", "5G extension:\nup, flow 9"),
@@ -144,27 +144,35 @@ IN_OUT = [("tunnel", "305419896"), ("direction", "up"), ("flow", "9"), ("data", 
 
 
 def round_trip():
-    fig, ax = canvas("Our experiment: Encoding and decoding in Rattle")
+    """What demo/1-round-trip.sh does, in each language."""
+    fig, ax = canvas("Our experiment: Encoding and decoding")
     # One lane for each: 4G above, 5G below. The packets start at the same place, so their shared fields line up.
     for name, fields, rows, base, size, note in (
-        ("4G", PACKET_4G, IN_OUT_4G, 49, 13, "the plain header, with no direction or flow"),
+        ("4G", PACKET_4G, IN_OUT_4G, 50.5, 13, "the plain header, with no direction or flow"),
         ("5G", PACKET, IN_OUT, 13.5, 21, "adds an extension that names the direction and flow"),
     ):
         h = 8 + 4.4 * len(rows)
         mid = base + h / 2
-        box(ax, 4, base - 2.5, 152, h + 5, GREY_BG, radius=1.5)
+        pad = 4.5 if name == "4G" else 2.5  # The 4G lane's boxes are shorter than what is between them.
+        box(ax, 4, base - pad, 152, h + 2 * pad, GREY_BG, radius=1.5)
         chips(ax, 6, base, "What goes in", rows)
         chips(ax, 132, base, "What comes out", rows, GREEN_BG, GREEN)
         arrow(ax, 28.5, mid, 37.5, mid, BLUE, "encode")
         end = 38.5 + 3.95 * sum(len(hexes.split()) for _, hexes, _, _ in fields)
         arrow(ax, end + 1, mid, 131.5, mid, BLUE, "decode")
-        ax.text(38.5, mid + 7.5, name, fontsize=20, weight="bold", color=BLUE, va="center")
-        ax.text(45, mid + 7.5, f"packet, {size} bytes: {note}", fontsize=14, color=MUTED, va="center")
-        packet(ax, 38.5, mid - 3.5, cell=3.95, h=7, fields=fields)
+        ax.text(38.5, mid + 9.2, name, fontsize=20, weight="bold", color=BLUE, va="center")
+        ax.text(45, mid + 9.2, f"packet, {size} bytes: {note}", fontsize=14, color=MUTED, va="center")
+        spans = packet(ax, 38.5, mid - 3.5, cell=3.95, h=7, fields=fields)
+        # A bracket over the whole header: every field but the data.
+        first, last = spans["header"][0], spans[fields[-2][0]][1]
+        bytes_ = sum(len(hexes.split()) for _, hexes, _, _ in fields[:-1])
+        ax.plot([first, first, last, last], [mid + 4.1, mid + 4.9, mid + 4.9, mid + 4.1], color=INK, lw=1.5)
+        said = f"{bytes_}-byte header"
+        ax.text((first + last) / 2, mid + 6.2, said, ha="center", va="center", fontsize=13, weight="bold", color=INK)
     save(fig, "background-1-what-it-does.png")
 
 
-# How many random packets tests/wireshark.py checks. Wireshark agrees on all of them.
+# How many random packets tests/wireshark.py checks from each language. Wireshark agrees on all of them.
 WIRESHARK = 400
 
 
@@ -188,7 +196,7 @@ def wireshark():
     field."""
     fig, ax = canvas("Is the packet right? Ask Wireshark")
     high, low, middle = 59, 45, 56.5
-    # Our encoder's packets.
+    # Our encoders' packets, the same from each.
     ours = (("tunnel", "305419896"), ("direction", "up"), ("flow", "9"))
     blocks_of(ax, 5, high, "4G", ours[:1])
     blocks_of(ax, 5, low, "5G", ours)
@@ -217,13 +225,12 @@ def wireshark():
     for y, kind, fields in ((high, "4G", theirs[:1]), (low, "5G", theirs)):
         end = blocks_of(ax, 107, y, kind, fields)
         ax.plot([end + 0.8, end + 2, end + 4.2], [y + 4.3, y + 2.6, y + 7], color=GREEN, lw=5, solid_capstyle="round")
-    for x, text in ((27, "Our encoder"), (77, "Saved in a file"), (131, "Wireshark")):
+    for x, text in ((27, "Our encoders"), (77, "Saved in a file"), (131, "Wireshark")):
         ax.text(x, 33.6, text, ha="center", va="center", fontsize=19, weight="bold", color=INK)
 
-    total = WIRESHARK
-    banner(
-        ax, 11, f"Proofs check our code against our spec. Wireshark checks the spec: {total} of {total} packets agree"
-    )
+    for x, lang in zip((11.35, 23.3, 38.95), LANG, strict=True):
+        lang_name(ax, lang, x, 28, fontsize=17, size=3.8)
+    banner(ax, 11, f"Wireshark agrees on all {WIRESHARK * len(LANG):,} packets, {WIRESHARK} from each language")
     save(fig, "background-2-wireshark.png")
 
 
@@ -239,7 +246,7 @@ def same_bug():
     for j, lang in enumerate(cols):
         x = x0 + j * (w + 1.4)
         box(ax, x, 62.4, w, 9, TINT[lang], LANG[lang], lw=2.5)
-        lang_name(ax, lang, x + w / 2, 68.2, fontsize=20, size=4.4, color=INK)
+        lang_name(ax, lang, x + w / 2, 68.2, fontsize=20, size=4.4)
         path = SAME_BUGS["code"][lang]
         ax.text(x + w / 2, 64.4, path, ha="center", va="center", fontsize=11.5, family="DejaVu Sans Mono", color=INK)
     ax.text(6, 66.9, "The bug we added", va="center", fontsize=17, weight="bold", color=MUTED)
@@ -276,7 +283,8 @@ BRAND = {
     },
     "Rattle": {"Proofs": GREEN, "Type check": "#14532D"},
 }
-LOGOS = {"C": HERE / "logos" / "c.png", "Rust": HERE / "logos" / "rust.png"}
+# Rattle has no logo of its own here, so it gets the icon of Anthropic, who make it.
+LOGOS = {lang: HERE / "logos" / f"{file}.png" for lang, file in (("C", "c"), ("Rust", "rust"), ("Rattle", "anthropic"))}
 
 
 # Each language's colour in every comparison: from the C and Rust logos, and green for Rattle, whose bars show proofs.
@@ -284,16 +292,12 @@ LANG = {"C": "#00599C", "Rust": "#B7643C", "Rattle": GREEN}
 TINT = {"C": "#E1ECF7", "Rust": "#F7E6DC", "Rattle": GREEN_BG}
 
 
-def lang_name(ax, lang, x, y, fontsize=22, size=4.8, color=None):
-    """A language's name centred at (x, y), with its logo just left of it, if it has one."""
-    color = color or (LANG["Rattle"] if lang == "Rattle" else INK)
-    if lang not in LOGOS:
-        ax.text(x, y, lang, ha="center", va="center", fontsize=fontsize, weight="bold", color=color)
-        return
+def lang_name(ax, lang, x, y, fontsize=22, size=4.8):
+    """A language's name centred at (x, y), with its logo just left of it."""
     gap, text = size * 0.25, len(lang) * fontsize * 0.087
     left = x - (size + gap + text) / 2
     logo(ax, LOGOS[lang], left + size / 2, y, size)
-    ax.text(left + size + gap, y, lang, ha="left", va="center", fontsize=fontsize, weight="bold", color=color)
+    ax.text(left + size + gap, y, lang, ha="left", va="center", fontsize=fontsize, weight="bold", color=INK)
 
 
 def dark(color):
@@ -303,8 +307,10 @@ def dark(color):
 
 
 def logo(ax, path, x, y, height):
-    """Draw a logo, centred at (x, y), the given height in chart units (which are square)."""
+    """Draw a logo, centred at (x, y), the given height in chart units (which are square), or that wide if it is wider
+    than it is high."""
     image = plt.imread(path)
+    height *= min(1, image.shape[0] / image.shape[1])
     width = height * image.shape[1] / image.shape[0]
     ax.imshow(image, extent=(x - width / 2, x + width / 2, y - height / 2, y + height / 2), zorder=5)
     ax.set_xlim(0, 160)
@@ -436,9 +442,8 @@ def checkers_():
     )
     for x, (name, lang, what) in zip(centers, heads, strict=True):
         ax.text(x, top + 7.6, name, ha="center", va="center", fontsize=24, weight="bold", color=LANG[lang])
-        if lang in LOGOS:
-            logo(ax, LOGOS[lang], x - (6.5 if lang == "C" else 8.2), top + 2.9, 3.4)
-        ax.text(x + (1.5 if lang in LOGOS else 0), top + 2.9, what, ha="center", va="center", fontsize=15, color=MUTED)
+        logo(ax, LOGOS[lang], x - {"C": 6.5, "Rust": 8.2, "Rattle": 10.6}[lang], top + 2.9, 3.4)
+        ax.text(x + 1.5, top + 2.9, what, ha="center", va="center", fontsize=15, color=MUTED)
     for r, (label, cells) in enumerate(rows):
         y, last = top - (r + 0.5) * h, r == len(rows) - 1
         ax.plot([6, 153], [y + h / 2] * 2, color=LINE, lw=1.5)
@@ -462,11 +467,11 @@ LIGHT = {"C": "#8FB8DE", "Rust": "#E3B499", "Rattle": "#8CCBA0"}
 
 def legend(ax):
     """Top right: each language's colour, then its logo and name."""
-    x = 112
+    x = 107.8
     for lang, color in LANGS:
-        width = len(lang) * 1.39 + (3.4 * 1.25 if lang in LOGOS else 0)
+        width = len(lang) * 1.39 + 3.4 * 1.25
         ax.add_patch(plt.Rectangle((x, 81.7), 2.5, 2.6, fc=color, ec="none"))
-        lang_name(ax, lang, x + 3.4 + width / 2, 83, fontsize=16, size=3.4, color=INK)
+        lang_name(ax, lang, x + 3.4 + width / 2, 83, fontsize=16, size=3.4)
         x += 3.4 + width + 3.5
 
 
@@ -485,9 +490,8 @@ def transmitting():
         bar = total / 2400 * 56
         ax.add_patch(plt.Rectangle((x - w / 2, base), w, bar, fc=LIGHT[lang], ec="none"))
         ax.add_patch(plt.Rectangle((x - w / 2, base), w, slice_, fc=color, ec="none"))
-        ink = GREEN if lang == "Rattle" else INK
         for y, said, size, shade in (
-            (base + bar + 2.4, f"{total:,.0f}", 24, ink),
+            (base + bar + 2.4, f"{total:,.0f}", 24, INK),
             (base + (slice_ + bar) / 2, f"transmit {total - encode:,.0f}", 18, INK),
             (base + slice_ / 2, f"encode {encode:.1f}", 18, "white"),
         ):
@@ -536,8 +540,7 @@ def every_kind(work, title, tops, file):
                 x, bar = middle + (b - 1) * (w + gap), v / tops[0 if jumbo else 1] * height
                 ax.add_patch(plt.Rectangle((x - w / 2, base), w, bar, fc=color, ec="none"))
                 said = f"{v:.0f}" if v >= 100 or (jumbo and apart) else f"{v:.1f}"
-                ink = GREEN if lang == "Rattle" else INK
-                ax.text(x, base + bar + 1.4, said, ha="center", va="center", fontsize=13, weight="bold", color=ink)
+                ax.text(x, base + bar + 1.4, said, ha="center", va="center", fontsize=13, weight="bold", color=INK)
             if kind == "5g":
                 ax.text(middle, base - 3, name, ha="center", va="center", fontsize=16, weight="bold", color=INK)
                 ax.text(middle, base - 6, size, ha="center", va="center", fontsize=12, color=MUTED)
