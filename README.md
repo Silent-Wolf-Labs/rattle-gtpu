@@ -50,8 +50,8 @@ Run `tests/ci.sh results` once first. It builds everything, with its own downloa
 
 | Run | What it shows | Diagram |
 |---|---|---|
-| `demo/1-round-trip.sh` | What the Rattle program does: data goes into a 4G packet and a 5G packet, and comes back out of each unchanged | [Our experiment](demo/diagrams/background-1-what-it-does.png) |
-| `demo/2-wireshark.sh` | Wireshark, which shares no code with ours, reads the same tunnel from a 4G packet, and the same tunnel, direction and flow from a 5G packet. Needs `tshark`. | [Wireshark check](demo/diagrams/background-2-wireshark.png) |
+| `demo/1-round-trip.sh` | What the programs do, in C, Rust and Rattle: data goes into a 4G packet and a 5G packet, and comes back out of each unchanged. It checks that all three make the same packets. Needs `gcc` and `rustc`. | [Our experiment](demo/diagrams/background-1-what-it-does.png) |
+| `demo/2-wireshark.sh` | Wireshark, which shares no code with ours, reads what we put in the packets that C, Rust and Rattle each made: the tunnel and data from a 4G packet, and also the direction and flow from a 5G packet. Needs `tshark`, `gcc` and `rustc`. | [Wireshark check](demo/diagrams/background-2-wireshark.png) |
 | `demo/3-compare.sh` | The same decoder in C, Rust and Rattle, given the same bugs, side by side. `demo/3-compare.sh 3` runs one test. Needs `gcc` and `rustc`. | [Same bugs](demo/diagrams/compare-1-same-bugs.png) |
 | | The results of the full 95-bug experiment, recorded earlier: without a model checker, and with one | [95 bugs](demo/diagrams/compare-2-95-bugs.png) |
 | `demo/3-compare.sh 6` | C and Rust with a model checker, which catches the bugs too, and how Rattle's proofs differ: they are part of the build. The diagram shows what checking packets of every size takes in each. Needs [Kani](https://github.com/model-checking/kani). | [Packet sizes](demo/diagrams/compare-3-packet-sizes.png) |

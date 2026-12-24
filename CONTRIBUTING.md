@@ -14,7 +14,7 @@ Then `bazel build //...` proves everything, and puts the programs in `build/bin/
 
 ## Test
 
-`tests/ci.sh results` downloads swl-rattle, builds with the recorded results, and runs the tests, which need `tshark` and `gcc`. `tests/ci.sh cold` proves Rattle's own library too. The tests:
+`tests/ci.sh results` downloads swl-rattle, builds with the recorded results, and runs the tests, which need `tshark`, `gcc` and `rustc`. `tests/ci.sh cold` proves Rattle's own library too. The tests:
 
 | Test | What it checks |
 |---|---|
@@ -22,7 +22,7 @@ Then `bazel build //...` proves everything, and puts the programs in `build/bin/
 | `tests/wireshark.py` | That Wireshark reads 400 of the encoder's packets as we meant them |
 | `tests/differential.py` | That `gtpudecode` and the C decoder in `research/decoders` agree on 3000 random packets, right and wrong |
 | `tests/research.py` | That each language gets the same bugs and the same test packets, and that each number the READMEs state matches the recorded results. Also that the same-bugs picture shows the table that `demo/3-compare.sh` checks |
-| `tests/ci.sh` | All of the above, and that the demos show what they say |
+| `tests/ci.sh` | The first three above, and the first two demos, which check the C, Rust and Rattle programs |
 | `tests/lint.sh` | The style of the Python, C and Rust, with the settings in `ruff.toml`, `.clang-format` and `rustfmt.toml`. Run it on its own: it needs ruff and clang-format, and CI doesn't run it |
 
 CI runs these for each change, checks the scripts with shellcheck, and runs `demo/3-compare.sh`.

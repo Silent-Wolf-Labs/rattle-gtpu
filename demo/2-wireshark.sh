@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
-# Shows that Wireshark reads a 4G and a 5G packet as we meant them. Run `tests/ci.sh results` once first. Needs tshark and Python 3.
+# Shows that Wireshark reads a 4G and a 5G packet from C, Rust and Rattle as we meant them, and fails if it doesn't.
+# Run `tests/ci.sh results` once first. Needs tshark, Python 3, gcc and rustc.
 # shellcheck source-path=SCRIPTDIR
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
-need gtpuencode tshark python3
+need gtpuencode tshark python3 gcc rustc
+build_c_and_rust encode
 
-say "Make a 4G packet: tunnel 305419896 (0x12345678). 4G has no direction or flow."
-run "printf hello | gtpuencode 305419896 > $work/4g.gtpu"
-say "Make a 5G packet: the same tunnel, up, flow 9."
-run "printf hello | gtpuencode 305419896 up 9 > $work/5g.gtpu"
-say "Save both in a capture file, inside IP and UDP, as a network would carry them. Nothing is sent."
+say "Make a 4G packet in C, Rust and Rattle: tunnel 305419896 (0x12345678). 4G has no direction or flow."
+for language in -c -rust ""; do
+  run "printf hello | gtpuencode$language 305419896 > $work/4g$language.gtpu"
+done
+say "Make a 5G packet in each: the same tunnel, up, flow 9."
+for language in -c -rust ""; do
+  run "printf hello | gtpuencode$language 305419896 up 9 > $work/5g$language.gtpu"
+done
+say "Save all six in a capture file, inside IP and UDP, as a network would carry them. Nothing is sent."
 # Wireshark reads capture files, so this puts each packet in IPv4 and UDP, and those in a pcap file.
-python3 - "$work/good.pcap" "$work/4g.gtpu" "$work/5g.gtpu" <<'P'
+python3 - "$work/good.pcap" "$work"/{4g,5g}{-c,-rust,}.gtpu <<'P'
 import struct, sys
 file = struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 262144, 101)
 for name in sys.argv[2:]:
@@ -22,5 +28,12 @@ for name in sys.argv[2:]:
 open(sys.argv[1], "wb").write(file)
 P
 
-say "Wireshark opens the file, and reads the same values: frame 1 is the 4G packet, frame 2 the 5G one."
+say "Wireshark reads the same values: frames 1 to 3 are the 4G packets from C, Rust and Rattle, frames 4 to 6 the 5G ones."
 run "tshark -o gtp.dissect_tpdu_as:none -r $work/good.pcap -O gtp 2> /dev/null | grep -oE '^Frame [0-9]+|TEID.*|PDU Type.*|QoS Flow Identifier.*'"
+
+# Check each frame, and the data too: tunnel, direction (1 is up), flow, data ("hello"), and nothing malformed.
+got=$(tshark -o gtp.dissect_tpdu_as:none -r "$work/good.pcap" -T fields -E separator=, -e frame.number -e gtp.teid \
+  -e gtp.ext_hdr.pdu_ses_con.pdu_type -e gtp.ext_hdr.pdu_ses_con.qos_flow_id -e gtp.tpdu_data -e _ws.malformed 2> /dev/null)
+wanted=$(printf '%s\n' {1..3},0x12345678,,,68656c6c6f, {4..6},0x12345678,1,9,68656c6c6f,)
+[ "$got" = "$wanted" ] || fail "Wireshark read:"$'\n'"$got"$'\n'"and should read:"$'\n'"$wanted"
+echo "Checked: Wireshark reads the right tunnel, direction, flow and data from all six."

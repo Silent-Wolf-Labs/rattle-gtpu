@@ -50,13 +50,14 @@ Both experiments share these:
 
 | Path | What it does |
 |---|---|
+| `programs/` | `gtpuencode` and `gtpudecode` in C and Rust, for `demo/1-round-trip.sh` and `demo/2-wireshark.sh` only |
 | `compare.py` | The side-by-side tests above |
 | `results.py` | Counts the recorded results of both experiments |
 | `workspace.py` | A copy of the repository's Bazel workspace in `out/compare`, for building Rattle code with a bug or a rewrite in it, or the timing program. Not committed. |
 | `rattle.Containerfile` | The container that builds the Rattle in the full experiments |
-| `decoders/decoder.c`, `decoders/decoder.h` | The decoder in C, for both the bugs and the timing |
-| `decoders/encoder.c` | The encoder in C, for the timing |
-| `decoders/decoder.rs`, `decoders/encoder.rs` | The decoder and encoder in Rust, for the timing. For the bugs, `bugs/mutants.py` makes the Rust decoder from `gtpu/src/decoder.rt`, and `bugs/decoder_types.rs` goes before it. |
+| `decoders/decoder.c`, `decoders/decoder.h` | The decoder in C, for the bugs, the timing and the demos |
+| `decoders/encoder.c` | The encoder in C, for the timing and the demos |
+| `decoders/decoder.rs`, `decoders/encoder.rs` | The decoder and encoder in Rust, for the timing and the demos. For the bugs, `bugs/mutants.py` makes the Rust decoder from `gtpu/src/decoder.rt`, and `bugs/decoder_types.rs` goes before it. |
 
 The Rattle encoder and decoder are in [`../gtpu`](../gtpu), as the programs that we release are built from them.
 
